@@ -11,6 +11,12 @@
       [[0.5, 3.875], [4, 3.875], [5, 3.875], [6, 3.875]]
     ],
     "encoders": [[6, 1.5], [6, 2.5]],
+    "encoder_spec": {
+      "compatibility": "EC12",
+      "reference_part": "Bourns PEC12R-4222F-S0024",
+      "reference_detents_per_turn": 24,
+      "reference_push_switch": true
+    },
     "trackball": [2.625, 3.875]
   },
   "right": {
@@ -20,12 +26,24 @@
       [[1.875, 2.5], [2.875, 2.5], [3.875, 2.5], [4.875, 2.5], [5.875, 2.875]],
       [[0.5, 3.875], [1.5, 3.875], [5.875, 3.875]]
     ],
-    "oled": {"center": [0.5, 1], "orientation": "portrait"},
+    "oled": {
+      "center": [0.5, 1],
+      "orientation": "portrait",
+      "supplier": "Yushakobo",
+      "sku": "B0500OL-PS-1",
+      "controller": "SSD1306",
+      "diagonal_in": 0.91,
+      "native_resolution_px": [128, 32],
+      "color": "white",
+      "assumed_connection": {"bus": "I2C", "pins": 4, "pitch_mm": 2.54},
+      "estimated_board_size_mm": [12, 38],
+      "planned_clearance_area_mm": [14, 40]
+    },
     "trackball": [3.25, 4.125]
   },
   "preview": {
     "knob_diameter": 0.8,
-    "oled_size": [0.85, 2],
+    "pitch_mm": 19,
     "ball_diameter": {"left": 1.31, "right": 1.78}
   }
 }

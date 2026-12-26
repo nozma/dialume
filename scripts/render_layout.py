@@ -59,7 +59,7 @@ def draw_half(side, offset):
               stroke="#54250e", stroke_width=.055, stroke_linecap="round")
     if "oled" in data:
         x, y = data["oled"]["center"]
-        ow, oh = preview["oled_size"]
+        ow, oh = (mm / preview["pitch_mm"] for mm in data["oled"]["estimated_board_size_mm"])
         box(group, x, y, ow, oh, .08, "#107c81")
         box(group, x, y, ow-.12, oh-.18, .05, "#102e3b")
         for i, length in enumerate([.45, .34, .23, .45, .39, .28]):

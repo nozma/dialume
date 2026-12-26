@@ -172,8 +172,8 @@
     <circle cx="3.25" cy="4.125" r="0.965" fill="#2c3c50" stroke="none" />
     <circle cx="3.25" cy="4.125" r="0.89" fill="#61758f" stroke="none" />
     <circle cx="2.9652" cy="3.7957" r="0.1691" fill="#94a7bc" stroke="none" />
-    <rect x="0.075" y="0" width="0.85" height="2" rx="0.08" fill="#107c81" stroke="none" />
-    <rect x="0.135" y="0.09" width="0.73" height="1.82" rx="0.05" fill="#102e3b" stroke="none" />
+    <rect x="0.184211" y="0" width="0.631579" height="2" rx="0.08" fill="#107c81" stroke="none" />
+    <rect x="0.244211" y="0.09" width="0.511579" height="1.82" rx="0.05" fill="#102e3b" stroke="none" />
     <rect x="0.275" y="0.3625" width="0.45" height="0.075" rx="0.022" fill="#64efda" stroke="none" />
     <rect x="0.275" y="0.6025" width="0.34" height="0.075" rx="0.022" fill="#64efda" stroke="none" />
     <rect x="0.275" y="0.8425" width="0.23" height="0.075" rx="0.022" fill="#64efda" stroke="none" />
