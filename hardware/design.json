@@ -52,10 +52,6 @@
       9
     ]
   ],
-  "oled_gp": [
-    2,
-    3
-  ],
   "serial_gp": 23,
   "sensor": {
     "ic": "PMW3610DM-SUDU",
@@ -345,41 +341,41 @@
       "C0"
     ],
     "right": [
+      "R2",
+      "SCK_L",
+      "SDIO",
       "RAW1V8",
+      "C2",
+      "C3",
+      "GND",
+      "SD_L",
+      "R0",
+      "CS",
+      "UNUSE_B",
+      "ON_DELAY",
+      "CS_L",
+      "DIR",
+      "R1",
+      "UNUSE_A",
+      "5V",
+      "SCLK",
+      "1V8",
       "OE_N",
       "3V3",
       "C1",
-      "R2",
-      "ON_DELAY",
-      "C5",
-      "5V",
-      "SCLK",
-      "C0",
-      "UNUSE_A",
-      "R0",
-      "DIR",
-      "GND",
-      "SCK_L",
-      "SD_L",
-      "SDA",
-      "C3",
-      "CS",
-      "C2",
       "R3",
-      "R1",
+      "DTX",
+      "XON",
+      "C5",
+      "C0",
+      "K7",
       "RX5",
       "CT",
-      "CS_L",
       "TEST",
-      "UNUSE_B",
       "C4",
-      "1V8",
-      "SDIO",
-      "SCL",
       "VIN",
       "ILIM",
       "BUS",
-      "K7",
       "LINK",
       "K1",
       "K2",
@@ -399,7 +395,15 @@
       "K17",
       "K18",
       "TX5",
-      "DATA"
+      "DATA",
+      "DRX",
+      "X5",
+      "XD",
+      "XF",
+      "XTX",
+      "XRX",
+      "X3",
+      "XIL"
     ]
   },
   "cover_mount": {
@@ -468,6 +472,21 @@
       0.4,
       1.2,
       2
+    ]
+  },
+  "display": {
+    "sku": "100004242",
+    "uart1": {
+      "tx": 8,
+      "rx": 9
+    },
+    "enable": 2,
+    "default_power": false,
+    "extra_width": 5.25,
+    "screen_center": [
+      9.75,
+      23,
+      15.5
     ]
   }
 }

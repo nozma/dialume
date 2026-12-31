@@ -1,4 +1,4 @@
-"""Rev.1C screening calculations. These do not simulate a regulator or a USB port."""
+"""Sensor supply screening calculations. These do not simulate a regulator or a USB port."""
 from math import log1p, hypot
 from itertools import product
 import re

@@ -1,222 +1,257 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="480" viewBox="0 0 1200 480">
   <title>Dialume — split keyboard layout</title>
-  <desc>Left: one key over two rotary encoders. Right: portrait OLED. Each half has a trackball.</desc>
-  <g id="left" transform="translate(48 42) scale(80)" stroke-width="0.018">
-    <circle cx="2.625" cy="3.875" r="0.867895" fill="#dce4eb" stroke="none" />
-    <rect x="-0.27" y="-0.27" width="7.04" height="4.915" rx="0.32" fill="#dce4eb" stroke="none" />
+  <desc>Left: one key over two rotary encoders. Right: XIAO touch display. Each half has a trackball.</desc>
+  <g id="left" transform="translate(48 42)" stroke-width="1.44">
+    <circle cx="210" cy="310" r="69.4316" fill="#dce4eb" stroke="none" />
+    <rect x="-21.6" y="-21.6" width="563.2" height="393.2" rx="25.6" fill="#dce4eb" stroke="none" />
     <g class="key">
       <title>MX</title>
-      <rect x="0.04" y="0.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="0.11" y="0.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="3.2" y="33.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="8.8" y="36" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="40" y="72.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">Q</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="1.04" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="1.11" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="83.2" y="3.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="88.8" y="6" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="120" y="42.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">W</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="2.04" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="2.11" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="163.2" y="3.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="168.8" y="6" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="200" y="42.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">E</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="3.04" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="3.11" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="243.2" y="3.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="248.8" y="6" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="280" y="42.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">R</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="4.04" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="4.11" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="323.2" y="3.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="328.8" y="6" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="360" y="42.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">T</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="5.54" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="5.61" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="443.2" y="3.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="448.8" y="6" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="480" y="42.8" font-size="14.8" font-family="sans-serif" text-anchor="middle" fill="#213c50">Esc</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="0.04" y="1.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="0.11" y="1.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="3.2" y="113.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="8.8" y="116" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="40" y="152.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">A</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="1.04" y="1.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="1.11" y="1.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="83.2" y="83.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="88.8" y="86" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="120" y="122.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">S</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="2.04" y="1.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="2.11" y="1.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="163.2" y="83.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="168.8" y="86" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="200" y="122.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">D</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="3.04" y="1.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="3.11" y="1.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="243.2" y="83.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="248.8" y="86" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="280" y="122.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">F</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="4.04" y="1.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="4.11" y="1.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="323.2" y="83.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="328.8" y="86" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="360" y="122.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">G</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="0.04" y="2.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="0.11" y="2.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="3.2" y="193.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="8.8" y="196" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="40" y="232.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">Z</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="1.04" y="2.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="1.11" y="2.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="83.2" y="163.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="88.8" y="166" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="120" y="202.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">X</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="2.04" y="2.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="2.11" y="2.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="163.2" y="163.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="168.8" y="166" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="200" y="202.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">C</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="3.04" y="2.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="3.11" y="2.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="243.2" y="163.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="248.8" y="166" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="280" y="202.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">V</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="4.04" y="2.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="4.11" y="2.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="323.2" y="163.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="328.8" y="166" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="360" y="202.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">B</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="0.04" y="3.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="0.11" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="3.2" y="273.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="8.8" y="276" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="40" y="312.8" font-size="14.8" font-family="sans-serif" text-anchor="middle" fill="#213c50">Shift</text>
     </g>
     <g class="key">
       <title>GLP3</title>
-      <rect x="3.54" y="3.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="3.61" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#99d5cb" stroke="#a2afbf" />
+      <rect x="283.2" y="273.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="288.8" y="276" width="62.4" height="60.8" rx="7.2" fill="#99d5cb" stroke="#a2afbf" />
+      <text x="320" y="312.8" font-size="14.8" font-family="sans-serif" text-anchor="middle" fill="#213c50">Ctrl</text>
     </g>
     <g class="key">
       <title>GLP3</title>
-      <rect x="4.54" y="3.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="4.61" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#99d5cb" stroke="#a2afbf" />
+      <rect x="363.2" y="273.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="368.8" y="276" width="62.4" height="60.8" rx="7.2" fill="#99d5cb" stroke="#a2afbf" />
+      <text x="400" y="312.8" font-size="14.8" font-family="sans-serif" text-anchor="middle" fill="#213c50">Fn</text>
     </g>
     <g class="key">
       <title>GLP3</title>
-      <rect x="5.54" y="3.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="5.61" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#99d5cb" stroke="#a2afbf" />
+      <rect x="443.2" y="273.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="448.8" y="276" width="62.4" height="60.8" rx="7.2" fill="#99d5cb" stroke="#a2afbf" />
+      <text x="480" y="312.8" font-size="14.8" font-family="sans-serif" text-anchor="middle" fill="#213c50">Space</text>
     </g>
-    <circle cx="2.625" cy="3.875" r="0.732895" fill="#2c3c50" stroke="none" />
-    <circle cx="2.625" cy="3.875" r="0.657895" fill="#61758f" stroke="none" />
-    <circle cx="2.41447" cy="3.63158" r="0.125" fill="#94a7bc" stroke="none" />
-    <circle cx="6" cy="1.5" r="0.4" fill="#85390f" stroke="none" />
-    <circle cx="6" cy="1.5" r="0.356" fill="#ef893d" stroke="none" />
-    <line x1="6" y1="1.14" x2="6" y2="1.316" stroke="#54250e" stroke-width="0.055" stroke-linecap="round" />
-    <circle cx="6" cy="2.5" r="0.4" fill="#85390f" stroke="none" />
-    <circle cx="6" cy="2.5" r="0.356" fill="#ef893d" stroke="none" />
-    <line x1="6" y1="2.14" x2="6" y2="2.316" stroke="#54250e" stroke-width="0.055" stroke-linecap="round" />
+    <circle cx="210" cy="310" r="58.6316" fill="#2c3c50" stroke="none" />
+    <circle cx="210" cy="310" r="52.6316" fill="#61758f" stroke="none" />
+    <circle cx="193.158" cy="290.526" r="10" fill="#94a7bc" stroke="none" />
+    <circle cx="480" cy="120" r="32" fill="#85390f" stroke="none" />
+    <circle cx="480" cy="120" r="28.48" fill="#ef893d" stroke="none" />
+    <line x1="480" y1="91.2" x2="480" y2="105.28" stroke="#54250e" stroke-width="4.4" stroke-linecap="round" />
+    <circle cx="480" cy="200" r="32" fill="#85390f" stroke="none" />
+    <circle cx="480" cy="200" r="28.48" fill="#ef893d" stroke="none" />
+    <line x1="480" y1="171.2" x2="480" y2="185.28" stroke="#54250e" stroke-width="4.4" stroke-linecap="round" />
   </g>
-  <g id="right" transform="translate(642 42) scale(80)" stroke-width="0.018">
-    <circle cx="3.25" cy="4.125" r="1.10474" fill="#dce4eb" stroke="none" />
-    <rect x="-0.27" y="-0.27" width="6.915" height="4.915" rx="0.32" fill="#dce4eb" stroke="none" />
+  <g id="right" transform="translate(642 42)" stroke-width="1.44">
+    <circle cx="260" cy="330" r="88.3789" fill="#dce4eb" stroke="none" />
+    <rect x="-43.7053" y="-21.6" width="575.305" height="393.2" rx="25.6" fill="#dce4eb" stroke="none" />
     <g class="key">
       <title>MX</title>
-      <rect x="1.415" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="1.485" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="113.2" y="3.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="118.8" y="6" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="150" y="42.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">Y</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="2.415" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="2.485" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="193.2" y="3.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="198.8" y="6" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="230" y="42.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">U</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="3.415" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="3.485" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="273.2" y="3.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="278.8" y="6" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="310" y="42.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">I</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="4.415" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="4.485" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="353.2" y="3.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="358.8" y="6" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="390" y="42.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">O</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="5.415" y="0.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="5.485" y="0.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="433.2" y="33.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="438.8" y="36" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="470" y="72.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">P</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="1.415" y="1.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="1.485" y="1.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="113.2" y="83.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="118.8" y="86" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="150" y="122.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">H</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="2.415" y="1.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="2.485" y="1.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="193.2" y="83.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="198.8" y="86" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="230" y="122.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">J</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="3.415" y="1.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="3.485" y="1.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="273.2" y="83.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="278.8" y="86" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="310" y="122.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">K</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="4.415" y="1.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="4.485" y="1.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="353.2" y="83.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="358.8" y="86" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="390" y="122.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">L</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="5.415" y="1.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="5.485" y="1.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="433.2" y="113.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="438.8" y="116" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="470" y="152.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">;</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="1.415" y="2.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="1.485" y="2.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="113.2" y="163.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="118.8" y="166" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="150" y="202.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">N</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="2.415" y="2.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="2.485" y="2.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="193.2" y="163.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="198.8" y="166" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="230" y="202.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">M</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="3.415" y="2.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="3.485" y="2.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="273.2" y="163.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="278.8" y="166" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="310" y="202.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">,</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="4.415" y="2.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="4.485" y="2.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="353.2" y="163.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="358.8" y="166" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="390" y="202.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">.</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="5.415" y="2.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="5.485" y="2.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="433.2" y="193.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="438.8" y="196" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="470" y="232.8" font-size="20" font-family="sans-serif" text-anchor="middle" fill="#213c50">/</text>
     </g>
     <g class="key">
       <title>GLP3</title>
-      <rect x="0.04" y="3.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="0.11" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#99d5cb" stroke="#a2afbf" />
+      <rect x="3.2" y="273.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="8.8" y="276" width="62.4" height="60.8" rx="7.2" fill="#99d5cb" stroke="#a2afbf" />
+      <text x="40" y="312.8" font-size="14.8" font-family="sans-serif" text-anchor="middle" fill="#213c50">Bksp</text>
     </g>
     <g class="key">
       <title>GLP3</title>
-      <rect x="1.04" y="3.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="1.11" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#99d5cb" stroke="#a2afbf" />
+      <rect x="83.2" y="273.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="88.8" y="276" width="62.4" height="60.8" rx="7.2" fill="#99d5cb" stroke="#a2afbf" />
+      <text x="120" y="312.8" font-size="14.8" font-family="sans-serif" text-anchor="middle" fill="#213c50">Enter</text>
     </g>
     <g class="key">
       <title>MX</title>
-      <rect x="5.415" y="3.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="5.485" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="433.2" y="273.2" width="73.6" height="73.6" rx="9.6" fill="#cad4df" stroke="#77889a" />
+      <rect x="438.8" y="276" width="62.4" height="60.8" rx="7.2" fill="#fafbfc" stroke="#a2afbf" />
+      <text x="470" y="312.8" font-size="14.8" font-family="sans-serif" text-anchor="middle" fill="#213c50">Shift</text>
     </g>
-    <circle cx="3.25" cy="4.125" r="0.969737" fill="#2c3c50" stroke="none" />
-    <circle cx="3.25" cy="4.125" r="0.894737" fill="#61758f" stroke="none" />
-    <circle cx="2.96368" cy="3.79395" r="0.17" fill="#94a7bc" stroke="none" />
-    <rect x="0.184211" y="0" width="0.631579" height="2" rx="0.08" fill="#107c81" stroke="none" />
-    <rect x="0.244211" y="0.09" width="0.511579" height="1.82" rx="0.05" fill="#102e3b" stroke="none" />
-    <rect x="0.275" y="0.3625" width="0.45" height="0.075" rx="0.022" fill="#64efda" stroke="none" />
-    <rect x="0.275" y="0.6025" width="0.34" height="0.075" rx="0.022" fill="#64efda" stroke="none" />
-    <rect x="0.275" y="0.8425" width="0.23" height="0.075" rx="0.022" fill="#64efda" stroke="none" />
-    <rect x="0.275" y="1.0825" width="0.45" height="0.075" rx="0.022" fill="#64efda" stroke="none" />
-    <rect x="0.275" y="1.3225" width="0.39" height="0.075" rx="0.022" fill="#64efda" stroke="none" />
-    <rect x="0.275" y="1.5625" width="0.28" height="0.075" rx="0.022" fill="#64efda" stroke="none" />
+    <circle cx="260" cy="330" r="77.5789" fill="#2c3c50" stroke="none" />
+    <circle cx="260" cy="330" r="71.5789" fill="#61758f" stroke="none" />
+    <circle cx="237.095" cy="303.516" r="13.6" fill="#94a7bc" stroke="none" />
+    <rect x="-6.42105" y="10.6105" width="92.8421" height="176.674" rx="16.6316" fill="#102e3b" stroke="none" />
+    <rect x="3.6" y="78.1474" width="72.8" height="41.6" rx="8" fill="#107c81" stroke="none" />
+    <text x="40" y="45.3474" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#b5fff1">LAYER 0</text>
+    <text x="40" y="102.947" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#b5fff1">POINTER</text>
+    <text x="40" y="153.347" font-size="12" font-family="sans-serif" text-anchor="middle" fill="#b5fff1">800 CPI</text>
   </g>
 </svg>

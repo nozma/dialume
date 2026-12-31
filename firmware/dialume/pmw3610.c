@@ -6,6 +6,8 @@
 #include "keyboard.h"
 #include "wait.h"
 #include "pins.h"
+#include "motion.h"
+extern dial_motion_t dial_motion;
 
 #define CLK PMW3610_SCLK_PIN
 #define DATA_PIN PMW3610_SDIO_PIN
@@ -165,6 +167,17 @@ report_mouse_t pointing_device_driver_get_report(report_mouse_t report) {
         if ((b[0] & 0x80) && b[0] != 0xff) {
             report.x = axis(b[1], b[3] >> 4);
             report.y = axis(b[2], b[3]);
+        }
+    }
+    if (!is_keyboard_left()) {
+        report.h = report.v = 0;
+        int8_t x = dial_axis(report.x, &dial_motion.dx, &dial_motion);
+        int8_t y = dial_axis(report.y, &dial_motion.dy, &dial_motion);
+        if (dial_motion.scroll) {
+            report.h = x; report.v = -y;
+            report.x = report.y = 0;
+        } else {
+            report.x = x; report.y = y;
         }
     }
     return report;

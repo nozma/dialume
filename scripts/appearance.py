@@ -68,6 +68,7 @@ def make(side,offset,explode=False):
     data=layout[side]
     parts=components(side)
     def put(m,c,x=0,y=0,z=0):
+        if side=='right' and group=='Display':x+=layout['right']['display']['carrier_center_mm'][0]-4
         m.apply_translation([offset+x,-y,z])
         meshes[c].append(m)
         items3.append((side,group,c,m))
@@ -108,7 +109,7 @@ def make(side,offset,explode=False):
         for num,n,a,b,w,h,d,label in p.pins:
             if num:
                 if d:cyl('gold',x+a,y+b,0,w/2,.08)
-                else:box('metal',x+a,y+b,-1.7 if p.ref=='J2' or is_sensor_supply(p.ref) else .01,w,h,.1)
+                else:box('metal',x+a,y+b,-1.7 if p.ref=='J2' or is_sensor_supply(p.ref) or (p.ref=='J1' and side=='right') else .01,w,h,.1)
         if p.ref.startswith('SW'):
             group='Pins'
             for number,_,u,v,w,h,d,label in p.pins:
@@ -140,9 +141,9 @@ def make(side,offset,explode=False):
             box('black',x,-2.57+shift,z-8.73,8,.2,2.65)
             box('rail',x,-2.7+shift,z-7.61,6,.15,.42)
         if p.ref=='J1':
-            box('black',x,6,.08,6.3,12,5.2)
-            cyl('board',x,-.95,2.75,2.6,2.1,1)
-            cyl('screen',x,-2.05,2.75,1.8,.1,1)
+            box('black',x,6,.08 if side=='left' else -6.88,6.3,12,5.2)
+            cyl('board',x,-.95,2.75 if side=='left' else -4.35,2.6,2.1,1)
+            cyl('screen',x,-2.05,2.75 if side=='left' else -4.35,1.8,.1,1)
         if p.ref.startswith('JP'):
             for a in [-1.27,1.27]:
                 box('black',x+a,y,-3.6,2.5,2.5,2)
@@ -174,13 +175,70 @@ def make(side,offset,explode=False):
         cyl('rail',x,y,z+14,7.25,.4)
         box('gold',x,y-4.7,z+14.41,.9,4,.1)
     group='Electronics'
-    if 'oled' in data:
-        x,y=pt(data['oled']['center'])
-        z=6+(70 if explode else 0)
-        box('board',x,y,z,12,38,1.6)
-        box('screen',x,y,z+1.6,10,30,1)
-        for j in range(4):box('pixel',x,y-9+j*2,z+2.65,6-j,.6,.05)
-        box('pixel',x,y+6,z+2.65,6,1.1,.05)
+    if side=='right':
+        from shapely.geometry import box as outline
+        group='Leads'
+        from display_leads import tubes,leads
+        for solid,c in zip(tubes(leads()),['ball','black','gold','pixel','cap']):
+            path=solid.to_mesh()
+            put(tm.Trimesh(path.vert_properties[:,:3],path.tri_verts),c)
+        group='Retainer'
+        put(tm.load(root/'mechanical/right-retainer.stl'),'alt')
+        group='RetainerScrews'
+        from manifold3d import Manifold as M
+        for px,py in data['display']['integral_cover']['screw_xy_mm']:
+            head=M.cylinder(1.4,1.92,1.92,48)
+            head-=M.cylinder(1.1,.89,.89,6).translate((0,0,-.2))
+            head+=M.cylinder(4,1,1,48).translate((0,0,1.4))
+            part=head.to_mesh()
+            put(tm.Trimesh(part.vert_properties[:,:3],part.tri_verts),'metal',px,py,5.9)
+            bushing=M.cylinder(2,1.65,1.65,48)-M.cylinder(3,1,1,48).translate((0,0,-.5))
+            part=bushing.to_mesh()
+            put(tm.Trimesh(part.vert_properties[:,:3],part.tri_verts),'gold',px,py,9.3)
+        group='Display'
+        def slab(c,x,y,z,w,h,d,r):
+            shape=outline(-w/2+r,-h/2+r,w/2-r,h/2-r).buffer(r)
+            put(tm.creation.extrude_polygon(shape,d,engine="earcut"),c,x,y,z)
+        pcb_shape=outline(-6,-22.5,14,22.5).buffer(2.5)
+        from shapely.geometry import Point
+        for u in (-6,14):
+            for v in (0,-22.5):
+                pcb_shape=pcb_shape.difference(Point(u,v).buffer(1.25))
+        put(tm.creation.extrude_polygon(pcb_shape,1.6,engine='earcut'),'board',0,27,10.475)
+        slab('screen',4,23,12.075,22.05,41.96,3.425,data["display"]["glass_radius_mm"])
+        box('board',4,12,9.15,17.8,20,1.325)
+        box('metal',4,4.3,5.95,9,7.4,3.2)
+        box('metal',4,16,6.9,14,10,2.25)
+        box('black',-1.51,34.2,4.98,8.6,7.9,5.495)
+        box('metal',4.65,42.7,8.95,11.25,7,1.525)
+        box('black',14.95,34,8.9,5.4,7.9,1.575)
+        for u in [-1.5,9.5]:box('black',u,47,12.075,2.5,4,1.5)
+        for x in [-7,15]:
+            for y in (5.18,7.72,10.26,12.8,15.34,17.88,20.42,39.046,41.586,44.126,46.666):
+                if x<0 and y in (39.046,41.586,46.666):continue
+                if x>0 and y in (15.34,17.88,20.42):continue
+                cyl('gold',x,y,12.075,.74,.04)
+                cyl('gold',x,y,10.435,.74,.04)
+        # Pixel preview scaled to the STEP active rectangle.
+        from PIL import ImageDraw,ImageFont
+        def text(t,y,size,c):
+            canvas=Image.new('1',(172,56))
+            ImageDraw.Draw(canvas).text((86,28),t,anchor='mm',fill=1,font=ImageFont.load_default(size))
+            for row,v in enumerate(np.array(canvas)):
+                edges=np.flatnonzero(np.diff(np.r_[False,v,False]))
+                for a,b in edges.reshape(-1,2):
+                    box(c,4+((int(a)+int(b))/2-86)*.1011,y+(row-28)*.1011,15.5,(int(b)-int(a))*.1011,.102,.035)
+        text('LAYER  00',10.9,22,'cap')
+        text('BASE',15.5,46,'pixel')
+        box('rail',4,19,15.5,14,.24,.04)
+        text('POINTER',23,29,'pixel')
+        text('800',28,48,'cap')
+        text('CPI',31.7,19,'alt')
+        for n in range(5):box('gold' if n<3 else 'rail',4+2.72*(n-2),35.5,15.5,2.36,.76,.045)
+        group='Electronics'
+        for ref in parts:
+            if ref.ref in ['U7','U8','U9','U10']:box('black',ref.x,ref.y,0,1.75,2.9,1.5)
+            elif ref.ref.startswith('R') and int(ref.ref[1:])>20:box('board',ref.x,ref.y,.1,2,1.25,.9)
     x,y=pt(data['trackball'])
     r=cfg['ball_diameter'][side]/2
     z=cfg['sensor']['centre_z'][side]
@@ -206,7 +264,7 @@ def make(side,offset,explode=False):
             mesh=solid.to_mesh()
             put(tm.Trimesh(mesh.vert_properties[:,:3],mesh.tri_verts),col,xx,yy,zz)
         for y in f['rows']:
-            xx=62+f['offset']*sign
+            xx=62+f['offset']*sign-(layout['right']['display']['case_extension_mm'] if side=='right' and sign<0 else 0)
             group='Insert'
             brass=M.cylinder(f['insert_length'],1.75,1.75,48)-M.cylinder(4,1.25,1.25,48).translate((0,0,-.5))
             hardware(brass,'gold',xx,y,f['seat']+(51 if explode else 0))
@@ -217,25 +275,40 @@ def make(side,offset,explode=False):
             bolt=head+M.cylinder(f['length'],1.25,1.25,48).translate((0,0,h))
             hardware(bolt,'metal',xx,y,f['seat']+f['engagement']-f['length']-h+(-61 if explode else 0))
         group='Plate'
-        for y in cfg['tadpole_y']:cyl('rubber',62+65.6*sign,y,.4+(21 if explode else 0),2.5,3.1)
+        for y in cfg['tadpole_y']:cyl('rubber',62+65.6*sign-(layout['right']['display']['case_extension_mm'] if side=="right" and sign<0 else 0),y,.4+(21 if explode else 0),2.5,3.1)
 
 views={'thumb':((.16,-1,.74),86,1500,760),'front':((0,-1,.13),337,2140,448),'angle':((.38,-1,.97),348,2080,1050),'top':((0,0,1),337,2140,810),
        'rear':((0,1,.09),337,2140,432),'side':((1,0,.025),129,1424,650),
        'bottom':((0,0,-1),337,1800,800),'exploded':((.45,-1,.48),245,1380,1450)}
 views.update(lt=((.57,-1,.69),69,1100,760),rt=((-0.57,-1,.69),76,1100,760),thin=((.35,-1,.12),170,1380,475))
 views.update(openL=((.63,-.64,1.25),58,1080,850),openR=((-0.63,-.64,1.25),65,1080,850))
+views['wiring']=((-1,-.10,-.17),68,1450,870)
+views['mount']=((-.18,-.24,-1),96,1440,1200)
+views['ramp']=((-.88,-1,.47),92,1440,960)
+views['jack']=((.18,1,.14),92,1450,680)
+views['touch']=((-.4,-.65,1.4),89,1280,1090)
 for name in sys.argv[1:] or views:
     items3=[]
     meshes=collections.defaultdict(list)
     (direction,span,w,h)=views[name]
-    if name in ('lt','openL'):make('left',-50.125)
+    if name=='wiring':make('right',0)
+    elif name=='mount':make('right',-10)
+    elif name=='ramp':make('right',-8)
+    elif name=='jack':make('right',-32)
+    elif name=='touch':make('right',-11)
+    elif name in ('lt','openL'):make('left',-50.125)
     elif name in ('rt','openR'):make('right',-62)
     elif name=='thin':make('left',-62)
     elif name=='thumb':make('left',-95.25)
     elif name in ['side','exploded']:make('right' if name=='side' else 'left',-62,name=='exploded')
     else:
-        make('left',-145)
-        make('right',21)
+        make('left',-142)
+        make('right',18)
+    if name in ['mount','wiring']:
+        meshes=collections.defaultdict(list)
+        for _,g,c,m in items3:
+            show=('Retainer','RetainerScrews','Display','Cover','Insert') if name=='mount' else ('Retainer','RetainerScrews','Display','Leads','Electronics')
+            if g in show:meshes[c].append(m)
     for items in meshes.values():
         for m in items:
             m.apply_translation([0,cfg['seat_y'],cfg['seat_thickness']-cfg['floor']])
@@ -279,13 +352,18 @@ for name in sys.argv[1:] or views:
         print(len(s.geometry),s.bounds)
     target=np.array([0,-45,32 if name=='exploded' else 0 if name=='top' else 8 if name in ['side','rear'] else 4])
     if name in ("thumb","lt","rt","thin","openL","openR"):target=np.array([0,-76,3])
+    if name=='wiring':target=np.array([0,-25,2])
+    if name=='mount':target=np.array([0,-29,9])
+    if name=='ramp':target=np.array([0,-36,13])
+    if name=='jack':target=np.array([0,-5,5])
+    if name=='touch':target=np.array([0,-33,9])
     view=T.look_at(origin=target+np.array(direction)*550,target=target,up=[0,1,0] if direction[2] in [1,-1] else [0,0,1])
     scene={'type':'scene','integrator':{'type':'path','max_depth':4},
            'sensor':{'type':'orthographic','to_world':view @ T.scale([span/2]*3),'far_clip':3000,
                      'film':{'type':'hdrfilm','width':w,'height':h,'rfilter':{'type':'gaussian'}}},
            'sky':{'type':'constant','radiance':{'type':'rgb','value':[.68,.71,.77]}},
            'key':{'type':'directional','direction':[.45,-.32,-1],'irradiance':{'type':'rgb','value':[1.8,1.68,1.55]}}}
-    if name not in ['bottom','exploded','side','rear']:meshes['floor'].append(tm.creation.box([3000,3000,1]).apply_translation([0,0,-14.71]))
+    if name not in ['bottom','exploded','side','rear','mount','wiring']:meshes['floor'].append(tm.creation.box([3000,3000,1]).apply_translation([0,0,-14.71]))
     for k,objects in meshes.items():
         path=out/(k+'.ply')
         tm.util.concatenate(objects).export(path)
@@ -293,7 +371,9 @@ for name in sys.argv[1:] or views:
         if k in ('ball','black','metal','cap','alt','rail','screen'):
             mat={'type':'roughplastic','diffuse_reflectance':rgb(k),'alpha':.15 if k in ['metal','ball'] else .29}
         scene[k]={'type':'ply','filename':str(path),'face_normals':k!='ball','bsdf':mat}
-    pixels=np.array(mi.render(mi.load_dict(scene),spp=32))
+    if name=='wiring':scene['key']['direction']=[1,.35,.3]
+    if name=='mount':scene['key']['direction']=[-.3,.45,1]
+    pixels=np.array(mi.render(mi.load_dict(scene),spp=10))
     img=Image.fromarray(np.uint8(np.clip(pixels,0,1)**(1/2.2)*255))
     img.save(out/(name+'.png'))
     img.thumbnail((800,500))

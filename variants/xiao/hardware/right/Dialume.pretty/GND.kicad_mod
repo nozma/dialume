@@ -1,2 +1,0 @@
-(footprint "GND" (version 20240108)(generator "dialume")(layer "F.Cu")
-(pad "1" thru_hole circle(at 0 0)(size 2 2)(drill 1)(layers "*.Cu" "*.Mask")))

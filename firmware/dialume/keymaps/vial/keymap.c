@@ -32,18 +32,3 @@ bool encoder_update_user(uint8_t index, bool clockwise) {
 report_mouse_t pointing_device_task_combined_user(report_mouse_t left, report_mouse_t right) {
     return pointing_device_combine_reports(left, right);
 }
-
-oled_rotation_t oled_init_user(oled_rotation_t rotation) { return OLED_ROTATION_90; }
-bool oled_task_user(void) {
-    if (!is_keyboard_left()) {
-        oled_set_cursor(0, 0);
-        oled_write_ln_P(PSTR("DIAL"), false);
-        oled_write_ln_P(PSTR("UME"), false);
-        oled_set_cursor(0, 4);
-        oled_write_ln_P(PSTR("LAYER"), false);
-        oled_write_char('0' + get_highest_layer(layer_state), true);
-        oled_set_cursor(0, 8);
-        oled_write_P(PSTR("CAPS"), host_keyboard_led_state().caps_lock);
-    }
-    return false;
-}

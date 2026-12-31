@@ -48,5 +48,3 @@ with (out/'pins.h').open('w') as f:
     for hand,control in hw['sensor_control_gp'].items():
         for name,pin in control.items():
             print(f'#define PMW3610_{hand.upper()}_{name}_PIN {gp(pin)}',file=f)
-    for name,pin in zip(['SDA','SCL'],hw['oled_gp']):
-        print('#define I2C1_'+name+'_PIN '+gp(pin),file=f)

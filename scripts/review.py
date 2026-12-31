@@ -177,7 +177,7 @@ for side in ['left','right']:
             for letter,pin in zip('AB',channels):
                 assert header[f'E{i}{letter}']==f'GP{pin}'
     else:
-        assert nets('J3')==('GND','3V3','SCL','SDA')
-        assert [header[n] for n in ['SDA','SCL']]==[f'GP{gp}' for gp in cfg['oled_gp']]
+        assert nets('J3')==('X5','GND','X3','XRX','XTX')
+        assert [header[n] for n in ['XON','DTX','DRX']]==['GP2','GP8','GP9']
     assert 'SPLIT_HAND_MATRIX_GRID GP5, GP28' in (fw/'config.h').read_text()
     print(side,'U1, power paths, signal and handedness OK')

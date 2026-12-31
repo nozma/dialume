@@ -10,7 +10,7 @@ with tempfile.TemporaryDirectory() as folder:
 #include <stdint.h>
 #include <stdbool.h>
 #include <assert.h>
-typedef struct { int8_t x,y; uint8_t buttons; } report_mouse_t;
+typedef struct { int8_t x,y; uint8_t buttons; int8_t h,v; } report_mouse_t;
 static uint32_t bits;
 static const uint8_t *rx;
 static unsigned cursor, count;
@@ -46,6 +46,7 @@ static bool sample(void) {
 #define wait_us(t) ((void)0)
 #define wait_ms(t) ((void)0)
 #include "pmw3610.c"
+dial_motion_t dial_motion = {0,3,0,0};
 static void init_case(const uint8_t *data, unsigned bytes, bool success) {
     rx=data; count=bytes; cursor=0;
     pointing_device_driver_init();
@@ -84,6 +85,18 @@ int main(void) {
         assert(r.x==(x>127?127:x< -127?-127:x));
         assert(r.y==(y>127?127:y< -127?-127:y));
     }
+    dial_set(&dial_motion, 1, 3);
+    for(int hand=0; hand<2; hand++) {
+        left=hand;
+        driving[11]=false;
+        INIT(true, START,6,4,0x3e);
+        bits=0x80402000;
+        r=(report_mouse_t){0};
+        r=pointing_device_driver_get_report(r);
+        if (left) assert(r.x==64 && r.y==32 && !r.h && !r.v);
+        else assert(!r.x && !r.y && r.h==2 && r.v==-1);
+    }
+    r.buttons=3;
     bits=0xffffffff;
     r=pointing_device_driver_get_report(r);
     assert(!r.x && !r.y && r.buttons==3);
@@ -96,44 +109,91 @@ int main(void) {
     subprocess.run([d/'test'],check=True)
     print('PMW3610 startup, failed readback and synthetic burst cases passed')
 
-    # Compile the actual OLED transport overrides against a fake I2C bus.
+    assert (root/'firmware/dialume/dial_link.h').read_bytes() == (root/'firmware/touch/dial_link.h').read_bytes()
+    (d/'uart.h').write_text('')
+    (d/'usb_device_state.h').write_text('')
     (d/'board.h').write_text(r'''
 #include <stdint.h>
 #include <stdbool.h>
 #include <assert.h>
-#define OLED_ENABLE
-#define OLED_DISPLAY_ADDRESS 0x3C
-#define OLED_I2C_TIMEOUT 100
+#include <string.h>
 #define MATRIX_ROWS 8
 typedef uint8_t matrix_row_t;
-static bool left;
+static bool left, master, powered, init;
+static uint8_t usb, sent[5], message[5], pos=5;
+static uint32_t now;
 static bool is_keyboard_left(void) {return left;}
+#define GP2 2
+#define USB_DEVICE_STATE_CONFIGURED 2
+#define is_keyboard_master() master
+#define usb_device_state_get_configure_state() usb
+#define gpio_write_pin(p,x) do {assert(!left && (p)==2); powered=(x);} while(0)
+#define gpio_write_pin_low(p) gpio_write_pin(p,false)
+#define gpio_set_pin_output(p) assert(!left && (p)==2)
+#define uart_init(b) do {assert(!left && (b)==115200); init=true;} while(0)
+#define uart_available() (pos<5)
+#define uart_read() message[pos++]
+#define uart_transmit(p,n) do {assert(!left && (n)==5); memcpy(sent,p,5);} while(0)
+#define get_highest_layer(x) 1
+static uint32_t timer_read32(void) {return now;}
+typedef struct {bool caps_lock;} led_t;
+#define host_keyboard_led_state() ((led_t){true})
 ''')
-    (d/'i2c_master.h').write_text(r'''
-#define I2C_STATUS_SUCCESS 0
-static int calls;
-static void i2c_init(void) {assert(!left); calls++;}
-static int i2c_transmit(int a, const uint8_t *d, int n, int t) {
-    assert(!left && a==0x78 && n==1 && t==100 && *d==1);
-    calls++;return 0;
-}
-static int i2c_write_register(int a, int r, const uint8_t *d, int n, int t) {
-    assert(r==0x40);return i2c_transmit(a,d,n,t);
-}
-''')
-    (d/'oled.c').write_text(r'''
+    (d/'touch.c').write_text(r'''
 #define QMK_KEYBOARD_H "board.h"
 #include "hand.c"
+#include "gesture.h"
+static void send_frame(int mode, int gain, bool corrupt) {
+    dial_frame(message,DIAL_CONTROL,mode,gain);
+    if(corrupt) message[4]^=1;
+    pos=0;
+    housekeeping_task_user();
+}
 int main(void) {
-    const uint8_t b=1;
-    left=true;
-    oled_driver_init();
-    assert(!oled_send_cmd(&b,1) && !oled_send_data(&b,1) && !calls);
-    left=false;
-    oled_driver_init();
-    assert(oled_send_cmd(&b,1) && oled_send_data(&b,1) && calls==3);
+    left=true; master=true; usb=2;
+    keyboard_post_init_user(); housekeeping_task_user();
+    assert(!powered && !init);
+    left=false; usb=1;
+    keyboard_post_init_user(); housekeeping_task_user();
+    assert(!powered && init);
+    usb=2; now=110; send_frame(1,4,false);
+    assert(dial_motion.scroll && dial_motion.gain==4);
+    dial_rx_t r={0};
+    for(int i=0;i<5;i++) assert(dial_feed(&r,sent[i],now,DIAL_STATUS)==(i==4));
+    assert(r.data[2]==1 && r.data[3]==1);
+#ifdef DIALUME_RIGHT_BENCH
+    assert(powered);
+    suspend_power_down_user();
+    assert(!powered);
+#else
+    assert(!powered);
+#endif
+    master=false;
+    now=400; send_frame(0,0,false); send_frame(2,2,false); send_frame(0,6,false); send_frame(0,1,true);
+    assert(!powered && dial_motion.scroll && dial_motion.gain==4);
+    now=610; housekeeping_task_user();
+    assert(!dial_motion.scroll && dial_motion.gain==3);
+    dial_feed(&r,0xa5,0,DIAL_STATUS);
+    for(int i=1;i<5;i++) assert(!dial_feed(&r,sent[i],50,DIAL_STATUS));
+    for(int gain=1;gain<=5;gain++) {
+        dial_set(&dial_motion,0,gain);
+        assert(dial_axis(4,&dial_motion.dx,&dial_motion)==gain+1);
+        assert(dial_axis(-4,&dial_motion.dx,&dial_motion)==-gain-1);
+    }
+    assert(dial_axis(127,&dial_motion.dx,&dial_motion)==127);
+    dial_ui_t u={0}; dial_reset(&u);
+    dial_gesture(&u,true,80,150,0);
+    assert(dial_gesture(&u,false,0,0,100) && u.scroll);
+    dial_gesture(&u,true,80,190,200); dial_gesture(&u,true,82,120,300);
+    assert(dial_gesture(&u,false,0,0,350) && u.gain==4 && u.scroll);
+    dial_gesture(&u,true,80,140,400); dial_gesture(&u,true,80,200,480);
+    assert(dial_gesture(&u,false,0,0,500) && u.gain==3 && u.scroll);
+    dial_gesture(&u,true,80,80,600);
+    assert(!dial_gesture(&u,false,0,0,700) && u.scroll);
 }
 ''')
-    subprocess.run(['cc','-std=c11','-I',d,'-I',root/'firmware/dialume',d/'oled.c','-o',d/'oled'],check=True)
-    subprocess.run([d/'oled'],check=True)
-    print('OLED I2C restricted to right hand in synthetic transport test')
+    for flags in ([], ['-DDIALUME_RIGHT_BENCH']):
+        subprocess.run(['cc','-std=c11',*flags,'-I',d,'-I',root/'firmware/dialume',
+                        '-I',root/'firmware/touch',d/'touch.c','-o',d/'touch'],check=True)
+        subprocess.run([d/'touch'],check=True)
+    print('UART status, control, rejection, timeout, gesture, gain and power gating tests passed')

@@ -14,3 +14,4 @@ for side in left right sensor; do
   kicad-cli pcb export drill --excellon-separate-th -o "$fab/" "$base.kicad_pcb"
 done
 python3 scripts/check_link.py
+python3 scripts/check_display.py

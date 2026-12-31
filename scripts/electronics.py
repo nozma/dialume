@@ -66,7 +66,7 @@ def sensor_parts():
     return parts
 
 def is_sensor_supply(ref):
-    return ref.startswith(('U','C','R')) and ref[1:].isdigit() and int(ref[1:])>=(4 if ref[0]=='U' else 7)
+    return ref.startswith(('U','C','R')) and ref[1:].isdigit() and int(ref[1:])<(7 if ref[0]=='U' else 20) and int(ref[1:])>=(4 if ref[0]=='U' else 7)
 
 def supply_body(ref):
     # Component envelopes (mm), excluding the PCB land extension.
@@ -140,7 +140,7 @@ def components(side):
     if left:
         for i,pair in enumerate(cfg['encoder_gp']):
             gp.update(dict(zip(pair,[f'E{i+1}A',f'E{i+1}B'])))
-    else:gp.update(dict(zip(cfg['oled_gp'],['SDA','SCL'])))
+    else:gp.update({2:'XON',8:'DTX',9:'DRX'})
     for name,pin in cfg['sensor_control_gp'][side].items():
         assert pin not in gp
         gp[pin]=name
@@ -153,7 +153,9 @@ def components(side):
     p=add('J1','PJ320D',x,6.4)
     # Jack opens towards the rear edge (rotate local -X into board -Y).
     for i,n,a,b in [('T','DATA',3.825,-3.25),('R1','RX5' if left else 'TX5',-.175,-3.25),('R2','TX5' if left else 'RX5',-3.175,-3.25),('S','GND',4.925,3.25)]:
-        p.pad(i,n,-b,a,2.5,1.2,0)
+        # Rear-facing jack on the underside of the right PCB. Mirror X,
+        # keeping the longitudinal position and contact order unchanged.
+        p.pad(i,n,-b if left else b,a,2.5,1.2,0)
     for a in [-4.775,2.225]:p.hole(0,a,1.5)
     axial('JP2','OPEN-signal',100 if left else 20,35.5,'LINK','TEST',2.54)
     axial('JP1','OPEN-power',76 if left else 20,1.55 if left else 44.5,'5V','VIN',2.54)
@@ -208,10 +210,26 @@ def components(side):
         p.pad(i+1,{'MOTION':None,'SCLK':'SCK_L','SDIO':'SD_L','CS':'CS_L'}.get(n,n),(i-2.5)*s['pitch'],1.85,.3,1.3,0,n)
     for i,x in enumerate([-3.15,3.15]):p.pad('MP'+str(i+1),None,x,-1.4,1.8,2.2,0)
     if not left:
-        x,y=point(board['oled']['center'])
-        p=add('J3','OLED-wire',x,y-15)
-        for i,n in enumerate(['GND','3V3','SCL','SDA']):p.pad(i+1,n,(i-1.5)*2.54,0,name=n)
-        for i,n in enumerate(['SCL','SDA']):chip('R'+str(i+2),'4k7-0805-DNP',5+6*i,50.5,n,'3V3')
+        # J3 takes five wires to the display carrier.
+        p=add('J3','XIAO5',2.2,21)
+        for i,n in enumerate(('X5','GND','X3','XRX','XTX')):
+            p.pad(i+1,n,0,(i-2)*2.54,1.7,drill=.9,name=n)
+        # Supply off at startup. Leave R20 open until bench validation.
+        chip('R20','DNP-0R-0805',14,3,'5V','XF')
+        chip('R21','47k-0805',6.1,17,'XON','GND')
+        chip('R22','210k-0805',13.6,17,'XIL','GND')
+        for ref,value,x,y,dx,dy,w,h,nets in [
+          ('U7','TPS2553DBVR-1',10,13.8,1.3,.95,1.1,.6,['XF','GND','XON',None,'XIL','XD']),
+          ('U8','LM66100DCKR',10,20.5,1.1,.65,.9,.4,['XD','GND','X5',None,'GND','X5']),
+          ('U9','SN74LVC1G17DBVR',10,26,1.3,.95,1.1,.6,[None,'DTX','GND','XRX','X3']),
+          ('U10','SN74LVC1G17DBVR',10,33,1.3,.95,1.1,.6,[None,'XTX','GND','DRX','3V3'])]:
+            t=add(ref,value,x,y)
+            for i,n in enumerate(nets):
+                t.pad(i+1,n,dx*(-1 if i<3 else 1),dy*([-1,0,1,1,0,-1] if len(nets)==6 else [-1,0,1,1,-1])[i],w,h,0,name=({'U7':'IN GND EN FAULT ILIM OUT','U8':'VIN GND CE_L NC ST OUT'}.get(ref,'NC A GND Y VCC').split()[i]))
+        for i,(x,y,n) in enumerate([(4.9,12.9,'XF'),(15.1,12.7,'XD'),(5.6,20.5,'XD'),(14.4,20.5,'X5'),(14.4,25,'X3'),(14.4,32,'3V3')]):
+            chip('C'+str(20+i),'1uF-0805' if i<4 else '100nF-0805',x,y,n,'GND')
+        chip('R23','47k-0805',6,28,'DTX','3V3')
+        chip('R24','47k-0805',6,35,'XTX','X3')
     def diode(i,x,y,r,c):
         n='K'+str(i)
         p=add('D'+str(i),'1N4148',x+({12:3.5,13:cfg["left_d13_x"]-x}.get(i,0) if left else 0),y+(4.0 if left and i==12 else 6.6))
@@ -282,11 +300,11 @@ def generate(side,parts,folder):
     for (x,y),(a,b) in zip(outline,outline[1:]):
         pcb.append(f'(gr_line(start {25+x} {25+y})(end {25+a} {25+b})(stroke(width 0.05)(type default))(layer "Edge.Cuts"))')
     if side!='sensor':
-        txt('REV1C '+side.upper(),9 if side=='left' else 98,61 if side=='left' else 66.5,.8)
+        txt(('REV1C ' if side=='left' else 'REV1E ')+side.upper(),9 if side=='left' else 98,61 if side=='left' else 66.5,.8)
         txt('ONE USB ONLY',cfg['mcu_center_x'][side],1.25,.8)
         txt('TRRS OFF',9 if side=='left' else 98,65 if side=='left' else 69.5,.8)
         txt('1 J2 1V8',cfg['sensor']['j2_x'][side] if side!='left' else 8,63 if side=='left' else 78,.8)
-        if side=='right':txt('G V C D',9.75,6.5,.8)
+        if side=='right':txt('1',2.2,13.3,.8)
     lib=folder/'Dialume.pretty'
     lib.mkdir(exist_ok=True)
     (folder/'fp-lib-table').write_text('(fp_lib_table (version 7)(lib (name "Dialume")(type "KiCad")(uri "${KIPRJMOD}/Dialume.pretty")(options "")(descr "Dialume Rev.1")))'+chr(10))
@@ -294,11 +312,12 @@ def generate(side,parts,folder):
         (folder/'dialume.kicad_pro').write_text(json.dumps({'board':{'design_settings':{'rules':{'min_clearance':0.18,'min_copper_edge_clearance':0.5,'min_track_width':0.2}}},'net_settings':{'classes':[{'name':'Default','clearance':0.18,'track_width':0.2,'via_diameter':0.7,'via_drill':0.35}],'meta':{'version':3}}},indent=2)+chr(10))
     for p in parts:
         pads=[];fanout=[]
-        back=(p.ref not in ('U1','J2')) if side=='sensor' else p.ref=='J2' or is_sensor_supply(p.ref)
+        back=(p.ref not in ('U1','J2')) if side=='sensor' else p.ref=='J2' or is_sensor_supply(p.ref) or (side=='right' and p.ref=='J1')
         layer='B' if back else 'F'
         pcb.append(f'(footprint "Dialume:{p.value}" (layer "{layer}.Cu")(uuid "{uid(p.ref)}")(at {25+p.x} {25+p.y})')
         pcb.append(f'(property "Reference" "{p.ref}" (at 0 0)(layer "F.SilkS") hide (effects(font(size 1 1)(thickness 0.15))))')
         pcb.append(f'(property "Value" "{p.value}" (at 0 0)(layer "F.Fab") hide (effects(font(size 1 1)(thickness 0.15))))')
+        if p.ref=='R20':pcb.append('(attr smd dnp exclude_from_pos_files)')
         if p.ref.startswith('H'):pcb.append('(attr board_only exclude_from_pos_files exclude_from_bom)')
         pcb.append(f'(path "/{uid("sch"+p.ref)}")')
         for num,n,x,y,w,h,d,label in p.pins:
@@ -325,6 +344,7 @@ def generate(side,parts,folder):
             land=pcb[-1].replace(net,'') if net else pcb[-1]
             if back:land=land.replace('B.','F.').replace(f'(at {x} {y})',f'(at {x} {-y})')
             pads.append(land)
+        if p.ref=='R20':pads.insert(0,'(attr smd dnp exclude_from_pos_files)')
         (lib/(p.value+'.kicad_mod')).write_text(f'(footprint "{p.value}" (version 20240108)(generator "dialume")(layer "F.Cu")'+chr(10)+chr(10).join(pads)+')'+chr(10))
         pcb.append(')')
         pcb.extend(fanout)
@@ -345,6 +365,9 @@ def generate(side,parts,folder):
             if p.ref=='U3':txt('1 U3',p.x-.5,33.5,.8)
             else:txt(p.ref,p.x,33.3,.8)
             continue
+        if p.ref in ('U7','U8','U9','U10'):
+            pcb.append(f'(gr_circle(center {25+p.x-2.4} {25+p.y-.95})(end {25+p.x-2.2} {25+p.y-.95})(stroke(width .15)(type default))(fill yes)(layer "F.SilkS"))')
+            continue
         if p.ref in ('U2','U3'):
             txt(p.ref,p.x,p.y-2.35,.8)
             txt('1',p.x-1.45,p.y-2.35,.8)
@@ -355,6 +378,8 @@ def generate(side,parts,folder):
         elif p.ref.startswith('TP'):txt(p.value,p.x,p.y-2,.8)
         elif p.ref=='R1':txt(p.ref,p.x+3 if side=='left' else p.x,p.y if side=='left' else p.y+1.5,.8)
         elif p.ref=='R4':txt(p.ref,p.x,p.y+2,.8)
+        elif p.ref=='R21':txt(p.ref,4.8,15.59,.8)
+        elif p.ref in ('C20','C21'):txt(p.ref,p.x+1.8,p.y+1.48,.8)
         elif p.ref in ('C1','C2'):txt(p.ref,p.x,p.y+1.6,.8)
         elif p.ref=='JP2' and side=='left':txt('JP2',100,37.5,.8)
         elif p.ref=='JP1' and side=='left':txt('JP1',76,4.1,.8)
@@ -387,7 +412,7 @@ def generate(side,parts,folder):
         if z==2:
             pcb.append(f'(via(at {25+x/scale} {25+y/scale})(size 0.7)(drill 0.35)(layers "F.Cu" "B.Cu")(net {i}))')
             continue
-        width=.32 if order[i-1] in ("VIN","TX5","RX5","5V") and max(abs(u-x),abs(v-y))>=4*scale else .2
+        width=.32 if order[i-1] in ("VIN","TX5","RX5","5V","XF","XD","X5") and max(abs(u-x),abs(v-y))>=4*scale else .2
         if side=='sensor':width=.15
         points=sorted((a,b) for a,b in nodes[i,z] if (a-x)*(v-y)==(b-y)*(u-x)
                       and min(x,u)<=a<=max(x,u) and min(y,v)<=b<=max(y,v))

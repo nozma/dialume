@@ -12,23 +12,25 @@ def draw(side):
     root=e.uid('root')
     folder=e.root/'hardware'/side
     parts=[p for p in e.components(side) if not p.ref.startswith('H')]
-    prefix=f'(kicad_sch(version 20231120)(generator "dialume")(uuid "{root}")(paper "A2")(title_block(title "Dialume / {side}")(rev "1C - PROTOTYPE"))'
+    revision='1E - XIAO REVIEW' if side=='right' else '1C - PROTOTYPE'
+    prefix=f'(kicad_sch(version 20231120)(generator "dialume")(uuid "{root}")(paper "A2")(title_block(title "Dialume / {side}")(rev "{revision}"))'
     if side!="sensor":prefix=prefix.replace('(paper "A2")','(paper "A1")')
     symbols={}
     sheet=[]
     def note(x,y,s,h=2):
         sheet.append(f'(text "{s}" (exclude_from_sim no)(at {x} {y} 0){fx(h,"(justify left)")}(uuid "{e.uid(s)}"))')
-    note(18,17,'DIALUME   /   '+side.upper()+'   /   REV 1C',3)
+    note(18,17,'DIALUME   /   '+side.upper()+'   /   REV '+revision[:2],3)
     if side=='sensor':
-        note(18,26,'PMW3610 / LM18-LSI  |  1V8 ONLY / paired Rev 1C main  |  verify supply timing and cable orientation before power')
+        note(18,26,'PMW3610 / LM18-LSI  |  1V8 ONLY / left 1C / right 1E  |  verify supply timing and cable orientation before power')
     else:
         note(18,26,'ONE USB ONLY. TRRS: T=DATA, R1=R to L, R2=L to R, S=GND. Power off to connect. JP1/JP2 open for test.',1.6)
         note(18,36,'01    RP2040  /  LINK  /  SENSOR')
         note(18,159,'02    SWITCH MATRIX   /   COL2ROW   /   DIODE K TO ROW')
-        note(18,380,'03    ENCODER PUSH SWITCHES' if side=='left' else '03    OLED HARNESS')
+        note(18,380,'03    ENCODER PUSH SWITCHES' if side=='left' else '03    J1 BACK / XIAO / R20 OPEN - NO USB ON DISPLAY / J3: TP7 TP8 TP13 TP15 TP16')
         note(18,434,'04    SENSOR POWER AND LEVEL SHIFT  /  BOTTOM  /  1V8 ONLY')
         note(18,551,'J2 PIN 1 = 1V8 ONLY. NEVER CONNECT A 3V3 SENSOR HARNESS OR A PREVIOUS BOARD REVISION.',1.8)
         note(18,562,'C14: LEFT 220 nF / RIGHT 2.2 uF. U6: 1DIR HIGH, 2DIR SELECTS SDIO. BOTH OUTPUT ENABLES ACTIVE LOW.',1.8)
+    astro=0
     extra=0
     supply=0
     for p in parts:
@@ -42,6 +44,10 @@ def draw(side):
                 x,y=370+85*(supply%5),465+34*(supply//5)
                 supply+=1
         elif ref.startswith('EC'):x,y=55+(int(ref[-1])-1)*110,400
+        elif ref in ('U7','U8','U9','U10') or (ref[0] in 'RC' and 20<=int(ref[1:])<=25):
+            k=astro
+            astro+=1
+            x,y=140+78*(k%8),400+20*(k//8)
         elif ref=='J3':x,y=55,400
         elif ref.startswith('SW') or (ref.startswith('D') and int(ref[1:])<90):
             diode=ref.startswith('D')
@@ -71,8 +77,8 @@ def draw(side):
             dy=(half-1-2*(j%half))*2.54
             kind='passive'
             if ref=='U1' and n and side!='sensor':
-                if n in ['R0','R1','R2','R3','SCLK','CS','DIR','OE_N']:kind='output'
-                elif n in ('SCL','SDA','SDIO','LINK'):kind='bidirectional'
+                if n in ['R0','R1','R2','R3','SCLK','CS','DIR','OE_N','DTX','XON']:kind='output'
+                elif n in ('SDIO','LINK'):kind='bidirectional'
                 elif n not in ('GND','5V','3V3'):kind='input'
             pins.append(f'(pin {kind} line (at {dx} {dy} {0 if sign<0 else 180})(length 5.08)(name "{label}"{fx()})(number "{num}"{fx()}))')
             at=f'{x+dx:.3f} {y-dy:.3f}'
@@ -83,10 +89,12 @@ def draw(side):
             else:sheet.append(f'(no_connect(at {at})(uuid "{u}"))')
         symbols[ident]=f'(symbol "{ident}"(pin_names(offset 1))(in_bom yes)(on_board yes){props}(symbol "{val}_0_1" {geom})(symbol "{val}_1_1" {" ".join(pins)}))'
         props=prop('Reference',ref,x,y-height-3.81)+prop('Value',val,x,y-height-1.27)+prop('Footprint',fp,x,y,'hide')
-        sheet.append(f'(symbol(lib_id "{ident}")(at {x} {y} 0)(unit 1)(in_bom yes)(on_board yes)(uuid "{e.uid("sch"+ref)}"){props}(instances(project "dialume"(path "/{root}"(reference "{ref}")(unit 1)))))')
+        dnp = ('(dnp yes)' if ref=='R20' else '(dnp no)') if side=='right' else ''
+        sheet.append(f'(symbol(lib_id "{ident}")(at {x} {y} 0)(unit 1)(in_bom yes)(on_board yes){dnp}(uuid "{e.uid("sch"+ref)}"){props}(instances(project "dialume"(path "/{root}"(reference "{ref}")(unit 1)))))')
     syms='\n'.join(symbols.values())
     (folder/'dialume.kicad_sch').write_text(prefix+'\n(lib_symbols\n'+syms+')\n'+'\n'.join(sheet)+'\n(sheet_instances(path "/"(page "1"))))\n')
     (folder/'Dialume.kicad_sym').write_text('(kicad_symbol_lib(version 20231120)(generator "dialume")\n'+syms.replace('(symbol "Dialume:', '(symbol "')+')\n')
     (folder/'sym-lib-table').write_text('(sym_lib_table\n  (version 7)\n  (lib (name "Dialume")(type "KiCad")(uri "${KIPRJMOD}/Dialume.kicad_sym")(options "")(descr "Dialume Rev.1")))\n')
 
-for side in ('left','right','sensor'):draw(side)
+for side in ('left','right','sensor'):
+    draw(side)

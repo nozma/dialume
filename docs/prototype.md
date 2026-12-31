@@ -1,6 +1,6 @@
-# Dialume Rev.1C 一体型試作の状況
+# Dialume 試作仕様
 
-**発注・通電保留。** [センサー](sensor.md) ／ [組立順・FFC](closure.md) ／ [電源](power.md) ／ [検査](build.md)。左右主基板と共通子基板を再配線した。J2は1.8 V専用。旧3.3 V版・旧ファームと混用禁止。旧carrier、球受けねじ、タッピングねじは使用しない。
+**発注・通電保留。** [センサー](sensor.md) ／ [組立順・FFC](closure.md) ／ [電源](power.md) ／ [検査](build.md)。左主基板と共通子基板は Rev.1C、右主基板は Rev.1E、右上カバーは Rev.1E.2。J2は1.8 V専用。旧3.3 V版・旧ファームと混用禁止。旧carrier、球受けねじ、タッピングねじは使用しない。
 
 | 工程 | 成果物 | 合格条件 |
 | --- | --- | --- |
@@ -8,14 +8,14 @@
 | 回路 | 左右回路図・部品表 | ERC、基板ネット一致、実物の電源・電圧・端子照合 |
 | PCB | 左右の2層基板 | DRC、未配線ゼロ、現物原寸照合、製造ビューア確認 |
 | 機構 | プレート、ケース、球支持部、試験片 | 閉じたメッシュ、干渉検査、実印刷で支持・抜き差し・焦点確認 |
-| ファームウェア | Vial-QMK ソースとビルド手順 | ビルド成功、机上試験後に全入力・左右同期・表示を実機確認 |
+| ファームウェア | Vial-QMK と XIAO 用スケッチとビルド手順 | ビルド成功、机上試験後に全入力・左右同期・表示を実機確認 |
 | 組立 | 組立・電源試験手順 | 無通電検査 → 電流制限単体試験 → 左右試験を順に通過 |
 
 **発注・通電保留**。GP19、逆流防止、外部給電の可否は未確認。通電中の TRRS 抜き差しと左右同時の USB 接続は禁止。
 
 ## 検査状況
 
-3基板のERC・DRC・未配線・回路図不一致は各0。外形と部品穴、ビア計282個（左140・右130・子基板12）、左右信号、UF2を検査。電源は64通りの接続モデルで照合。実機の逆流・保護動作・信号レベルは未判定。左右各67姿勢の配線と上カバーの降下各51位置、球と軸の着脱をCAD検査した。実物での焦点、固定材、FFC反発力、軸保持、締結の強度を確認する。
+3基板のERC・DRC・未配線・回路図不一致は各0。外形と部品穴、設計3種のビア計269個（左140・右117・子基板12）、左右信号、UF2を検査。電源は64通りの接続モデルで照合。実機の逆流・保護動作・信号レベルは未判定。左右各67姿勢の配線と上カバーの降下各51位置、球と軸の着脱をCAD検査した。実物での焦点、固定材、FFC反発力、軸保持、締結の強度を確認する。
 
 ## 電気設計
 
@@ -25,9 +25,9 @@
 | --- | --- |
 | マトリクス | 片側 4×6、行 GP0/1/4/5、列 GP26/27/28/29/22/20、COL2ROW。1N4148 帯側を行へ。左の押し込みは R1/C5 と R2/C5 |
 | EC1・EC2 | A/B が GP6/7 と GP8/9、中央および固定脚 GND。金属脚と他端子の絶縁を確認 |
-| 右 OLED | GP2 SDA、GP3 SCL、I²C1、3.3 V、0x3C 仮定。J3 左から GND / 3V3 / SCL / SDA。短い線で接続。R2・R3 は必要時だけ 4.7 kΩ で 3.3 V へ |
+| 右タッチ液晶 | [J3](display.md#接続と操作) は奥から X5 / GND / X3 / XRX / XTX。GP2 は XON、UART1 は GP8 TX → D11、GP9 RX ← D12。X3 は表示側の 3.3 V で、主基板の 3V3 と分離 |
 | 左右の球 | J2 ピン順 1V8 / SCLK GP10 / SDIO GP11 / MOTION（主基板 NC） / CS GP21 / GND |
-| センサー信号変換 | U6の2DIR、両バンク共通OE_Nは左GP2・GP3、右GP6・GP7。左ではI²Cを開始しない。右にはエンコーダなし |
+| センサー信号変換 | U6の2DIR、両バンク共通OE_Nは左GP2・GP3、右GP6・GP7。右にはエンコーダなし |
 | TRRS | Tip データ、Ring1 右→左、Ring2 左→右、Sleeve GND。GP23 の [PIO 半二重](https://docs.qmk.fm/drivers/serial)。音響機器・TRS ケーブルに接続禁止。各側 R1 220 Ω 直列、D91 は [PESD3V3S1BA](https://www.nexperia.com/product/PESD3V3S1BA) でデータ線から GND へ。静電気対策であり継続的な 5 V 誤印加には対応しない |
 
 給電は [電源設計と電圧予算](power.md) を参照。旧版の F1 と D90 は廃止。両側の JP1 と JP2 は試験開始時に開放。[原寸合わせと電源チェックシート](checklist.html) の合格前は発注しない。
@@ -59,10 +59,12 @@
 左右合計。販売表示は在庫確約ではない。特に U1 の同一ロット、13P、ジャックの枝番と軸の公差は未確定。
 
 - [指定の 16 MB 版](https://electronicwork.shop/items/6a683812700833161eb2bcff) 2 枚。販売ページの再取得はできず、[類似品の端子図](https://wiki.nologo.tech/product/raspberrypie/RP2040/RP2040ProMicro.html)は仮参照。2.54 ピッチ、列間 15.24、画像上の端子配列と採用品が同じかを確認。[コンスルー](https://shop.yushakobo.jp/products/31) 13P 高さ 2.5 を 4 本。仕上がり穴 0.85、許容 0.80〜0.90、適合板厚 0.8〜1.6。公差込みで製造先に確認。
-- MX 互換と 1U キャップ各 33（左SW12・右SW14は3ピン必須）、Gateron Low Profile 3.0 と対応する低背 1U キャップ各 5、1N4148 40。[EC12 互換](https://shop.yushakobo.jp/products/3762) 2、ノブ径 15.2 以下 2。[PEC12R 図面](https://www.bourns.com/docs/Product-Datasheets/PEC12R.pdf#page=4)を基準に信号穴 1.1、固定脚は中心 ±5.6 の丸めっき穴 3.1 に仮置換。D21/22 を外側へ逃がして固定脚との短絡を解消。角穴と異なるため脚の最大対角・ガタを現物照合。[指定 OLED](https://shop.yushakobo.jp/products/oled) 1。両商品とも在庫表示あり。
-- [PJ-320D](https://jlcpcb.com/partdetail/USAKRO-PJ320D/C521460) 2、4 極ストレート 1。KiCad 標準 PJ320D のランド寸法を参照。型番だけで接点順を判断しない。R1 220 Ω、D91、C1 100 nF、C2 1 µF を各 2。R1〜R6、C1〜C6 は 0805、D91 は SOD323。C1/C2 は無極性 X7R 10 V 以上。各側 [TPS2553DBVR-1](https://www.digikey.jp/ja/products/detail/texas-instruments/TPS2553DBVR-1/5143331) 1、[LM66100DCKR](https://www.digikey.jp/ja/products/detail/texas-instruments/LM66100DCKR/10273183) 1。R4 210 kΩ ±1% 以下 0805 を各側 1、C3〜C6 各 1 µF X7R 10 V 以上 0805 を計 8（DC バイアス後の容量を確認）。2.54 ピッチ 2P ヘッダと着脱シャント計 4。裏面実装、シャント込み高さ 8 以下。TP は部品不要。左右各 BSS138P、R5 4.7 kΩ、R6 10 kΩ 各 1。右に左右判定用 1N4148 D92 を 1 本追加。
+- MX 互換と 1U キャップ各 33（左SW12・右SW14は3ピン必須）、Gateron Low Profile 3.0 と対応する低背 1U キャップ各 5、1N4148 40。[EC12 互換](https://shop.yushakobo.jp/products/3762) 2、ノブ径 15.2 以下 2。[PEC12R 図面](https://www.bourns.com/docs/Product-Datasheets/PEC12R.pdf#page=4)を基準に信号穴 1.1、固定脚は中心 ±5.6 の丸めっき穴 3.1 に仮置換。D21/22 を外側へ逃がして固定脚との短絡を解消。角穴と異なるため脚の最大対角・ガタを現物照合。
+- [XIAO nRF52840 Plus 搭載タッチ液晶](display.md) 1（候補 100004242）、外径 0.55 mm の絶縁線 5 本。右カバー裏に押さえ枠 1、M2×4 低頭ねじと短型インサート各 2。緩衝材と絶縁リングの寸法は試験片で調整する。
+- [右基板の表示回路](../hardware/right/parts.csv) に U7 TPS2553DBVR-1、U8 LM66100DCKR、U9・U10 SN74LVC1G17DBVR。C20〜23 各 1 µF、C24・25 各 100 nF、R21・23・24 各 47 kΩ、R22 210 kΩ（いずれも 0805）。**R20 は未実装**。[試作前レビュー](review.md) の対策後に部品表を再確認。
+- [PJ-320D](https://jlcpcb.com/partdetail/USAKRO-PJ320D/C521460) 2、4 極ストレート 1。KiCad 標準 PJ320D のランド寸法を参照。左は表、右は裏に実装。型番だけで接点順を判断しない。R1 220 Ω、D91、C1 100 nF、C2 1 µF を各 2。R1・R4〜R6、C1〜C6 は 0805、D91 は SOD323。C1/C2 は無極性 X7R 10 V 以上。各側 [TPS2553DBVR-1](https://www.digikey.jp/ja/products/detail/texas-instruments/TPS2553DBVR-1/5143331) 1、[LM66100DCKR](https://www.digikey.jp/ja/products/detail/texas-instruments/LM66100DCKR/10273183) 1。R4 210 kΩ ±1% 以下 0805 を各側 1、C3〜C6 各 1 µF X7R 10 V 以上 0805 を計 8（DC バイアス後の容量を確認）。2.54 ピッチ 2P ヘッダと着脱シャント計 4。裏面実装、シャント込み高さ 8 以下。TP は部品不要。左右各 BSS138P、R5 4.7 kΩ、R6 10 kΩ 各 1。右に左右判定用 1N4148 D92 を 1 本追加。
 - 主基板の裏に各1個ずつ [TLV75518PDBVR](https://www.digikey.jp/en/products/detail/texas-instruments/TLV75518PDBVR/9356529)、[TPS22918DBVR](https://www.digikey.jp/en/products/detail/texas-instruments/TPS22918DBVR/5994601)、[SN74AXC4T245PWR](https://www.digikey.jp/en/products/detail/texas-instruments/SN74AXC4T245PWR/10060449)。取扱例。発注時に型番末尾・パッケージ・在庫を再確認。
-- 主基板各側でC7 4.7 µF、C8 22 µF（0805）、C9 4.7 nF、C10・C12・C13 各100 nF、C11 1 µF、C14 **左220 nF／右2.2 µF**。R7 4.7 kΩ、R8 10 kΩ、R9・R10・R11 各47 kΩ。新規受動部品はC8以外0603。子基板の同名部品と区別する。セラミックコンデンサは動作電圧下の実効値を確認。
+- 主基板各側でC7 4.7 µF、C8 22 µF（0805）、C9 4.7 nF、C10・C12・C13 各100 nF、C11 1 µF、C14 **左220 nF／右2.2 µF**。R7 4.7 kΩ、R8 10 kΩ、R9・R10・R11 各47 kΩ。この行の受動部品はC8以外0603。子基板の同名部品と区別する。セラミックコンデンサは動作電圧下の実効値を確認。
 - 共通子基板 2 枚、PMW3610DM-SUDU と LM18-LSI 各 2 個、FH12-6S-0.5SH 4 個、6 極 FFC 2 本。極性と長さは現物照合待ち。
 - 25／34 mm 球各 1、[DDL-415ZZ](https://product.minebeamitsumi.com/product/category/bearing/miniature_small/parts/DDL415ZZ.html) 6（[国内取扱例](https://axel.as-1.co.jp/asone/d/68-5680-79/)）、径 1.5 × 6 平行ピン 6、抜け止め用テープ。[Tadpole D3.0 80A](https://shop.yushakobo.jp/products/12313) 12。M2.5×16 小ねじ12、M2.5熱圧入インサート（外径3.5・長さ3 mm）12、絶縁固定材、滑り止め。
 

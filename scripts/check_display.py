@@ -36,7 +36,11 @@ for file,items in {'dialume/config.h':['UART_TX_PIN GP8','UART_RX_PIN GP9','UART
     text=(fw/file).read_text()
     assert all(item in text for item in items)
 assert all(nets['U1'][str(i)]==value for i,value in [(4,'GND'),(5,'GND'),(16,'GND')])
-assert json.loads((base/'layout/dialume.json').read_text())['right']['display']['power_on'] is False
+panel=json.loads((base/'layout/dialume.json').read_text())['right']['display']
+electrical=json.loads((base/'hardware/design.json').read_text())['display']
+assert panel['power_on'] is electrical['default_power'] is False
+assert panel['screen_center_mm']==electrical['screen_center']
+assert panel['case_extension_mm']==electrical['extra_width']
 print('J3, power branch, serial direction and default isolation checks passed')
 svg=['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 475" width="900" height="475">
 <rect width="900" height="475" fill="#edf3f3"/>

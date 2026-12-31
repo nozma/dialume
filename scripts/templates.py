@@ -1,6 +1,7 @@
-"""A4 front-side 1:1 component templates for dry fitting."""
-from electronics import components,cfg,layout,root,edge,point
-for side in ('left','right'):
+"""A4 1:1 component templates for dry fitting."""
+from electronics import components,cfg,layout,root,edge,point,is_sensor_supply
+def left_template():
+    side='left'
     items=['<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">',
            '<g transform="translate(40 52)" fill="none" stroke="#244258" stroke-width=".16" font-family="sans-serif">']
     def txt(x,y,s,h=2.5):
@@ -24,7 +25,6 @@ for side in ('left','right'):
         if p.ref.startswith('EC'):
             rect(x,y,12.4,13.4)
             circle(x,y,15.2)
-        if p.ref=='J3':rect(x,y+15,14,40)
         if p.ref=='U1':txt(x+5.5,2+cfg['mcu_y_shift'][side],'1',1.7)
         if p.ref.startswith('H'):pass
         elif p.ref.startswith('D') and p.ref!='D91':txt(x,y+.6,'K '+p.ref,1.45)
@@ -40,6 +40,62 @@ for side in ('left','right'):
     txt(65,171,'Teal = plated holes   •   Brown = non-plated   •   Vias omitted')
     items.append('</g></svg>')
     (root/'hardware'/side/'fit.svg').write_text('\n'.join(items)+'\n')
+
+left_template()
+
+def right_template():
+    """Print the two copper faces at 1:1 with the USB edge at the top."""
+    width, height = cfg['pcb']
+    parts = components('right')
+    ink, copper, alert = '#173546', '#167672', '#b44219'
+    svg = ['<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">',
+           '<g font-family="sans-serif" text-anchor="middle">']
+    def label(x, y, name, size=3, color=ink):
+        svg.append(f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}">{name}</text>')
+    label(105, 13, 'DIALUME    /    RIGHT    /    REV 1E', 5)
+    label(105, 21, 'A4   •   100%   •   USB edge up   •   fit check only   •   vias omitted')
+    for back, top in [(False, 34), (True, 154)]:
+        def xx(x):
+            return 105 + (width/2-x if back else x-width/2)
+        def box(x, y, w, h, fill, stroke='none'):
+            svg.append(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" fill="{fill}" stroke="{stroke}" stroke-width=".14"/>')
+        label(105, top-4, 'B.Cu    /    UNDERSIDE    /    J1, J2, U1' if back else 'F.Cu    /    KEY SIDE    /    R20 UNPOPULATED', 3.5)
+        points=' '.join(f'{xx(x)},{top+y}' for x,y in edge('right'))
+        svg.append(f'<polygon points="{points}" fill="#f3f8f8" stroke="{ink}" stroke-width=".16"/>')
+        for p in parts:
+            x,y=xx(p.x),top+p.y
+            rear=p.ref in ('J1','J2') or is_sensor_supply(p.ref)
+            if back and p.ref=='U1':
+                box(x,y,18,33,'none','#8297a7')
+                label(x,y,'U1',2)
+            if not back and p.ref.startswith('SW'):
+                w=layout['thumb_switch']['plate_clearance_mm'] if p.value=='GLP3' else 14.1
+                box(x,y,w,w,'none','#8297a7')
+                label(x,y+4.4,p.ref+(' 3PIN' if p.ref==cfg['three_pin_mx']['right'] else ' LP3' if p.value=='GLP3' else ''),1.6)
+            for num,net,a,b,w,h,d,_ in p.pins:
+                px,py=xx(p.x+a),y+b
+                color = alert if (p.ref in ('J3','D92','U1') and str(num)=='1') or p.ref=='R20' else copper
+                if d:
+                    ring=color if num else '#816457'
+                    svg.append(f'<circle cx="{px}" cy="{py}" r="{d/2}" fill="white" stroke="{ring}" stroke-width=".16"/>')
+                elif back==rear:
+                    box(px,py,w,h,color)
+            if back and p.ref in ('J1','J2'):
+                label(x,y+ (9 if p.ref=='J1' else 4),p.ref,2.3)
+            if not back and p.ref in ('U7','U8','U9','U10','R20','D92'):
+                label(x,y+.5,'K   D92' if p.ref=='D92' else p.ref,1.45, alert if p.ref in ('R20','D92') else ink)
+        j3=next(p for p in parts if p.ref=='J3')
+        label(xx(-6),top+j3.y-4.3,'J3 / 1',2.6,alert)
+    label(105,124,'Orange: J3 pin 1 (X5), U1 pin 1 (GP10), D92 cathode (R3) and R20 pads.',2.9,alert)
+    label(105,131,'J3 from top: X5 / GND / X3 / XRX / XTX.   Leave R20 out and JP1, JP2 open.',3)
+    label(105,138,'Turn the board left to right to compare both faces. Check J1 on the underside.')
+    label(105,247,'J2 pin 1 = 1.8 V only   •   X3 is separate from main 3V3   •   Do not power up.',3,alert)
+    svg.append('<path d="M55 258v6m0 -3h100m0 -3v6M18 35h6m-3 0v100m-3 0h6" fill="none" stroke="#173546" stroke-width=".23"/>')
+    label(105,271,'Both bars must measure 100 mm. Disable fit to page.',3.3)
+    svg.append('</g></svg>')
+    (root/'hardware/right/fit.svg').write_text('\n'.join(svg)+'\n')
+
+right_template()
 
 def sensor_template():
     # Front is the IC side. Turn the board about its vertical axis for the lens side.
@@ -95,7 +151,7 @@ def supply_map():
         lines.append(f'<text x="{x}" y="{y}" font-size="{h}" fill="{c}">{t}</text>')
     def rect(x,y,w,h,c):
         lines.append(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" fill="{c}"/>')
-    text(105,16,'DIALUME    /    REV 1C    /    SENSOR SUPPLY',5.4)
+    text(105,16,'DIALUME    /    LEFT 1C  /  RIGHT 1E    /    SENSOR SUPPLY',5.4)
     text(105,25,'Main PCB    •    B.Cu viewed from below    •    USB edge at top    •    4 : 1 detail',3.2)
     for side,xo in [('left',55),('right',155)]:
         items=sensor_power(side)

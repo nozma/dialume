@@ -7,20 +7,47 @@ const matrix_row_t matrix_mask[MATRIX_ROWS] = {
     0x3f, 0x3f, 0x3f, 0x3b
 };
 
-#ifdef OLED_ENABLE
-#    include "i2c_master.h"
-
-// GP2/3 belong to the sensor translator on the left. QMK calls the OLED
-// transport init on both halves even when the left draw task does nothing.
-void oled_driver_init(void) {
-    if (!is_keyboard_left()) i2c_init();
-}
-
-bool oled_send_cmd(const uint8_t *data, uint16_t size) {
-    return !is_keyboard_left() && i2c_transmit(OLED_DISPLAY_ADDRESS << 1, data, size, OLED_I2C_TIMEOUT) == I2C_STATUS_SUCCESS;
-}
-
-bool oled_send_data(const uint8_t *data, uint16_t size) {
-    return !is_keyboard_left() && i2c_write_register(OLED_DISPLAY_ADDRESS << 1, 0x40, data, size, OLED_I2C_TIMEOUT) == I2C_STATUS_SUCCESS;
+#include "uart.h"
+#ifdef DIALUME_RIGHT_BENCH
+#    include "usb_device_state.h"
+void suspend_power_down_user(void) {
+    if (!is_keyboard_left()) gpio_write_pin_low(GP2);
 }
 #endif
+#include "motion.h"
+#include "dial_link.h"
+
+dial_motion_t dial_motion = {0, 3, 0, 0};
+static dial_rx_t incoming;
+static uint32_t last_tx, last_rx;
+
+void keyboard_post_init_user(void) {
+    if (is_keyboard_left()) return;  // GP2, GP8, GP9 have other functions here.
+    gpio_write_pin_low(GP2);        // XON inhibited until power qualification
+    gpio_set_pin_output(GP2);
+    uart_init(115200);
+}
+
+void housekeeping_task_user(void) {
+    if (is_keyboard_left()) return;
+#ifdef DIALUME_RIGHT_BENCH
+    // Bench only. Remote power via TRRS remains disabled until qualified.
+    gpio_write_pin(GP2, is_keyboard_master() &&
+                         usb_device_state_get_configure_state() == USB_DEVICE_STATE_CONFIGURED);
+#endif
+    uint32_t now = timer_read32();
+    for (int n = 0; n < 16 && uart_available(); ++n) {
+        if (dial_feed(&incoming, uart_read(), now, DIAL_CONTROL)) {
+            dial_set(&dial_motion, incoming.data[2], incoming.data[3]);
+            last_rx = now;
+        }
+    }
+    if (now - last_rx >= DIAL_LOST) dial_set(&dial_motion, 0, 3);
+    if (now - last_tx >= DIAL_PERIOD) {
+        uint8_t packet[5];
+        dial_frame(packet, DIAL_STATUS, get_highest_layer(layer_state | default_layer_state),
+                   !!host_keyboard_led_state().caps_lock);
+        uart_transmit(packet, sizeof packet);
+        last_tx = now;
+    }
+}
