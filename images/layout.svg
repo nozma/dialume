@@ -2,91 +2,111 @@
   <title>Dialume — split keyboard layout</title>
   <desc>Left: one key over two rotary encoders. Right: portrait OLED. Each half has a trackball.</desc>
   <g id="left" transform="translate(48 42) scale(80)" stroke-width="0.018">
-    <circle cx="2.625" cy="3.875" r="0.865" fill="#dce4eb" stroke="none" />
+    <circle cx="2.625" cy="3.875" r="0.867895" fill="#dce4eb" stroke="none" />
     <rect x="-0.27" y="-0.27" width="7.04" height="4.915" rx="0.32" fill="#dce4eb" stroke="none" />
     <g class="key">
+      <title>MX</title>
       <rect x="0.04" y="0.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="0.11" y="0.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="1.04" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="1.11" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="2.04" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="2.11" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="3.04" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="3.11" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="4.04" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="4.11" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="5.54" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="5.61" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="0.04" y="1.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="0.11" y="1.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="1.04" y="1.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="1.11" y="1.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="2.04" y="1.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="2.11" y="1.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="3.04" y="1.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="3.11" y="1.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="4.04" y="1.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="4.11" y="1.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="0.04" y="2.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="0.11" y="2.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="1.04" y="2.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="1.11" y="2.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="2.04" y="2.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="2.11" y="2.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="3.04" y="2.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="3.11" y="2.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="4.04" y="2.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="4.11" y="2.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="0.04" y="3.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="0.11" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>GLP3</title>
       <rect x="3.54" y="3.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="3.61" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="3.61" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#99d5cb" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>GLP3</title>
       <rect x="4.54" y="3.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="4.61" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="4.61" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#99d5cb" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>GLP3</title>
       <rect x="5.54" y="3.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="5.61" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="5.61" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#99d5cb" stroke="#a2afbf" />
     </g>
-    <circle cx="2.625" cy="3.875" r="0.73" fill="#2c3c50" stroke="none" />
-    <circle cx="2.625" cy="3.875" r="0.655" fill="#61758f" stroke="none" />
-    <circle cx="2.4154" cy="3.63265" r="0.12445" fill="#94a7bc" stroke="none" />
+    <circle cx="2.625" cy="3.875" r="0.732895" fill="#2c3c50" stroke="none" />
+    <circle cx="2.625" cy="3.875" r="0.657895" fill="#61758f" stroke="none" />
+    <circle cx="2.41447" cy="3.63158" r="0.125" fill="#94a7bc" stroke="none" />
     <circle cx="6" cy="1.5" r="0.4" fill="#85390f" stroke="none" />
     <circle cx="6" cy="1.5" r="0.356" fill="#ef893d" stroke="none" />
     <line x1="6" y1="1.14" x2="6" y2="1.316" stroke="#54250e" stroke-width="0.055" stroke-linecap="round" />
@@ -95,83 +115,101 @@
     <line x1="6" y1="2.14" x2="6" y2="2.316" stroke="#54250e" stroke-width="0.055" stroke-linecap="round" />
   </g>
   <g id="right" transform="translate(642 42) scale(80)" stroke-width="0.018">
-    <circle cx="3.25" cy="4.125" r="1.1" fill="#dce4eb" stroke="none" />
+    <circle cx="3.25" cy="4.125" r="1.10474" fill="#dce4eb" stroke="none" />
     <rect x="-0.27" y="-0.27" width="6.915" height="4.915" rx="0.32" fill="#dce4eb" stroke="none" />
     <g class="key">
+      <title>MX</title>
       <rect x="1.415" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="1.485" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="2.415" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="2.485" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="3.415" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="3.485" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="4.415" y="0.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="4.485" y="0.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="5.415" y="0.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="5.485" y="0.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="1.415" y="1.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="1.485" y="1.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="2.415" y="1.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="2.485" y="1.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="3.415" y="1.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="3.485" y="1.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="4.415" y="1.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="4.485" y="1.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="5.415" y="1.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="5.485" y="1.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="1.415" y="2.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="1.485" y="2.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="2.415" y="2.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="2.485" y="2.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="3.415" y="2.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="3.485" y="2.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="4.415" y="2.04" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="4.485" y="2.075" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="5.415" y="2.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="5.485" y="2.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>GLP3</title>
       <rect x="0.04" y="3.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="0.11" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="0.11" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#99d5cb" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>GLP3</title>
       <rect x="1.04" y="3.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
-      <rect x="1.11" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
+      <rect x="1.11" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#99d5cb" stroke="#a2afbf" />
     </g>
     <g class="key">
+      <title>MX</title>
       <rect x="5.415" y="3.415" width="0.92" height="0.92" rx="0.12" fill="#cad4df" stroke="#77889a" />
       <rect x="5.485" y="3.45" width="0.78" height="0.76" rx="0.09" fill="#fafbfc" stroke="#a2afbf" />
     </g>
-    <circle cx="3.25" cy="4.125" r="0.965" fill="#2c3c50" stroke="none" />
-    <circle cx="3.25" cy="4.125" r="0.89" fill="#61758f" stroke="none" />
-    <circle cx="2.9652" cy="3.7957" r="0.1691" fill="#94a7bc" stroke="none" />
+    <circle cx="3.25" cy="4.125" r="0.969737" fill="#2c3c50" stroke="none" />
+    <circle cx="3.25" cy="4.125" r="0.894737" fill="#61758f" stroke="none" />
+    <circle cx="2.96368" cy="3.79395" r="0.17" fill="#94a7bc" stroke="none" />
     <rect x="0.184211" y="0" width="0.631579" height="2" rx="0.08" fill="#107c81" stroke="none" />
     <rect x="0.244211" y="0.09" width="0.511579" height="1.82" rx="0.05" fill="#102e3b" stroke="none" />
     <rect x="0.275" y="0.3625" width="0.45" height="0.075" rx="0.022" fill="#64efda" stroke="none" />

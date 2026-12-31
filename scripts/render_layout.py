@@ -45,9 +45,11 @@ def draw_half(side, offset):
     disk(group, bx, by, r+.21, base)
     box(group, width/2, height/2, width+.54, height+.54, .32, base)
     for x, y in keys:
+        low = [x, y] in data["thumb_keys"]
         cap = shape(group, "g", **{"class": "key"})
+        ET.SubElement(cap, "title").text = "GLP3" if low else "MX"
         box(cap, x, y, w-.08, h-.08, .12, "#cad4df", "#77889a")
-        box(cap, x, y-.045, w-.22, h-.24, .09, "#fafbfc", "#a2afbf")
+        box(cap, x, y-.045, w-.22, h-.24, .09, "#99d5cb" if low else "#fafbfc", "#a2afbf")
     disk(group, bx, by, r+.075, "#2c3c50")
     disk(group, bx, by, r, "#61758f")
     disk(group, bx-.32*r, by-.37*r, .19*r, "#94a7bc")

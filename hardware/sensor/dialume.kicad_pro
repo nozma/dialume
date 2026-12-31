@@ -1,0 +1,26 @@
+{
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_clearance": 0.15,
+        "min_copper_edge_clearance": 0.3,
+        "min_track_width": 0.15,
+        "min_through_hole_diameter": 0.25
+      }
+    }
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.15,
+        "track_width": 0.15,
+        "via_diameter": 0.5,
+        "via_drill": 0.25
+      }
+    ],
+    "meta": {
+      "version": 3
+    }
+  }
+}

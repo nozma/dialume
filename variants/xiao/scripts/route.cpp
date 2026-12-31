@@ -1,0 +1,144 @@
+// Small two-layer grid router for Dialume. Grid step 0.20 mm (0.10 mm for SENSOR input scaled by two).
+// Rectangular pad envelopes are deliberately conservative.
+#include <algorithm>
+#include <cmath>
+#include <iostream>
+#include <queue>
+#include <vector>
+using namespace std;
+#ifdef SENSOR
+constexpr int W=161,H=241;
+#else
+constexpr int W=621,H=421;
+#endif
+constexpr int N=W*H;
+struct P{int id,x,y,z; double w,h;};
+int escapeZone[2*N];
+int block[2*N],via[N],parentN[2*N],distN[2*N],seen[2*N],stamp;
+vector<vector<int>> pads;
+int at(int x,int y,int z){return z*N+y*W+x;}
+int X(int p){return p%W;}
+int Y(int p){return p%N/W;}
+void mark(int &p,int id){p=(!p||p==id)?id:-1;}
+void reserve_area(int pos,double w,double h,int id,bool through,bool pad,bool fine=false){
+    int x=X(pos),y=Y(pos);
+    for(int i=max(0,x-int(w+8));i<=min(W-1,x+int(w+8));++i)
+    for(int j=max(0,y-int(h+8));j<=min(H-1,y+int(h+8));++j){
+        double d=hypot(max(0.,abs(i-x)-w),max(0.,abs(j-y)-h));
+#ifdef SENSOR
+        if(d<(pad?2.54:2.28)){
+#else
+        if(d< (fine?1.78:pad?2.16:1.60)) {
+#endif
+            mark(block[at(i,j,pos/N)],id);
+            if(through) mark(block[at(i,j,1-pos/N)],id);
+        }
+#ifdef SENSOR
+        if(d<(pad?4.73:4.18))
+#else
+        if(d<(pad?3.40:2.91))
+#endif
+            mark(via[at(i,j,0)],pad?-1:id);
+    }
+}
+extern vector<bool> plated;
+int main(){
+    int n; cin>>n; pads.resize(n+1);
+    int id,z;double x,y,w,h;
+    while(cin>>id>>x>>y>>w>>h>>z){
+        if(z==3)continue;
+        if(z==4){
+            for(int k=0;k<N;k++){
+                double d=hypot(.2*X(k)-x,min(.2*Y(k)-y,0.))-w;
+                if(d<.80)block[k]=block[k+N]=-1;
+                if(d<1.05)via[k]=-1;
+            }
+            continue;
+        }
+        int p=at(round(x*5),round(y*5),z==2?0:z);
+        if(z==2)plated[p]=true;
+        if(id>0)pads[id].push_back(p);
+        if(id>0 && y<36 && (abs(x-40.13)<.01||abs(x-55.37)<.01||abs(x-47.255)<.01||abs(x-62.495)<.01)){
+            for(int k=-21;k<=21;k++)for(int j=-3;j<=3;j++)
+                escapeZone[p+k+j*W]=escapeZone[p+k+j*W+N]=id;
+        }
+#ifndef SENSOR
+        // Leave a straight exit on both sides of fine-pitch TSSOP lands.
+        if(z==1 && h==.4 && w==1.5){
+            for(int k=-9;k<=9;k++)escapeZone[p+k]=id;
+        }
+        if(z==1 && w==.2){
+            for(int k=0;k<=9;k++)escapeZone[p+k*W]=id;
+        }
+#else
+        if(z==0 && w==.6){
+            for(int k=-12;k<=18;k++)escapeZone[p+k*W]=id;
+        }
+#endif
+        reserve_area(p,2.5*w,2.5*h,id,z==2,true,z!=2&&h<=.41);
+    }
+    for(int i=0;i<N;i++)if(X(i)<5||X(i)>=W-5||Y(i)<5||Y(i)>=H-5)block[i]=block[i+N]=via[i]=-1;
+#ifdef SENSOR
+    for(int k=0;k<N;k++){
+        double d=hypot(max(0,abs(X(k)-80)-43),max(0,Y(k)-171));
+        if(d<4.2)block[k]=block[k+N]=-1;
+        if(d<6.1||X(k)<7||X(k)>153||Y(k)<7||Y(k)>233)via[k]=-1;
+    }
+#endif
+    for(int net=1;net<=n;net++){
+        auto rest=pads[net]; if(rest.size()<2)continue;
+        vector<int> tree{rest[0]}; rest.erase(rest.begin());
+        while(!rest.empty()){
+            int best=9999,t=0;
+            for(int a:tree)for(int b:rest){
+                int m=abs(X(a)-X(b))+abs(Y(a)-Y(b));
+                if(m<best){t=b;best=m;}
+            }
+            ++stamp;
+            using Node=pair<int,int>;
+            priority_queue<Node,vector<Node>,greater<Node>> q;
+            auto push=[&](int p,int g,int prev){
+                if(seen[p]==stamp && distN[p]<=g)return;
+                int dx=abs(X(p)-X(t)),dy=abs(Y(p)-Y(t));
+                seen[p]=stamp; distN[p]=g;parentN[p]=prev;
+                q.emplace(g+10*max(dx,dy)+4*min(dx,dy),p);
+            };
+            for(int a:tree){
+                push(a,0,-1);
+            }
+            // Through pads are identified by the input, not by overlapping tracks.
+
+            for(int a:tree)if(plated[a%N])push(a%N+N,0,-1);
+            int goal=-1;
+            while(!q.empty()){
+                int p=q.top().second;q.pop();
+                if(p==t||(plated[t%N]&&p%N==t%N)){goal=p;break;}
+                for(int d:{1,-1,W,-W,W+1,W-1,-W+1,-W-1}){
+                    int b=p+d;if(block[b]&&block[b]!=net)continue;
+                    bool diag=abs(d)!=1&&abs(d)!=W;
+                    push(b,distN[p]+(escapeZone[b]&&escapeZone[b]!=net?260:0)+(diag?14:10)+(parentN[p]>=0&&p-parentN[p]!=d?8:0),p);
+                }
+                if(!via[p%N]){
+                    int b=p<N?p+N:p-N;
+                    if(!block[b]||block[b]==net) push(b,distN[p]+340,p);
+                }
+            }
+            if(goal<0){cerr<<"unrouted "<<net<<" target "<<X(t)*.2<<" "<<Y(t)*.2<<"\n";return 2;}
+            int end=goal;
+            for(int p=goal;p!=-1;p=parentN[p]){
+                int b=parentN[p];bool hole=b>=0&&abs(b-p)==N;
+                if(b>=0) tree.push_back(p);
+                reserve_area(p,.5,.5,net,false,false);
+                if(hole){
+                    reserve_area(p,1.75,1.75,net,true,true);
+                    cout<<net<<" 2 "<<X(p)<<" "<<Y(p)<<" 0 0\n";
+                    end=b;
+                }else if(b>=0&&(parentN[b]==-1||p-b!=b-parentN[b])){
+                    cout<<net<<" "<<p/N<<" "<<X(end)<<" "<<Y(end)<<" "<<X(b)<<" "<<Y(b)<<"\n";end=b;
+                }
+            }
+            tree.push_back(t);rest.erase(find(rest.begin(),rest.end(),t));
+        }
+    }
+}
+vector<bool> plated(N);

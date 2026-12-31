@@ -1,0 +1,301 @@
+"""Orthographic review renders. Uses STL and PCB pad coordinates. No image assets."""
+import sys, math, collections
+import numpy as np
+import trimesh as tm
+from shapely.geometry import Polygon
+import mitsuba as mi
+from PIL import Image
+from electronics import is_sensor_supply,supply_body,root,cfg,layout,components,edge,point
+
+mi.set_variant('llvm_ad_rgb')
+T=mi.ScalarTransform4f
+out=root/'work'/'views'
+out.mkdir(exist_ok=True,parents=True)
+palette=dict(case='233444',rail='34495C',plate='7C9199',pcb='135651',cap='F2ECDC',alt='9EBCBD',metal='BAC4CA',gold='E6B461',black='141E29',board='28323B',ball='D26239',screen='091A23',pixel='64F6EA',rubber='D99A4F',floor='E5E9E8')
+def rgb(key):
+    return {'type':'rgb','value':[(v/255)**2.2 for v in bytes.fromhex(palette[key])]}
+def rounded_cap():
+    rings=[]
+    for z,half,r in [(0,8.95,1.4),(.55,9,1.4),(9.6,7.3,1.9),(10.3,6.9,1.75),(10.65,6.3,1.5)]:
+        for i in range(4):
+            for j in range(7):
+                a=(i+j/6)*math.pi/2
+                rings.append([(1 if i in [0,3] else -1)*(half-r)+r*math.cos(a),
+                              (1 if i<2 else -1)*(half-r)+r*math.sin(a),z])
+    return tm.convex.convex_hull(np.array(rings))
+key=rounded_cap()
+low_key=key.copy()
+low_key.apply_scale([1,1,layout['thumb_switch']['preview_cap_height_mm']/10.65])
+from math import radians
+
+from collections import defaultdict
+def optical(side):
+    meshes=defaultdict(list)
+    def add(c,m):meshes[c].append(m)
+    def box(c,pos,dims):add(c,tm.creation.box(dims).apply_translation(pos))
+    bx,by=point(layout[side]['trackball'])
+    s=cfg['sensor']
+    z=s['centre_z'][side]
+    r=cfg['ball_diameter'][side]/2
+    def orient(m):
+        m.apply_transform(tm.transformations.rotation_matrix(radians(s['roll'][side]),[0,0,1]))
+        m.apply_transform(tm.transformations.rotation_matrix(-radians(s['incline'][side]),[0,1,0]))
+        m.apply_transform(tm.transformations.rotation_matrix(radians(s["yaw"][side]),[0,0,1]))
+        return m.apply_translation([bx,-by,z])
+    def block(c,x,y,d,w,l,h):
+        add(c,orient(tm.creation.box((w,l,h)).apply_translation([x,y,-r-d])))
+    board=tm.creation.extrude_polygon(Polygon(edge('sensor')[:-1]),1.6,engine='earcut')
+    add('147d70',orient(board.apply_translation([-8,-6,-r-7.4])))
+    block('213444',0,3.45,8.225,12.4,16.6,1.65)
+    from lm18 import lens
+    geom=lens().translate((0,0,-r)).to_mesh()
+    add('85c8e7',orient(tm.Trimesh(geom.vert_properties[:,:3],geom.tri_verts)))
+    block('f4f2e2',s['socket_offset'][side],15.7,8.5,8.6,5.9,2.2)
+    block('303746',s['socket_offset'][side],18.9,8.5,5.9,.5,2.2)
+    for part in components('sensor'):
+        if part.ref.startswith(('C','R')):
+            block('cf995b',part.x-8,part.y-6,5.5,.6,1,.6)
+    for i in range(8):
+        for x in (-5.35,5.35):block('c3c7ca',x,1.78*i-3.18+(.89 if x>0 else 0),5.65,.85,.85,.3)
+    from ffc import cable
+    flex=cable(side,cfg).to_mesh()
+    add('f3a22b',tm.Trimesh(flex.vert_properties[:,:3],flex.tri_verts,process=False))
+    return meshes
+items3=[]
+def make(side,offset,explode=False):
+    group='Base'
+
+    data=layout[side]
+    parts=components(side)
+    def put(m,c,x=0,y=0,z=0):
+        m.apply_translation([offset+x,-y,z])
+        meshes[c].append(m)
+        items3.append((side,group,c,m))
+    def box(c,x,y,z,w,d,h):
+        put(tm.creation.box([w,d,h]),c,x,y,z+h/2)
+    def cyl(c,x,y,z,r,h,axis=0):
+        m=tm.creation.cylinder(r,h,sections=64)
+        if axis:m.apply_transform(tm.transformations.rotation_matrix(math.pi/2,[1,0,0]))
+        put(m,c,x,y,z+h/2 if not axis else z)
+    def pt(v):return [q+u*cfg['pitch'] for q,u in zip(cfg['origin'],v)]
+    for f,c in [('tray','case'),('trim','case'),('cover','rail'),('plate','plate')]:
+        group={'tray':'Base','plate':'Plate','trim':'Cover','cover':'Cover'}[f]
+        m=tm.load(root/'mechanical'/(side+'-'+f+'.stl'))
+        if f=='tray':
+            m.apply_translation([0,cfg['seat_y'],0])
+            m.apply_transform(tm.transformations.rotation_matrix(-math.radians(cfg['tilt_deg']),[1,0,0]))
+            m.apply_translation([0,-cfg['seat_y'],cfg['floor']-cfg['seat_thickness']])
+        if f=='trim':
+            xs=[pt(k)[0] for k in data['thumb_keys']]
+            m.apply_translation([(min(xs)+max(xs))/2,-88-(22 if explode else 0),-1.2])
+        m.face_attributes.clear()
+        x,y=0,0
+        lift=dict(tray=-45,trim=40,plate=30,cover=51)[f] if explode else 0
+        put(m,c,x,y,lift)
+    group='Electronics'
+    put(tm.creation.extrude_polygon(Polygon([(x,-y) for x,y in edge(side)]),1.6,engine='earcut'),'pcb',0,0,-1.6)
+    # Matte face film cut around the three/two thumb switches.
+    from shapely.geometry import box as rect
+    xs=[pt(k)[0] for k in data['thumb_keys']]
+    ext=.75 if side=='left' else 3.2
+    cover=rect(min(xs)-9.3-(ext if side=='left' else 0),-83.375,max(xs)+9.3+(ext if side=='right' else 0),-63.875)
+    for x in xs:cover=cover.difference(rect(x-7.8,-80.925,x+7.8,-65.325))
+    group='Cover'
+    put(tm.creation.extrude_polygon(cover,.15,engine='earcut'),'rail',0,0,0)
+    for p in parts:
+        group='Electronics'
+        x,y=p.x,p.y
+        for num,n,a,b,w,h,d,label in p.pins:
+            if num:
+                if d:cyl('gold',x+a,y+b,0,w/2,.08)
+                else:box('metal',x+a,y+b,-1.7 if p.ref=='J2' or is_sensor_supply(p.ref) else .01,w,h,.1)
+        if p.ref.startswith('SW'):
+            group='Pins'
+            for number,_,u,v,w,h,d,label in p.pins:
+                if not number and abs(u)==5.08 and p.ref==cfg['three_pin_mx'][side]:continue
+                cyl('metal' if number else 'black',x+u,y+v,-3.8,d/2,2.2)
+            group='Electronics'
+            low=p.value=='GLP3'
+            if low:
+                box('black',x,y,.1,14.6,14.6,5.5)
+                cyl('metal',x,y,5.6,2.85,3.1)
+            else:box('black',x,y,.1,13.9,13.9,6)
+            group='Caps'
+            put((low_key if low else key).copy(),'alt' if low or x==114.25 else 'cap',
+                x,y,(8.7 if low else 9.35)+(71 if explode else 0))
+        if p.ref=='U1':
+            shift=cfg["mcu_y_shift"][side]
+            z=-16 if explode else 0
+            box('black',x,y,z-5.7,18,33,1.6)
+            for a in [-7.62,7.62]:
+                box('board',x+a,y,z-4.1,1.7,32,2.5)
+                for j in range(-6,7):
+                    cyl('gold',x+a,y+2.54*j,z-6.08,.76,.38)
+            box('board',x,22+shift,z-6.9,8,8,1.2)
+            box('board',x,10+shift,z-7,5,5,1.3)
+            for dx in [-5,5]:
+                box('metal',x+dx,12+shift,z-6.7,3,4,1)
+                cyl('black',x+dx,12+shift,z-7.4,1.25,.7)
+            box('metal',x,1.5+shift,z-9.1,9,8,3.4)
+            box('black',x,-2.57+shift,z-8.73,8,.2,2.65)
+            box('rail',x,-2.7+shift,z-7.61,6,.15,.42)
+        if p.ref=='J1':
+            box('black',x,6,.08,6.3,12,5.2)
+            cyl('board',x,-.95,2.75,2.6,2.1,1)
+            cyl('screen',x,-2.05,2.75,1.8,.1,1)
+        if p.ref.startswith('JP'):
+            for a in [-1.27,1.27]:
+                box('black',x+a,y,-3.6,2.5,2.5,2)
+                box('gold',x+a,y,-8,.55,.55,4.4)
+        if p.ref=='J2':
+            group='Sensor'
+            box('black',x,y-.95,-3.9,8.6,5.9,2.3)
+            box('rail',x,y-4.15,-3.9,5.9,.5,2.3)
+        if is_sensor_supply(p.ref):
+            group='Supply'
+            w,d,h=supply_body(p.ref)
+            box('gold' if p.ref.startswith('C') else 'black',x,y,-1.6-h,w,d,h)
+            continue
+        if p.ref=='R1':box('black',x,y,.1,2,1.25,1)
+        if p.ref.startswith('C'):box('gold',x,y,.1,2,1.25,1.4)
+        if p.ref in ['U2','U3','Q1','R4','R5','R6','D91']:box('black',x,y,.12,1.6,2.6 if p.ref in ('U2','U3','Q1') else 1.1,1)
+        if p.ref.startswith('D') and p.ref!='D91':
+            group='Pins'
+            box('metal',x,y,-2.85,7.62,.4,.4)
+            box('rail',x,y,-3.5,4,1.75,1.75)
+    for position in data.get('encoders',[]):
+        x,y=pt(position)
+        group='Electronics'
+        box('metal',x,y,0,12.4,13.4,6)
+        cyl('metal',x,y,6,3,16.5)
+        z=10+(70 if explode else 0)
+        group='Caps'
+        cyl('black',x,y,z,7.6,14)
+        cyl('rail',x,y,z+14,7.25,.4)
+        box('gold',x,y-4.7,z+14.41,.9,4,.1)
+    group='Electronics'
+    if 'oled' in data:
+        x,y=pt(data['oled']['center'])
+        z=6+(70 if explode else 0)
+        box('board',x,y,z,12,38,1.6)
+        box('screen',x,y,z+1.6,10,30,1)
+        for j in range(4):box('pixel',x,y-9+j*2,z+2.65,6-j,.6,.05)
+        box('pixel',x,y+6,z+2.65,6,1.1,.05)
+    x,y=pt(data['trackball'])
+    r=cfg['ball_diameter'][side]/2
+    z=cfg['sensor']['centre_z'][side]
+    for color,arr in optical(side).items():
+        group='Flex' if color=='f3a22b' else 'Sensor'
+        palette[color]=color
+        for obj in arr:put(obj,color)
+    group='Ball'
+    if name not in ('openL','openR'):put(tm.creation.icosphere(subdivisions=5,radius=r),'ball',x,y,z+(94 if explode else 0))
+    group='Holder'
+    for i,angle in enumerate(cfg['sensor']['az'][side]):
+        group='Upper' if i==2 else 'Holder'
+        a=math.radians(angle)
+        dist=(r+2)*math.cos(math.radians(cfg['sensor']['bearing_deg'][side][i]))
+        for rad,length in [(2,2),(.75,6)]:
+            m=tm.creation.cylinder(rad,length)
+            for theta,axis in [(math.pi/2,[1,0,0]),(a,[0,0,1])]:m.apply_transform(tm.transformations.rotation_matrix(theta,axis))
+            put(m,'metal',x+dist*math.cos(a),y-dist*math.sin(a),z-(r+2)*math.sin(math.radians(cfg['sensor']['bearing_deg'][side][i]))+((51 if i==2 else -45) if explode else 0))
+    for sign in [-1,1]:
+        f=cfg['cover_mount']
+        from manifold3d import Manifold as M
+        def hardware(solid,col,xx,yy,zz):
+            mesh=solid.to_mesh()
+            put(tm.Trimesh(mesh.vert_properties[:,:3],mesh.tri_verts),col,xx,yy,zz)
+        for y in f['rows']:
+            xx=62+f['offset']*sign
+            group='Insert'
+            brass=M.cylinder(f['insert_length'],1.75,1.75,48)-M.cylinder(4,1.25,1.25,48).translate((0,0,-.5))
+            hardware(brass,'gold',xx,y,f['seat']+(51 if explode else 0))
+            group='Screw'
+            h=f['head_height']
+            head=M.cylinder(.35,2.02,2.43,48)+M.cylinder(h-.35,2.43,2.43,48).translate((0,0,.35))
+            head-=M.cylinder(1.48,1.15,1.15,6).translate((0,0,-.2))
+            bolt=head+M.cylinder(f['length'],1.25,1.25,48).translate((0,0,h))
+            hardware(bolt,'metal',xx,y,f['seat']+f['engagement']-f['length']-h+(-61 if explode else 0))
+        group='Plate'
+        for y in cfg['tadpole_y']:cyl('rubber',62+65.6*sign,y,.4+(21 if explode else 0),2.5,3.1)
+
+views={'thumb':((.16,-1,.74),86,1500,760),'front':((0,-1,.13),337,2140,448),'angle':((.38,-1,.97),348,2080,1050),'top':((0,0,1),337,2140,810),
+       'rear':((0,1,.09),337,2140,432),'side':((1,0,.025),129,1424,650),
+       'bottom':((0,0,-1),337,1800,800),'exploded':((.45,-1,.48),245,1380,1450)}
+views.update(lt=((.57,-1,.69),69,1100,760),rt=((-0.57,-1,.69),76,1100,760),thin=((.35,-1,.12),170,1380,475))
+views.update(openL=((.63,-.64,1.25),58,1080,850),openR=((-0.63,-.64,1.25),65,1080,850))
+for name in sys.argv[1:] or views:
+    items3=[]
+    meshes=collections.defaultdict(list)
+    (direction,span,w,h)=views[name]
+    if name in ('lt','openL'):make('left',-50.125)
+    elif name in ('rt','openR'):make('right',-62)
+    elif name=='thin':make('left',-62)
+    elif name=='thumb':make('left',-95.25)
+    elif name in ['side','exploded']:make('right' if name=='side' else 'left',-62,name=='exploded')
+    else:
+        make('left',-145)
+        make('right',21)
+    for items in meshes.values():
+        for m in items:
+            m.apply_translation([0,cfg['seat_y'],cfg['seat_thickness']-cfg['floor']])
+            m.apply_transform(tm.transformations.rotation_matrix(math.radians(cfg['tilt_deg']),[1,0,0]))
+            m.apply_translation([0,-cfg['seat_y'],-14.2])
+    if name=='angle':
+        data=[(side,g,palette[c],m.vertices.view(np.ndarray),m.faces.view(np.ndarray)) for side,g,c,m in items3]
+        import json,struct
+        from pathlib import Path
+        groups=collections.defaultdict(list)
+        for side,g,col,v,f in data:groups[side,g,col].append(tm.Trimesh(v,f,process=False))
+        doc={'asset':{'version':'2.0'},'scene':0,'scenes':[{'nodes':[]}],'nodes':[],'meshes':[],'bufferViews':[],'accessors':[],'materials':[]}
+        buf=bytearray()
+        def add(v):
+            t=v.dtype==np.float32
+            x=dict(bufferView=len(doc['bufferViews']),type='VEC3' if t else 'SCALAR',componentType=5126 if t else 5125,count=len(v))
+            if t:x.update(min=v.min(axis=0).tolist(),max=v.max(axis=0).tolist())
+            doc['bufferViews'].append(dict(buffer=0,byteOffset=len(buf),byteLength=v.nbytes,target=34962 if t else 34963))
+            doc['accessors'].append(x);buf.extend(v.tobytes())
+            return len(doc['accessors'])-1
+        for (side,g,c),items in groups.items():
+            m=tm.util.concatenate(items)
+            m.apply_translation([0,46,0])
+            m=tm.graph.smooth_shade(m,angle=np.radians(28)) if hasattr(tm.graph,'smooth_shade') else m
+            def conv(v):
+                a=np.asarray(v)[:,[0,2,1]].astype('f');a[:,2]*=-1;return a
+            v=conv(m.vertices)/1000
+            n=conv(m.vertex_normals)
+            assert np.allclose(np.linalg.norm(n,axis=1),1,atol=.001)
+            a=add(v);b=add(n);f=add(m.faces.flatten().astype('uint32'))
+            color=[(x/255)**2.2 for x in bytes.fromhex(c)]+[1.]
+            i=len(doc['nodes'])
+            node_name=side+'_'+g+'_'+c
+            doc['materials'].append(dict(pbrMetallicRoughness=dict(baseColorFactor=color,metallicFactor=0.04,roughnessFactor=.58),doubleSided=True))
+            doc['nodes'].append(dict(name=node_name,mesh=i));doc['scenes'][0]['nodes'].append(i)
+            doc['meshes'].append(dict(name=node_name,primitives=[dict(attributes=dict(POSITION=a,NORMAL=b),indices=f,material=i)]))
+        doc['buffers']=[dict(byteLength=len(buf))]
+        j=json.dumps(doc,separators=(',',':')).encode();j+=b' '*(-len(j)%4)
+        Path('work/Dialume.glb').write_bytes(struct.pack('<4sIII4s',b'glTF',2,28+len(buf)+len(j),len(j),b'JSON')+j+struct.pack('<I4s',len(buf),b'BIN\x00')+buf)
+        s=tm.load('work/Dialume.glb')
+        print(len(s.geometry),s.bounds)
+    target=np.array([0,-45,32 if name=='exploded' else 0 if name=='top' else 8 if name in ['side','rear'] else 4])
+    if name in ("thumb","lt","rt","thin","openL","openR"):target=np.array([0,-76,3])
+    view=T.look_at(origin=target+np.array(direction)*550,target=target,up=[0,1,0] if direction[2] in [1,-1] else [0,0,1])
+    scene={'type':'scene','integrator':{'type':'path','max_depth':4},
+           'sensor':{'type':'orthographic','to_world':view @ T.scale([span/2]*3),'far_clip':3000,
+                     'film':{'type':'hdrfilm','width':w,'height':h,'rfilter':{'type':'gaussian'}}},
+           'sky':{'type':'constant','radiance':{'type':'rgb','value':[.68,.71,.77]}},
+           'key':{'type':'directional','direction':[.45,-.32,-1],'irradiance':{'type':'rgb','value':[1.8,1.68,1.55]}}}
+    if name not in ['bottom','exploded','side','rear']:meshes['floor'].append(tm.creation.box([3000,3000,1]).apply_translation([0,0,-14.71]))
+    for k,objects in meshes.items():
+        path=out/(k+'.ply')
+        tm.util.concatenate(objects).export(path)
+        mat={'type':'diffuse','reflectance':rgb(k)}
+        if k in ('ball','black','metal','cap','alt','rail','screen'):
+            mat={'type':'roughplastic','diffuse_reflectance':rgb(k),'alpha':.15 if k in ['metal','ball'] else .29}
+        scene[k]={'type':'ply','filename':str(path),'face_normals':k!='ball','bsdf':mat}
+    pixels=np.array(mi.render(mi.load_dict(scene),spp=32))
+    img=Image.fromarray(np.uint8(np.clip(pixels,0,1)**(1/2.2)*255))
+    img.save(out/(name+'.png'))
+    img.thumbnail((800,500))
+    img.save(out/(name+'-small.png'))
+    print(name,flush=True)

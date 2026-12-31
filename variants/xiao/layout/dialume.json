@@ -1,0 +1,343 @@
+{
+  "unit": "U",
+  "origin": "top-left of each half's key grid",
+  "coordinates": "center [x, y], x right, y down",
+  "key_size": [
+    1,
+    1
+  ],
+  "thumb_switch": {
+    "type": "Gateron Low Profile 3.0",
+    "reference": "KS-33BHB10B050NW-G13",
+    "mount": "solder",
+    "plate_clearance_mm": 16.0,
+    "preview_cap_height_mm": 6.4
+  },
+  "trackball_sensor": {
+    "part": "PMW3610DM-SUDU",
+    "lens": "LM18-LSI",
+    "connection": "FFC 6P 0.5mm",
+    "pcb_revision": "1C",
+    "connector_supply_v": 1.8,
+    "power_pin": 1,
+    "inclination_from_bottom_deg": {
+      "left": 68,
+      "right": 72
+    },
+    "yaw_deg": {
+      "left": 17,
+      "right": -2
+    },
+    "roll_deg": {
+      "left": -12,
+      "right": 0
+    },
+    "left_direction": "towards pinky",
+    "right_direction": "towards pinky"
+  },
+  "controller_board": {
+    "supplier": "電子工作ステーション",
+    "model": "RP2040 Pro Micro",
+    "mcu": "RP2040",
+    "flash_mb": 16,
+    "board_size_mm": [
+      33,
+      18
+    ],
+    "quantity_per_half": 1,
+    "mount": {
+      "removable": true,
+      "header_type": "コンスルー",
+      "pins_per_header": 13,
+      "headers_per_board": 2
+    }
+  },
+  "left": {
+    "thumb_keys": [
+      [
+        4,
+        3.875
+      ],
+      [
+        5,
+        3.875
+      ],
+      [
+        6,
+        3.875
+      ]
+    ],
+    "key_rows": [
+      [
+        [
+          0.5,
+          0.875
+        ],
+        [
+          1.5,
+          0.5
+        ],
+        [
+          2.5,
+          0.5
+        ],
+        [
+          3.5,
+          0.5
+        ],
+        [
+          4.5,
+          0.5
+        ],
+        [
+          6,
+          0.5
+        ]
+      ],
+      [
+        [
+          0.5,
+          1.875
+        ],
+        [
+          1.5,
+          1.5
+        ],
+        [
+          2.5,
+          1.5
+        ],
+        [
+          3.5,
+          1.5
+        ],
+        [
+          4.5,
+          1.5
+        ]
+      ],
+      [
+        [
+          0.5,
+          2.875
+        ],
+        [
+          1.5,
+          2.5
+        ],
+        [
+          2.5,
+          2.5
+        ],
+        [
+          3.5,
+          2.5
+        ],
+        [
+          4.5,
+          2.5
+        ]
+      ],
+      [
+        [
+          0.5,
+          3.875
+        ],
+        [
+          4,
+          3.875
+        ],
+        [
+          5,
+          3.875
+        ],
+        [
+          6,
+          3.875
+        ]
+      ]
+    ],
+    "encoders": [
+      [
+        6,
+        1.5
+      ],
+      [
+        6,
+        2.5
+      ]
+    ],
+    "encoder_spec": {
+      "compatibility": "EC12",
+      "reference_part": "Bourns PEC12R-4222F-S0024",
+      "reference_detents_per_turn": 24,
+      "reference_push_switch": true
+    },
+    "trackball": [
+      2.625,
+      3.875
+    ]
+  },
+  "right": {
+    "thumb_keys": [
+      [
+        0.5,
+        3.875
+      ],
+      [
+        1.5,
+        3.875
+      ]
+    ],
+    "key_rows": [
+      [
+        [
+          1.875,
+          0.5
+        ],
+        [
+          2.875,
+          0.5
+        ],
+        [
+          3.875,
+          0.5
+        ],
+        [
+          4.875,
+          0.5
+        ],
+        [
+          5.875,
+          0.875
+        ]
+      ],
+      [
+        [
+          1.875,
+          1.5
+        ],
+        [
+          2.875,
+          1.5
+        ],
+        [
+          3.875,
+          1.5
+        ],
+        [
+          4.875,
+          1.5
+        ],
+        [
+          5.875,
+          1.875
+        ]
+      ],
+      [
+        [
+          1.875,
+          2.5
+        ],
+        [
+          2.875,
+          2.5
+        ],
+        [
+          3.875,
+          2.5
+        ],
+        [
+          4.875,
+          2.5
+        ],
+        [
+          5.875,
+          2.875
+        ]
+      ],
+      [
+        [
+          0.5,
+          3.875
+        ],
+        [
+          1.5,
+          3.875
+        ],
+        [
+          5.875,
+          3.875
+        ]
+      ]
+    ],
+    "trackball": [
+      3.25,
+      4.125
+    ],
+    "display": {
+      "revision": "1E",
+      "sku": "100004242",
+      "power_on": false,
+      "module_mm": [
+        26.4,
+        51.4,
+        12.6
+      ],
+      "carrier_mm": [
+        25,
+        50
+      ],
+      "resolution": [
+        172,
+        320
+      ],
+      "carrier_center_mm": [
+        9.75,
+        27
+      ],
+      "screen_center_mm": [
+        9.75,
+        23,
+        15.5
+      ],
+      "controller": "XIAO nRF52840 Plus",
+      "usb": "rear, disconnect J3 before programming",
+      "case_extension_mm": 5.25,
+      "mechanical_revision": "1E.2",
+      "glass_radius_mm": 3.95,
+      "ramp_y_mm": [
+        52.35,
+        62.1
+      ],
+      "integral_cover": {
+        "width_mm": 39.7,
+        "top_z_mm": 15.25,
+        "screw_xy_mm": [
+          [
+            0.2,
+            55.55
+          ],
+          [
+            19.4,
+            55.55
+          ]
+        ],
+        "screw": "M2x4",
+        "insert_od_mm": 3.3,
+        "insert_length_mm": 2,
+        "pilot_mm": 3.05,
+        "tilt_deg": 21,
+        "travel_mm": 2.85
+      }
+    }
+  },
+  "preview": {
+    "knob_diameter": 0.8,
+    "pitch_mm": 19,
+    "ball_diameter": {
+      "left": 1.3157894736842106,
+      "right": 1.7894736842105263
+    }
+  }
+}

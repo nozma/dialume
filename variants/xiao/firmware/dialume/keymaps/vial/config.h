@@ -1,0 +1,4 @@
+#pragma once
+#define VIAL_KEYBOARD_UID {0x4d,0x6f,0x31,0x38,0x44,0x4c,0x4d,0x45}
+#define VIAL_UNLOCK_COMBO_ROWS {0, 4}
+#define VIAL_UNLOCK_COMBO_COLS {0, 5}

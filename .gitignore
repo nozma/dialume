@@ -1,0 +1,15 @@
+work/
+__pycache__/
+.DS_Store
+*-backups/
+*.kicad_prl
+~*.lck
+
+# Superseded local prototypes. See docs/build.md for current parts.
+/docs/checklist.png
+/firmware/dialume/paw3222.c
+/firmware/dialume/paw3222.h
+/mechanical/choc-v2-*-test.stl
+/mechanical/*-carrier.stl
+/mechanical/*-east.stl
+/mechanical/*-west.stl

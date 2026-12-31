@@ -1,0 +1,5 @@
+*.stl binary
+*.glb binary
+*.png binary
+# Standalone viewer embeds the model. Review source changes in scripts/view.html.
+variants/xiao/preview/*.html -diff

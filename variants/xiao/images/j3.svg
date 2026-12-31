@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 475" width="900" height="475">
+<rect width="900" height="475" fill="#edf3f3"/>
+<g font-family="sans-serif" fill="#173043">
+<text x="36" y="44" font-size="24" font-weight="bold">Dialume  /  Rev.1E     •     J3 wired display</text>
+<text x="36" y="74" font-size="16">Rear / USB edge up. View from the screen side through the board. Pin map only.</text>
+<rect x="35" y="104" width="238" height="300" rx="14" fill="#182e3f"/>
+<rect x="590" y="104" width="275" height="300" rx="14" fill="#19423f"/>
+<g fill="white" font-size="18"><text x="55" y="137">Right PCB   /   J3</text>
+<text x="606" y="137">XIAO   /   TP pads</text></g>
+<circle cx="252" cy="174" r="7" fill="#f3ce85"/><circle cx="612" cy="168" r="7" fill="#f3ce85"/>
+<text x="56" y="180" font-size="18" fill="white">1　X5</text>
+<text x="637" y="174" font-size="17" fill="white">TP7　VBUS</text>
+<path d="M259 174 H338 L535 168 H605" stroke="#b84139" stroke-width="3" fill="none"/>
+<text x="432" y="161.0" text-anchor="middle" fill="#b84139" font-size="15" font-weight="bold">5 V   /   R20 OPEN</text>
+<path d="M562 168 l-11 -7 v14 Z" fill="#b84139"/>
+<circle cx="252" cy="219" r="7" fill="#f3ce85"/><circle cx="612" cy="206" r="7" fill="#f3ce85"/>
+<text x="56" y="225" font-size="18" fill="white">2　GND</text>
+<text x="637" y="212" font-size="17" fill="white">TP8　GND</text>
+<path d="M259 219 H338 L535 206 H605" stroke="#223b4e" stroke-width="3" fill="none"/>
+<text x="432" y="202.5" text-anchor="middle" fill="#223b4e" font-size="15" font-weight="bold">COMMON</text>
+<circle cx="252" cy="264" r="7" fill="#f3ce85"/><circle cx="612" cy="244" r="7" fill="#f3ce85"/>
+<text x="56" y="270" font-size="18" fill="white">3　X3</text>
+<text x="637" y="250" font-size="17" fill="white">TP13　3V3</text>
+<path d="M259 264 H338 L535 244 H605" stroke="#925615" stroke-width="3" fill="none"/>
+<text x="432" y="244.0" text-anchor="middle" fill="#925615" font-size="15" font-weight="bold">U9 + R24 only</text>
+<path d="M300 264 l11 -7 v14 Z" fill="#925615"/>
+<circle cx="252" cy="309" r="7" fill="#f3ce85"/><circle cx="612" cy="320" r="7" fill="#f3ce85"/>
+<text x="56" y="315" font-size="18" fill="white">4　XRX</text>
+<text x="637" y="326" font-size="17" fill="white">TP15　D11   RX</text>
+<path d="M259 309 H338 L535 320 H605" stroke="#246d9c" stroke-width="3" fill="none"/>
+<text x="432" y="304.5" text-anchor="middle" fill="#246d9c" font-size="15" font-weight="bold">GP8   /   U9</text>
+<path d="M562 320 l-11 -7 v14 Z" fill="#246d9c"/>
+<circle cx="252" cy="354" r="7" fill="#f3ce85"/><circle cx="612" cy="358" r="7" fill="#f3ce85"/>
+<text x="56" y="360" font-size="18" fill="white">5　XTX</text>
+<text x="637" y="364" font-size="17" fill="white">TP16　D12   TX</text>
+<path d="M259 354 H338 L535 358 H605" stroke="#06715e" stroke-width="3" fill="none"/>
+<text x="432" y="346.0" text-anchor="middle" fill="#06715e" font-size="15" font-weight="bold">GP9   /   U10</text>
+<path d="M300 354 l11 -7 v14 Z" fill="#06715e"/>
+<circle cx="612" cy="282" r="6" fill="none" stroke="#a4bbb8" stroke-width="2"/>
+<text x="637" y="288" font-size="16" fill="#a4bbb8">SKIP</text>
+<text x="36" y="447" font-size="17" font-weight="bold" fill="#9a382f">Do not bridge 3V3 rails. Disconnect all five wires before using display USB.</text></g></svg>

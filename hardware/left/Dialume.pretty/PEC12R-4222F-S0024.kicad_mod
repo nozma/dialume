@@ -1,0 +1,8 @@
+(footprint "PEC12R-4222F-S0024" (version 20240108)(generator "dialume")(layer "F.Cu")
+(pad "A" thru_hole circle(at -2.5 7.5)(size 1.9 1.9)(drill 1.1)(layers "*.Cu" "*.Mask"))
+(pad "C" thru_hole circle(at 0.0 7.5)(size 1.9 1.9)(drill 1.1)(layers "*.Cu" "*.Mask"))
+(pad "B" thru_hole circle(at 2.5 7.5)(size 1.9 1.9)(drill 1.1)(layers "*.Cu" "*.Mask"))
+(pad "S1" thru_hole circle(at -2.5 -7)(size 1.9 1.9)(drill 1.1)(layers "*.Cu" "*.Mask"))
+(pad "S2" thru_hole circle(at 2.5 -7)(size 1.9 1.9)(drill 1.1)(layers "*.Cu" "*.Mask"))
+(pad "MP1" thru_hole circle(at -5.6 0)(size 4.1 4.1)(drill 3.1)(layers "*.Cu" "*.Mask"))
+(pad "MP2" thru_hole circle(at 5.6 0)(size 4.1 4.1)(drill 3.1)(layers "*.Cu" "*.Mask")))

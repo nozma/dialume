@@ -1,0 +1,705 @@
+"""Rev.1 prototype, dimensions in mm. PCB top Z=0, front is negative CAD Y."""
+from lm18 import lens, POSTS, GAP, TIP
+from electronics import components, edge, is_sensor_supply, supply_body
+from math import sin, cos, radians, hypot
+from pathlib import Path
+import json, os
+import trimesh
+from manifold3d import Manifold as M, CrossSection as CS
+
+root=Path(__file__).resolve().parents[1]
+out=root/'mechanical'
+out.mkdir(exist_ok=True)
+cfg=json.loads((root/'hardware/design.json').read_text())
+layout=json.loads((root/'layout/dialume.json').read_text())
+def box(x,y,z,w,d,h):
+    return M.cube((w,d,h),True).translate((x,-y,z+h/2))
+def disk(x,y,z,r,h):
+    return M.cylinder(h,r,r,64).translate((x,-y,z))
+def shaft(x,y,z,r,h):
+    return M.cylinder(h,r,r,48,True).rotate((90,0,0)).translate((x,-y,z))
+def check(a,b,title):
+    vol=(a^b).volume()
+    assert vol<.00001,(title,vol,(a^b).bounding_box())
+def save(s,name):
+    assert len(s.decompose())==1,(name,[(round(z.volume(),3),z.bounding_box()) for z in s.decompose()][:4])
+    mesh=s.to_mesh()
+    path=out/(name+'.stl')
+    trimesh.Trimesh(mesh.vert_properties[:,:3],mesh.tri_verts).export(path)
+    test=trimesh.load(path)
+    assert test.is_volume and test.body_count==1,name
+    print(name,test.extents.round(2),round(test.volume))
+def point(pt):
+    return [o+t*cfg['pitch'] for o,t in zip(cfg['origin'],pt)]
+
+sensor_cfg=cfg['sensor']
+
+def optics(side,r,fit=0,approach=False):
+    # Local axes: +Y rear, Z upward, optical axis through the sphere centre.
+    # Bounds, not manufacturer STEP. The lens rim must be checked on hardware.
+    h=sensor_cfg
+    angle=h['incline'][side]
+    w,d,t=h['board']
+    def body(x,y,near,far,width,length):
+        return box(x,y,-r-far-fit,width+2*fit,length+2*fit,far-near+2*fit)
+    pcb=body(0,-(d/2-6),h['pcb_distance']-t,h['pcb_distance'],w,d)
+    assert h['optical_gap']==GAP
+    optical=lens(fit).translate((0,0,-r))
+    chip=body(0,-3.45,7.4,h['package_distance'],12.4,16.6)
+    # FH12 pad origin is asymmetric. Front latch extends 4.4 mm
+    # and the pad tails reach 2.5 mm in the opposite direction.
+    socket=body(h["socket_offset"][side],-15.7,7.4,9.6,8.6,5.9)
+    smd=body(0,-14.4,4.4,5.8,14,6.6)
+    start=body(h["socket_offset"][side],-21.9,8.25,8.65,4.6,5.5)
+    def place(v):
+        return v.rotate((0,0,h["roll"][side])).rotate((0,-angle,0)).rotate((0,0,h["yaw"][side])).translate((0,0,h['centre_z'][side]-cfg['floor']))
+    if approach:
+        # Before fitting bearings or the main board, lower the module into
+        # the empty cup then slide along the optical axis onto the two lands.
+        route=M()
+        for piece in (pcb,optical,chip,socket,smd,start):
+            near=place(piece)
+            far=place(piece.translate((0,0,11)))
+            route+=M.batch_hull([near,far])+M.batch_hull([far,far.translate((0,0,32))])
+        return route
+    return place(pcb+optical+chip+socket+smd),place(start)
+
+def socket(r):
+    # Local X points away from ball. Axle ends slide in from negative X.
+    # A 1.50 axle bears at X = 0.76, seat radius 0.83.
+    seat=shaft(-.07,0,0,.83,6.4)
+    channel=box(-.37,0,-.78,.74,6.4,1.56)
+    mouth=M.batch_hull([box(-.7,0,-.78,.06,6.4,1.56),
+                        box(-3.5,0,-1.55,.08,6.4,3.1)])
+    wheel=box(-3,0,-2.25,10.5,2.5,4.5)
+    return seat+channel+mouth+wheel
+
+def service():
+    # Continuous insertion in an unmounted part, allowing 0.1 axial offset.
+    return M.batch_hull([shaft(x,0,0,2.08,2.22) for x in (-7,0)])+M.batch_hull([shaft(x,0,0,.75,6.22) for x in (-7,0)])
+
+def test_slot(solid,pose):
+    for end in [-1,1]:
+        stop=box(0,end*3.48,-.45,.75,.5,.9)
+        back=box(1.04,end*2.2,-.25,.52,1.75,.50)
+        for probe in [stop,back]:
+            q=pose(probe)
+            assert (q-solid).volume()<1e-6, 'axle end or back relief'
+def holder(r,side):
+    zc=sensor_cfg['centre_z'][side]-cfg['floor']
+    def supports():
+        for angle,t in zip(sensor_cfg['az'][side][:2],sensor_cfg['bearing_deg'][side][:2]):
+            yield angle,(r+2)*cos(radians(t)),zc-(r+2)*sin(radians(t))
+    ball=M.sphere(r,112).translate((0,0,zc))
+    clearance=M.sphere(r+.5,112).translate((0,0,zc))
+    # Continuous annular rib and two supports, joined to the floor with 0.2 overlap.
+    angles=sensor_cfg['az'][side]
+    base=disk(0,0,0,r+1.35,3.35)
+    base-=clearance
+    base-=disk(0,0,-1,6 if side=="left" else 11.65,10)
+    def spin(s,theta):return s.rotate((0,0,theta))
+    rolling=M()
+    for angle,dist,z in supports():
+        tower=box(dist,0,1,5.6,8.4,z+.7)-clearance
+        pitch=sensor_cfg['bearing_deg'][side][angles.index(angle)]
+        tower=tower^disk(0,0,0,r+2.35,25)
+        tool=M.sphere(.38,20)
+        tower=tower.minkowski_difference(tool).minkowski_sum(tool)
+        tower-=socket(r).rotate((0,pitch,0)).translate((dist,0,z))
+        tower=tower^disk(0,0,0,r+2.35,25)
+        base+=spin(tower,angle)
+        rolling+=spin(shaft(dist,0,z,2,2)+shaft(dist,0,z,.75,6),angle)
+    sensor,lead=optics(side,r)
+    env,entry=optics(side,r,.25)
+    base-=M.batch_hull([env,env.translate((0,0,-22))])
+    beam=box(0,0,-r-2.4,9,11.4,4).rotate((0,0,sensor_cfg["roll"][side])).rotate((0,-sensor_cfg['incline'][side],0)).rotate((0,0,sensor_cfg["yaw"][side])).translate((0,0,zc))
+    check(base+rolling,beam,'illumination clearance')
+    check(sensor,rolling,'sensor vs bearings')
+    check(lead,rolling+base,'cable start')
+    check(base,sensor,'sensor envelope')
+    check(ball,sensor,'optical gap')
+    check(base,M.sphere(r+.35,112).translate((0,0,zc)),'ball + 0.35')
+    for angle,dist,z in supports():
+        pitch=sensor_cfg['bearing_deg'][side][angles.index(angle)]
+        test_slot(base,lambda obj: spin(obj.rotate((0,pitch,0)).translate((dist,0,z)),angle))
+        check(base,spin(service().rotate((0,pitch,0)).translate((dist,0,z)),angle),'slide pin and wheel')
+    print('radial / height',round(dist,3),round(z,3))
+    return base,ball,rolling+sensor+lead
+
+def half(side):
+    data=layout[side]
+    r=cfg['ball_diameter'][side]/2
+    bx,by=point(data['trackball'])
+    mount,ball,hardware=holder(r,side)
+    step=cfg['seat_step']
+    mount=mount^box(0,0,step-.2,80,80,40)
+    floor=cfg['floor']
+    gap=cfg['relief'][side]
+    mx=cfg['mcu_center_x'][side]
+    mount=mount.translate((bx,-by,floor))
+    hardware=hardware.translate((bx,-by,floor))
+    check(mount,hardware,"socket hardware")
+    module_model,tail=optics(side,r)
+    ball=ball.translate((bx,-by,floor))
+    def notch(z,h):
+        return disk(bx,by,z,gap,h)+box(bx,by+12,z,2*gap,24,h)
+    pcb=CS([[(x,-y) for x,y in reversed(edge(side)[:-1])]]).extrude(1.6).translate((0,0,-1.6))
+    assert pcb.volume()>12000
+    plate=box(62,42.25,3.5,124,84.5,1.5)-notch(3,3)
+    if side=='right':plate-=box(77,70.5,3,30,29,3)
+    if side=='left':plate-=box(34.5625,70.5,3,31.125,29,3)+box(22.5,56,3,6,4,3)
+    jx=cfg['trrs_x'][side]
+    plate-=box(jx,6.2,3,7.8,14.4,3)
+    caps=M()
+    thumbs=M()
+    thumb_pins=M()
+    for row in data['key_rows']:
+        for key in row:
+            x,y=point(key)
+            low=key in data['thumb_keys']
+            w=layout['thumb_switch']['plate_clearance_mm'] if low else 14.1
+            plate-=box(x,y,2,w,w,5)
+            if low:
+                thumbs+=box(x,y,0,15.2,15.2,6)
+                thumb_pins+=disk(x,y,-3.6,2.5,2)
+                for dx in [-5.08,5.08]:thumb_pins+=disk(x+dx,y,-3.6,.85,2)
+                for dx,dy in [(2.54,-5.08),(-3.81,-2.54)]:
+                    thumb_pins+=disk(x+dx,y+dy,-3.8,1.15,2.2)
+                thumb_pins+=box(x,y+6.6,-3.6,9.5,2,2)
+            # Full skirt travel including 3.4 mm down from Z8.7 on GLP3.
+            keycap=box(x,y,5.3 if low else 5,18.3,18.3,
+                       3.4+layout['thumb_switch']['preview_cap_height_mm'] if low else 15)
+            check(caps,keycap,'cap spacing')
+            caps+=keycap
+    for pt in data.get('encoders',[]):
+        x,y=point(pt)
+        plate-=box(x,y,2,15,16.5,5)
+        knob=disk(x,y,6,7.6,20)
+        check(caps,knob,'knob')
+        caps+=knob
+    if 'oled' in data:
+        x,y=point(data['oled']['center'])
+        plate-=box(x,y-1,2,15,43,5)
+        # Join the two openings to avoid a fragile 1.05 mm tongue.
+        plate-=box(17.8,6.2,3,3,14.4,3)
+        oled=box(x,y,1,14,40,10)
+        check(caps,oled,'OLED')
+        caps+=oled
+    # Slot follows the ball. Only the front arc projects beyond the key bank.
+    # Constant desk plane in plate coordinates. Both halves share the same datum.
+    tilt=cfg['tilt_deg']
+    sy=cfg['seat_y']
+    bottom=floor-cfg['seat_thickness']
+    def incline(z):
+        return box(0,0,0,500,500,60).rotate((-tilt,0,0)).translate((62,-sy,z))
+    outer=(box(62,42.6,-28,142,90.8,28.4)+disk(bx,by,-28,r+4.65,28.4))^incline(bottom)
+    seat=floor+step
+    cavity=box(62,42.05,seat,126,85.9,18)+disk(bx,by,seat,r+2.8,18)
+    envelope,entry=optics(side,r,.25)
+    envelope=envelope.translate((bx,-by,floor))
+    entry=entry.translate((bx,-by,floor))
+    pocket=M()
+    outline=box(62,42.6,0,132,80.8,1).slice(.5).offset(5,quality=64)
+    outline+=disk(bx,by,0,r+4.65,1).slice(.5)
+    limit=outline.extrude(50).translate((0,0,-30))
+    # Round only the perimeter at desk level. Keep the underside plane and mounting lands.
+    footstock=limit^incline(bottom)
+    footstock=footstock^box(62,42,-30,180,160,36)
+    bead=M.sphere(.6,24)
+    foot=footstock.minkowski_difference(bead).minkowski_sum(bead)
+    outer=outer^foot
+    # Hollow the deeper rear wedge, leaving a flat optical seat and FFC route.
+    rear_void=box(62,24.7,-25,125.6,50,16)^incline(bottom+2.4)
+    # Retain a horizontal bed under the adapter even where it meets the rear recess.
+    rear_void-=box(bx,by-25,-25,18,10,17)
+    # Full-depth front and circular walls. Keep the common desk plane.
+    tray=outer-(cavity+rear_void+pocket)
+    tray+=box(62,-1.85,0,142,1.9,5.8)
+    tray+=box(62,86.5,0,142,3,5.9)-disk(bx,by,-1,r+2.8,8)
+    tray+=disk(bx,by,0,r+4.65,5.9)-disk(bx,by,-1,r+2.8,8)-box(62,25,-1,126,120,8)
+    # Only one USB plug in use. Both openings allow servicing.
+    tray-=box(jx,-3,-2,15,7,12)
+    tray-=box(mx,-3,-11,16,7,10)
+    tray-=box(mx,-3,-1.4,11.6,7,7.6)
+    if side=='right':tray-=box(9.75,-1.85,.4,16,3,8)
+    tray-=disk(bx,by,-20,6 if side=='left' else 10.8,23)
+    fast=cfg['cover_mount']
+    rails=M()
+    pads=M()
+    stops=M()
+    for sign in [-1,1]:
+        x=62+65.6*sign
+        rail=box(62+66.5*sign,41.75,5.5,9,84.5,5)
+        for y in cfg['tadpole_y']:
+            plate+=box(x-1.2*sign,y,3.5,8.4,8,1.5)
+            plate-=disk(x,y,3,1.5,3)
+            stops+=box(x,y,5,6,7,.5)
+            rail+=box(x,y,5,6,7,1)
+            rail-=disk(x,y,4,1.75,5.6)
+            pads+=disk(x,y,.4,2.5,3.1)+disk(x,y,3.5,1.48,5.9)
+        tray+=box(62+70.1*sign,41.75,0,1.8,86.5,5.5)
+        for y in fast['rows']:
+            sx=62+fast['offset']*sign
+            tray+=disk(sx,y,0,3.5,5.5)
+
+        rails+=rail
+    tray=tray^limit
+    # One top frame with integral rails. Keep the underside clear of floating parts.
+    holes=caps.slice(8).offset(.95,quality=48)
+    if side=="right":holes+=box(9.75,-2,0,15.9,4,1).slice(.5)
+    holes+=disk(bx,by,0,r+1.25,1).slice(.5)
+
+    holes=holes.offset(1.05,quality=48).offset(-1.05,quality=48)
+    face=(outline-holes).simplify(.003)
+    lid=face.extrude(4.1).translate((0,0,6.4))
+    rails=(rails^limit)-holes.extrude(7).translate((0,0,5.45))
+    rails+=lid
+    # Continuous lowered front lip across the LP cluster, away from side screws.
+    centers=[point(k)[0] for k in data['thumb_keys']]
+    tx=(min(centers)+max(centers))/2
+    tw=max(centers)-min(centers)+20.2
+    rails-=box(tx,84,5.35,tw,21,7)
+    # Open the medial and front quadrant, with a rounded termination.
+    sign=1 if side=='left' else -1
+    start=by-r*.52
+    notch2=box(bx+sign*11,start+24,0,34,48,1).slice(.5)
+    notch2=notch2.offset(-3,quality=64).offset(3,quality=64)
+    # z decreases as the cut progresses towards the inner side.
+    bevel=box(0,0,0,100,120,40).rotate((0,sign*45,0)).translate((bx,-by,6.5))
+    rails-=(notch2.extrude(16)^bevel)+box(bx+sign*11,by+22,6.3,25,22,8)
+    tray-=notch2.extrude(12).translate((0,0,2.5))^bevel
+    # Lower the rim on the hand-facing arc without changing its base.
+    access=box(bx+sign*3,by+23,0,23,28,1).slice(.5).offset(-4,quality=48).offset(4,quality=48)
+    rails-=access.offset(-.2,quality=48).extrude(16)
+    tray-=access.extrude(12).translate((0,0,-1.6))
+    tray-=box(bx+sign*14,by+19,-1.15,16,20,10)
+    # Removable front insert, retained on the stationary tray with 0.2 mm film.
+    tray-=box(tx,88,-1.4,tw,8,9)
+    # Round convex contact edges locally with a rolling ball. Crop the
+    # working volume well outside the actual cut to avoid false end caps.
+    def soften(obj,xc,yc,lo,w,d,h,rad):
+        cutter=M.sphere(rad,24)
+        target=box(xc,yc,lo,w,d,h)
+        stock=obj^box(xc,yc,lo-2.6,w+5.2,d+5.2,h+5.2)
+        core=stock.minkowski_difference(cutter)
+        rounded=core.minkowski_sum(cutter)
+        print('rounded',side,rad,stock.num_tri(),rounded.num_tri(),flush=True)
+        return (obj-(target-rounded))
+    rails-=box(jx,-2,6,13,5,2.25)
+    # Roll across the exposed top. The backing extends below the join so
+    # the cutter cannot radius the mating edge along the perimeter.
+    seam=rails.slice(6.41)
+    land=tray.slice(5.48)^seam
+    rim_band=outline-outline.offset(-1.35,quality=48)
+    band=(rim_band^land)
+    # Protect the matching edges during rounding. Where the lid starts
+    # higher than the side rails, leave 0.15 mm above the lower wall.
+    bridge=(band-rails.slice(5.6).offset(.12,quality=32)).simplify(.005)
+    tray+=bridge.extrude(.86).translate((0,0,5.39))
+    backing=(land+rails.slice(5.55)).simplify(.012).extrude(3.1).translate((0,0,3.35))
+    def roll(obj,radius):
+        tool=M.sphere(radius,24)
+        return obj.minkowski_difference(tool).minkowski_sum(tool)
+    cap=rails^box(62,44,6.4,170,150,8)
+    print("cap",cap.num_tri(),flush=True)
+    rolled=roll(cap+backing,.80)
+    # Preserve rail seats and all six screw counterfaces.
+    keep=box(62,42,0,170,150,6.4 if side=="left" else 6.395)
+    rails=rails^(rolled+keep)
+    for sign in [-1,1]:
+
+        for y in cfg["tadpole_y"]:rails-=disk(62+65.6*sign,y,4,1.75,5.6)
+    rails-=box(jx,-2,6,13,5,2.25)
+    sign=1 if side=='left' else -1
+    # Keep the top of the bottom wall flat wherever a matching lid is present.
+    guard=land.offset(.08,quality=32).extrude(3).translate((0,0,4.9))
+    patch=box(bx,by+14,-2.5,2*r+18,32,10)
+    tray-=patch-roll((tray+guard)^box(bx,by+14,-5.2,2*r+24,38,16),.53)
+    # Round the exterior of the rear ports without shaving the joint.
+    rear_target=box(62,-2.61,-6.4,141,.47,13.2)
+    rear_stock=(tray+guard)^box(62,-1,-13,149,7,22)
+    tray-=rear_target-roll(rear_stock,.38)
+    # Continuous thumb slot. Keep the outboard plate strip linking the last ear.
+    plate-=box(tx,77,2,tw-4.2,23.75,5)
+    plate-=box(bx+sign*13,78,2,26,25,4)
+    plate=soften(plate,bx+sign*(r+1),by,3,15,30,3,.45)
+    # Widen the connection to the last Tadpole ear without extending into the post at Y62.
+    sign=1 if side=='left' else -1
+    plate+=box(62+63*sign,69.95,3.5,3,8.1,1.5)
+    plate-=box(62+62*sign,83.5,3,4,5,3)
+    # Front at Z0.4, rising inward to a flat top under the caps. The overhang
+    # slides in from the front underneath the ends of the plate.
+    lipw=tw-.6
+    lip=box(tx,86.55,-1.2,lipw,2.9,3.7)
+    # Clip along the 1:1 bevel Y+Z=88.4
+    lip=lip^box(0,0,-80,220,120,80).rotate((45,0,0)).translate((tx,-88,.4))
+    mask=lip+box(tx,83.45,.9,lipw,4.1,1.6)
+    for a,b in zip(centers,centers[1:]):
+        mask+=box((a+b)/2,74.1,.9,2.2,16.4,1.6)
+    mask=soften(mask,tx,78,0,tw+1,27,4,.60)
+    # Optional matte insulating film on the moving PCB, finished thickness incl. adhesive.
+    ext=.75 if side=='left' else 3.2
+    film=box(tx-sign*ext/2,73.625,0,lipw-1+ext,19.5,.15)
+    cuts=[]
+    for x in centers:
+        film-=box(x,73.125,-1,15.6,15.6,3)
+        cuts.append(f'<rect x="{x-tx+35-7.8:.3f}" y="7.45" width="15.6" height="15.6"/>')
+    check(film,thumbs+plate,'film fit')
+    check(film,film-pcb.translate((0,0,.15)),'film inside board')
+    svg=('<svg xmlns="http://www.w3.org/2000/svg" width="70mm" height="32mm" viewBox="0 0 70 32">'
+         '<g fill="none" stroke="black" stroke-width="0.1">'
+         f'<rect x="{35-(lipw-1)/2-(ext if side=="left" else 0):.3f}" y="6" width="{lipw-1+ext:.3f}" height="19.5"/>'
+         +''.join(cuts)+'</g></svg>')
+    (out/(side+'-film.svg')).write_text(svg+'\n')
+    tape=box(tx,86.6,-1.4,lipw-1,2,.2)
+    check(mask,tray+rails,'insert fit')
+    check(tape,mask+tray,'adhesive')
+    check(tape,tape-tray.translate((0,0,.25)),'adhesive bed')
+    check(tape,tape-mask.translate((0,0,-.25)),'adhesive land')
+    save(mask.translate((-tx,88,1.2)),side+'-trim')
+    if side=='left':
+        rails-=box(32,71.25,5.8,26,29.5,3.15)
+    zc=sensor_cfg['centre_z'][side]
+    t=radians(sensor_cfg['bearing_deg'][side][2])
+    ux=bx-sign*(r+2)*cos(t)
+    uz=zc-(r+2)*sin(t)
+    upper=shaft(ux,by,uz,2,2)+shaft(ux,by,uz,.75,6)
+    check(upper,tray+mount+hardware+plate+pcb,'upper wheel')
+    print('wheel',ux,uz,flush=True)
+    # Twin cheeks with an inward-facing service opening for a 4 x 2 wheel.
+    # Leave the full lens and a vertical installation envelope clear.
+    hood=box(ux,by,uz+1.1,4.4,8.6,2.55).minkowski_sum(M.sphere(.65,24))
+    cheeks=box(ux,by,uz-1.55,5.2,8.4,4.55)
+    ball_keep=M.sphere(r+.55,144).translate((bx,-by,zc))
+    fork=(hood+cheeks)-ball_keep
+    clear=M.batch_hull([envelope,envelope.translate((0,0,-24))])
+    fork-=clear
+    print('pin region cut', (shaft(ux,by,uz,1.45,6)^clear).volume())
+    rails+=fork
+    def radial(obj):
+        return obj.rotate((0,sensor_cfg['bearing_deg'][side][2],0)).rotate((0,0,sensor_cfg['az'][side][2])).translate((ux,-by,uz))
+    rails-=radial(socket(r))
+    check(upper,rails,'upper pin fit')
+    check(rails,ball_keep,'ball wall')
+    # The backup rim follows the sphere and sits clear during rolling.
+    rad=.6
+    rise=5.95 if side=='left' else 6.78
+    zs=[uz+2.95-zc+(zc+rise-rad-uz-2.95)*i/18 for i in range(19)]
+    pts=[(((r+.55+rad)**2-u*u)**.5,u+zc) for u in zs]
+    if zs[-1]>zs[0]:
+        pts.extend([(r+2,zc+rise-rad),(r+2.45,uz+2.95)])
+        lip=CS([list(reversed(pts))]).revolve(48,30).minkowski_sum(M.sphere(rad,24))
+        lip=lip.rotate((0,0,(180 if side=='left' else 0)-15)).translate((bx,-by,0))
+        check(lip,upper,'rim and roller')
+        check(lip,M.sphere(r+.45,144).translate((bx,-by,zc)),'rim clearance')
+        rails+=lip
+    test_slot(rails,radial)
+    check(rails,radial(service()),"upper bearing removal")
+    # Blind holes from the underside; flat faces at the rail/tray split.
+    bolts=M()
+    split=fast['seat']
+    bearing_z=split+fast['engagement']-fast['length']
+    for direction in (-1,1):
+        sx=62+direction*fast['offset']
+        for y in fast['rows']:
+            # Minimum 1.25 mm stock beyond the 3.50 mm knurl envelope.
+            stock=disk(sx,y,split+.01,3.0,fast['depth']+1.28)
+            check(stock,stock-rails,'insert stock')
+            pilot=disk(sx,y,split-1,fast['pilot']/2,1+fast['depth'])
+            rails-=pilot
+            # Account for the brass envelope after heat setting.
+            insert=disk(sx,y,split,fast['insert_od']/2,fast['insert_length'])
+            check(insert,plate+pads+tray,'brass clearance')
+            check(disk(sx,y,split-6,2.7,6),rails,'installation tool')
+            tray-=disk(sx,y,-22,fast['clearance']/2,29)
+            tray-=disk(sx,y,-22,fast['counterbore']/2,22+bearing_z)
+            head=disk(sx,y,bearing_z-fast['head_height'],fast['head_max']/2,fast['head_height'])
+            bolt=head+disk(sx,y,bearing_z,fast['screw_dia']/2,fast['length'])
+            check(bolt,tray+rails+pads+plate,'fastener')
+            check(head,head-incline(bottom+.5),'head vs desk')
+            check(disk(sx,y,-24,2.58,24+bearing_z),tray,'bottom access')
+            shoulder=disk(sx,y,bearing_z+.01,2.44,1.8)-disk(sx,y,bearing_z,1.48,2)
+            check(shoulder,shoulder-tray,'screw bearing surface')
+            bolts+=bolt+insert
+    print('bottom screw seats and blind pockets OK',side)
+    save(rails,side+'-cover')
+    def local(part):
+        return part.rotate((0,0,sensor_cfg["roll"][side])).rotate((0,-sensor_cfg['incline'][side],0)).rotate((0,0,sensor_cfg["yaw"][side])).translate((bx,-by,sensor_cfg['centre_z'][side]))
+    # Support the two unpopulated strips beside the pin rows. Two front
+    # fences locate the board in Y. Bond at the side edges after dry fit.
+    saddle=local(box(0,-4,-r-11.2,18.6,20,4.9)-box(0,-4,-r-9.9,16.5,22,5))
+    saddle+=local(box(0,-3,-r-11.2,15,15,1.6))
+    for u in (-7.12,7.12):
+        saddle+=local(box(u,-2.4,-r-10.5,1.25,12,3.1))
+    for u in (-7.2,7.2):
+        saddle+=local(box(u,6.8,-r-11.2,2.5,1.6,5.2))
+    if side=="left":saddle-=box(bx,by,8.55,80,80,20)
+    if side=="right":saddle-=box(106,by,-20,29.6,70,45)
+    saddle=saddle^limit
+    tray+=(saddle^incline(bottom+1.1))-box(bx,by,6.05,80,80,20) if side=="right" else saddle^incline(bottom+1.1)
+    tray-=envelope+entry
+    # Datum lands, 0.10 mm allowance for insulating adhesive.
+    for u in (-7.22,7.22):
+        land=local(box(u,-2,-r-10.3,1.15,10,2.8))
+        land=land^limit^incline(bottom+1.1)
+        land-=box(bx,by,8.55 if side=='left' else 6.05,80,80,20)
+        if side=='right':land-=box(106,by,-20,29.6,70,45)
+        tray+=land
+    if side=='left':
+        # Shallow internal FFC relief only. Retain a continuous desk-facing skin.
+        pocket=box(8,51,-10.6,12,12,2).minkowski_sum(M.sphere(.5,20))
+        check(pocket,pocket-incline(bottom+1.65),'floor below cable relief')
+        tray-=pocket
+    check(tray,hardware,'sensor mounting lands')
+    check(hardware,hardware-incline(bottom+.5),'desk')
+    check(hardware,rails,'cover')
+    check(tray,rails,'saddle cover')
+    check(hardware,pcb+plate,'sensor against board')
+    assert (tray^mount).volume()>25
+    tray+=mount
+    insert_path=optics(side,r,.08,True).translate((bx,-by,floor))
+    tray-=insert_path
+    check(tray,optics(side,r,0,True).translate((bx,-by,floor)),'sensor insertion')
+    for u in (-7.22,7.22):
+        pad=local(box(u,-2,-r-7.55,1.15,10,.05))
+        stop=local(box(u,6.35,-r-7.4,1.2,.2,1.5))
+        assert (tray^pad).volume()>.52 and (tray^stop).volume()>.25,'sensor datum'
+    check(tray,hardware,'integrated sockets')
+    plug=box(jx,-8.15,-1.5,9,12,9)
+    plug+=box(mx,-8.6+cfg['mcu_y_shift'][side],-10.5,14,12,8.5)
+    check(plug,pcb+caps+plate,'plug vs moving parts')
+    check(plug,tray,'plug insertion')
+    # Board bottom -1.6, 2.5 header, 1.6 module, component envelope 4.5.
+    shift=cfg["mcu_y_shift"][side]
+    module=box(mx,16.58+shift,-10.2,18,33,6.1)+box(mx,-.8+shift,-9.3,10,3.6,3.6)
+    headers=box(mx-7.62,16.58+shift,-4.1,2.54,33,2.5)+box(mx+7.62,16.58+shift,-4.1,2.54,33,2.5)
+    for row in data['key_rows']:
+        for key in row:
+            x,y=point(key)
+            if key in data['thumb_keys']:continue
+            for px,py,radius in [(0,0,2.05),(-5.08,0,.875),(5.08,0,.875),(-3.81,-2.54,1.15),(2.54,-5.08,1.15)]:
+                check(headers,disk(x+px,y+py,-3.8,radius,2.2),'header vs switch pin')
+            check(headers,box(x,y+6.6,-3.6,9.5,2,2),'header vs diode')
+            check(module,box(x,y+6.6,-3.6,5,2,2),'diode underside')
+            check(module,box(x,y,-3.8,13,12,2.2),'clipped switch pins')
+    # Envelopes for rear connectors, low-profile underside shunts and passives.
+    rear=box(jx,6.4,0,6.6,13,5.6)+box(jx,-.9,0,5.5,2.5,5.6)
+    check(rear,caps+plate,'TRRS body')
+    check(thumbs,plate+rear,'GLP3 body clearance')
+    check(thumb_pins,headers+module,'GLP3 underside')
+    switch_bodies=thumbs+thumb_pins
+    for row in data['key_rows']:
+        for key in row:
+            if key not in data['thumb_keys']:switch_bodies+=box(*point(key),0,14,14,3.5)
+    supply=M()
+    for part in components(side):
+        x,y=part.x,part.y
+        if is_sensor_supply(part.ref):
+            w,d,h=supply_body(part.ref)
+            part_body=box(x,y,-1.6-h,w,d,h)
+            check(part_body,module+headers,'supply vs MCU')
+            supply+=part_body
+        elif part.ref.startswith('JP'):
+            part_body=box(x,y,-9.6,5.4,2.8,8)
+            check(part_body,module+headers,'jumper vs MCU')
+            for row in data['key_rows']:
+                for key in row:
+                    check(part_body,box(*point(key),-4,14,12,2.4),'jumper vs switch')
+        elif part.ref=='D92':
+            part_body=box(x,y,-3.6,9.5,2,2)
+            check(part_body,module+headers,'ID diode')
+        elif part.ref=='J2':
+            part_body=box(x,y-.95,-3.9,8.6,5.9,2.3)
+            socket_body=part_body
+            check(part_body,thumb_pins+headers+module,'J2')
+        elif part.ref in ('U2','U3','Q1'):part_body=box(x,y,0,3.8,3.1,1.6)
+        elif part.ref in ('R1','R2','R3','R4','C1','C2','C3','C4','C5','C6','R5','R6','D91'):
+            part_body=box(x,y,0,2.5,1.5,1.7)
+        else:continue
+        check(part_body,plate+caps+rear+switch_bodies,'rear components '+part.ref)
+        rear+=part_body
+
+    for u,v in data.get('encoders',[]):
+        x,y=point((u,v))
+        body=box(x,y,0,12.4,13.4,6)
+        check(body,switch_bodies+rear+plate,'encoder housing')
+        switch_bodies+=body
+
+    # Approximate MX pins and the underside diode row during suspension travel.
+    under=M()
+    for part in components(side):
+        if part.ref.startswith('SW'):
+            under+=box(part.x,part.y,-3.8,13,12,2.2)
+        if part.ref[0]=='D' and part.ref[1:].isdigit() and int(part.ref[1:])<90:
+            under+=box(part.x,part.y,-3.6,9.5,2,2)
+    def desk(m):
+        return m.translate((0,sy,-bottom)).rotate((tilt,0,0)).translate((0,-sy,0))
+    save(desk(tray),side+'-tray')
+    if os.environ.get('DIALUME_CLOSURE')=='1':
+        from closure import cases, poses, LIFT_POSITIONS
+        from ffc import cable
+        # MX electrical pins, centre post and locator pegs. Use three-pin MX
+        # at the two marked sites. Never trim electrical contacts.
+        pins=M()
+        for part in components(side):
+            if part.ref.startswith('SW'):
+                for num,_,u,v,w,*rest in part.pins:
+                    if not num and abs(u)==5.08 and part.ref==cfg['three_pin_mx'][side]:
+                        continue
+                    pins+=disk(part.x+u,part.y+v,-3.8,w/2,2.2)
+            elif part.ref.startswith('D') and int(part.ref[1:])<90:
+                pins+=box(part.x,part.y,-3.6,9.5,2,2)
+                check(socket_body,box(part.x,part.y,-3.6,9.5,2,2),'J2 vs diode')
+        check(socket_body,pins,'J2 vs underside')
+        check(supply,pins,'sensor supply vs switch pins and diodes')
+        assert supply.volume()>0 and supply.min_gap(pins,1.)>=.15
+        print(side,'supply-to-pin gap',supply.min_gap(pins,1.))
+        # Treat the connector throats as mating interfaces. Check the
+        # cable against the fixed solids, not its own reserved lead.
+        stationary=tray+(hardware-tail.translate((bx,-by,floor)))
+        # FH12 lever reaches 4.4 from pad origin. Include its outer corners
+        # and leave the central ribbon opening free.
+        for direction in (-1,1):
+            lip=box(sensor_cfg['j2_x'][side]+direction*2.575,
+                    sensor_cfg['j2_y'][side]-4.15,-3.9,.75,.5,2.3)
+            check(lip,pins,'J2 latch corners')
+            rear+=lip
+        gaps={'floor':1.,'switches and diodes':1.,'main board':1.}
+        traces=[]
+        rigid_drop=pcb+plate+module+headers+rear+switch_bodies+pins+pads
+        lower=tray+hardware
+        moving=pcb+pins+module+headers+rear+plate+pads
+        for i,(shift,a) in enumerate(cases(side,cfg)):
+            ribbon=cable(side,cfg,a,shift)
+            check(ribbon,stationary,('FFC fixed',side,shift))
+            check(ribbon,moving.translate(shift),('FFC moving',side,shift))
+            if i==0: seated_cable=ribbon
+            if i<LIFT_POSITIONS:
+                check(rigid_drop.translate(shift),lower,('populated board descent',side,shift))
+            if i==0 or i>=LIFT_POSITIONS:
+                check(ribbon,rails+mask+tape+bolts+ball+upper,('FFC closed',side,shift))
+            for name,obj in [('floor',tray),('switches and diodes',pins.translate(shift)),
+                             ('main board',pcb.translate(shift))]:
+                gaps[name]=min(gaps[name],ribbon.min_gap(obj,1.))
+            traces.append(shift)
+        assert traces==list(poses()) and len(traces)==67
+        assert min(gaps.values())>=.30 and gaps['main board']>=.70,(side,gaps)
+        print(side,'closure poses OK',len(traces),'min gaps',gaps)
+    # Assemble without ball, covers or plugs. Support plate tabs at +10 mm.
+    fixed_parts=mount+tray+hardware
+    rigid=pcb+plate+module+rear+switch_bodies+under+headers
+    moving_parts=rigid+pads
+    if os.environ.get('DIALUME_CLOSURE')=='1':
+        # Fit the preassembled upper wheel with the cover. The ball, plugs,
+        # knobs, keycaps and screws must be absent at this step.
+        below=rigid+tray+hardware+seated_cable+pads
+        for n in range(51):
+            check((rails+upper).translate((0,0,n*.5)),below,
+                  ('cover descent',side,n))
+        print(side,'cover descent OK',n+1)
+    for sign in (-1,1):
+        for y in (12,77):
+            jig=service_block().rotate((0,0,180 if sign<0 else 0)).translate((62+70.1*sign,-y,5.5))
+            check(jig,tray,'jig vs rim')
+            check(jig,moving_parts.translate((0,0,10)),'jig vs suspended board')
+            assert (jig^plate.translate((0,0,9.95))).volume()>.4
+            assert (jig^tray.translate((0,0,.05))).volume()>.4
+            check(M.batch_hull([jig,jig.translate((14*sign,0,0))])-box(62+70.1*sign,y,9.9,50,5.7,5),
+                  moving_parts.translate((0,0,10)),'jig removal')
+    check(hardware,under+rear+switch_bodies+caps,'populated')
+    check(hardware,tray+rails,"bearing vs shell")
+    hardware+=upper
+    fixed=bolts+tray+rails+mask+tape+mount+ball+hardware
+    # Rigid fingertip proxy. 0 degrees faces the opposite hand, 90 the user.
+    # Follow the ball from above, report the last clear latitude at 1 degree.
+    if os.environ.get('DIALUME_THUMB')=='1':
+        obstacles=rails+mask+tray+mount+hardware+plate+pcb+caps+thumbs
+        for az in (0,35,45,55,65,75,90):
+            a=radians(az)
+            for el in range(65,-26,-1):
+                t=radians(el)
+                x=bx+(r+7)*cos(t)*cos(a)*(1 if side=='left' else -1)
+                y=by+(r+7)*cos(t)*sin(a)
+                z=sensor_cfg['centre_z'][side]+(r+7)*sin(t)
+                tip=M.sphere(7,40).translate((x,-y,z))
+                if (tip^obstacles).volume()>.0001:
+                    print(side,'probe',az,el+1,flush=True)
+                    break
+    # Two-segment removal path, inflated to bound sphere tessellation.
+    sweep=M.sphere(r+.10,112).translate((bx,-by,sensor_cfg['centre_z'][side]))
+    # Slide toward the other half while lifting, then lift vertically.
+    shift=1.25
+    outball=sweep.translate(((1 if side=="left" else -1)*shift,0,4.0))
+    sweep=M.batch_hull([sweep,outball])+M.batch_hull([outball,outball.translate((0,0,36))])
+    # Every bearing is tangent at rest. Confirm increasing separation
+    # along both straight motions, using the true circular outer race.
+    for angle,pitch in zip(sensor_cfg['az'][side],sensor_cfg['bearing_deg'][side]):
+        a,t=radians(angle),radians(pitch)
+        def margin(u,h):
+            return hypot((r+2)*cos(t)-u*cos(a),(r+2)*sin(t)+h)-(r+2)
+        dx=(1 if side=='left' else -1)*shift
+        assert -dx*cos(a)*cos(t)+4*sin(t)>0 and (r+2)*sin(t)+4>0
+        print(side,angle,'roller relief at 4mm',round(margin(dx,4),3))
+    check(sweep,rails+mask+tray+mount+envelope+entry,'ball path')
+    # Bounding volumes of a 25 mm slide, including 0.25 lift before bonding.
+    insertion=box(tx,99.05,-1.2,lipw,27.9,3.95)
+    insertion+=box(tx,95.95,.9,lipw,29.1,1.85)
+    for a,b in zip(centers,centers[1:]):
+        insertion+=box((a+b)/2,86.6,.9,2.2,41.4,1.85)
+    check(insertion,rails+tray,'insert access')
+    for dy in (-.35,.35):
+        for dx in (-.35,.35):
+            floating=caps+plate+pcb+module+rear+headers+switch_bodies+film
+            for dz in (-.35,0,.35):
+                shift3=(dx,dy,dz)
+                check(floating.translate(shift3),insertion,'insert vs moving assembly')
+
+                check((rear+under+plate+pcb+switch_bodies).translate(shift3),hardware+mount,'travel')
+                check(under.translate(shift3),hardware,'underside near optics')
+                check(plug.translate(shift3),tray+rails,'plug opening')
+                check(floating.translate(shift3),sweep,'ball removal')
+            for dz in (-.35,0):
+                check(floating.translate((dx,dy,dz)),fixed,'suspension clearance')
+            contact=floating.translate((dx,dy,.35))^fixed
+            assert len(contact.decompose())==6 and (contact-stops).volume()<1e-5
+    check(plate,caps+mount+ball,'plate')
+    check(ball,pcb+caps+tray,'ball vs integral floor')
+    check(pads,pcb+plate+rails+tray,'tadpole')
+    check(tray,rails,'rail seats')
+    # With the ball removed, draw each assembled axle inward, then
+    # lift clear of the complete assembly. Keep the two other races installed.
+    poses=[]
+    for a,t in zip(sensor_cfg['az'][side],sensor_cfg['bearing_deg'][side]):
+        def pose(obj,a=a,t=t):
+            return obj.translate((r+2,0,0)).rotate((0,t,0)).rotate((0,0,a)).translate((bx,-by,zc))
+        poses.append(pose)
+    for i,pose in enumerate(poses):
+        travel=pose(service())
+        for radius,length in [(2.08,2.22),(.75,6.22)]:
+            part=pose(shaft(-7,0,0,radius,length))
+            travel+=M.batch_hull([part,part.translate((0,0,40))])
+        for j,other in enumerate(poses):
+            if j!=i:check(travel,other(shaft(0,0,0,2,2)+shaft(0,0,0,.75,6)),'other bearing')
+        check(travel,tray+rails+mask+tape+envelope+entry+bolts,'bearing service')
+        for dx in (-.35,.35):
+            for dy in (-.35,.35):
+                for dz in (-.35,.35):
+                    check(travel,(rigid+caps+film).translate((dx,dy,dz)),'bearing path vs keys')
+        print(side,'slot',i,'service OK',flush=True)
+
+    # Crop the same tray, including both integral sockets.
+    coupon=tray^box(bx,by-4,floor-8,2*r+44,2*r+20,27)
+    def on_desk(m):
+        return m.translate((0,sy,-bottom)).rotate((tilt,0,0)).translate((0,-sy,0))
+    save(on_desk(coupon).translate((-bx,by,0)),side+'-seat-test')
+    save(plate,side+'-plate')
+
+def service_block():
+    # Outside is +X, bottom bears on the upper sidewall. Slot clears Tadpole.
+    block=box(1,0,0,17,10,8)+box(3,0,-2,3,10,3)
+    block-=box(-4,0,4,10,5.8,5)
+    return block
+if __name__=='__main__':
+    save(service_block().translate((0,0,2)),'service-block')
+    for side in ('left','right'):
+        half(side)
