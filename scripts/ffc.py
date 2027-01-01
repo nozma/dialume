@@ -53,18 +53,20 @@ def sweep(side,a,steps=24):
     pts.append(p+np.array([-w,w])[:,None]*U)
     return np.array(pts),np.r_[p-target,U-[1,0,0],V-[0,-1,0]],dist+a[-1]
 
-def cable(side,cfg,profile=None,shift=(0,0,0)):
+def cable(side,cfg,profile=None,shift=(0,0,0),length_delta=0.):
     a=cfg['sensor']['bend_profiles'][side]
     if profile is not None:a=profile
     pts,e,l=sweep(side,a)
     # At both ends pin 1 is at -U. Boards contact opposite faces.
     assert np.allclose(pts[-1,1]-pts[-1,0], [cfg['sensor']['ribbon']['width'],0,0],atol=.006)
-    assert abs(cfg['sensor']['free_length'][side]+2*cfg['sensor']['ribbon']['insertion_mm']-{'left':50,'right':60}[side])<.001
+    assert abs(cfg['sensor']['free_length'][side]+2*cfg['sensor']['ribbon']['insertion_mm']-50.)<.001
+    assert abs(length_delta)<=1.5 and (not length_delta or profile is not None)
     e[:3]-=shift
     rule=cfg['sensor']['ribbon']
-    assert max(abs(e))<.002 and abs(l-cfg['sensor']['free_length'][side])<.01
+    assert max(abs(e))<.002 and abs(l-cfg['sensor']['free_length'][side]-length_delta)<.01
     assert min(a[2::4])>=rule['min_radius'] and min(a[3::4])>=0
-    assert a[3]>=rule['min_exit_sensor'] and a[-1]>=rule['min_exit_main']
+    exit_key='short_exit_sensor' if side=='left' and length_delta<0 else 'min_exit_sensor'
+    assert a[3]>=rule[exit_key] and a[-1]>=rule['min_exit_main']
     # Both edges of this developable strip must have the specified length.
     # Chordal approximation slightly underestimates curved intervals.
     lengths=np.linalg.norm(np.diff(pts,axis=0),axis=2).sum(axis=0)

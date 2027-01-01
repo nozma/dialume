@@ -93,6 +93,10 @@ python scripts/test_link_probe.py
 python scripts/test_boot_chord.py
 python scripts/ball_trial.py
 python scripts/shim_check.py
+python scripts/shim_check.py --side left --length 49.5
+python scripts/shim_check.py --side left --length 50.5
+python scripts/shim_check.py --side right --length 48.5
+python scripts/shim_check.py --side right --length 51.5
 python scripts/trial_view.py
 python scripts/compare_stock.py
 python scripts/prototype_bom.py

@@ -162,6 +162,7 @@ for category, value, qty, left, right, sensor, note in rows:
         count += boards * len(refs.split())
     assert int(qty) == (0 if value.startswith('DNP-') else count), value
 assert parts[1]['R20', 'DNP-0R-0805'] == 1
+assert [row[2] for row in rows if row[1] == '05-06-D-0050-A-4-06-4-G'] == ['2']
 for item in ('6604P-40G-121', '6604S-40'):
     assert [row[2] for row in rows if row[1] == item] == ['1']
 for side, group in zip(sides, parts):
