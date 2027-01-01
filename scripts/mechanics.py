@@ -195,6 +195,10 @@ def half(side):
     def notch(z,h):
         return disk(bx,by,z,gap,h)+box(bx,by+12,z,2*gap,24,h)
     pcb=CS([[(x,-y) for x,y in reversed(edge(side)[:-1])]]).extrude(1.6).translate((0,0,-1.6))
+    if side=='right':
+        j=cfg['display']['contact']
+        for y in j['y_mm']:
+            pcb-=disk(j['x_mm'],y,-1.7,j['drill_mm']/2,2)
     assert pcb.volume()>12000
     plate=box(62-extx/2,42.25,3.5,124+extx,84.5,1.5)-notch(3,3)
     if side=='right':plate-=box(77,70.5,3,30,29,3)
@@ -305,13 +309,15 @@ def half(side):
         plate-=screen_box(4.6,25,3,28,58,3)
         # Leave the same separate 8 mm tabs as on the other edge.
         before_reinforcement=plate
-        # Flat infill. Keep through access for the five leads, the deep
+        # Flat infill. Keep through access for the J3 connector, the deep
         # battery socket and the three link test points. Plate top Z=5.
         def aperture(x,y,w,h,r):
             return M.batch_hull([disk(x+i*(w/2-r),y+j*(h/2-r),3,r,3)
                                  for i in (-1,1) for j in (-1,1)])
         panel=screen_box(4.6,27,3.5,29.6,54,1.5)
-        panel-=aperture(-1.45,11.55,4.4,16.1,1.4)
+        panel-=aperture(*cfg['display']['contact']['slot_xywhR_mm'])
+        panel-=aperture(9.75,3.0,10.3,12.2,1.0)
+        panel-=aperture(10,9.85,13.2,3.5,1.60)
         panel-=aperture(dx_screen-1.51,34.2,11.4,10.5,1)
         for tp in components(side):
             if tp.ref in ('TP4','TP5','TP6'):
@@ -559,11 +565,14 @@ def half(side):
         detail=screen_box(4,27,10.475,25,50,1.6)
         for x in (-.25,19.75):
             for y in (27,49.5):detail-=disk(x,y,10.1,1.25,2.35)
-        detail+=window(0,12.075,3.425)
+        # Seeed shared STEP: recessed LCD behind the wider touch glass.
+        detail+=screen_box(4,23.965,12.075,19.39,36.28,1.985)
+        detail+=window(0,14.06,1.44)
         buttons=screen_box(4,47,12.075,16,4,1.6)
         detail+=buttons
-        detail+=screen_box(4,11.8,5.85,18.1,22.7,4.625)
-        detail+=screen_box(-1.51,34.2,2.9,9.2,8.5,7.575)
+        detail+=screen_box(4,12.8,8.675,18.1,21.1,1.80)
+        detail+=screen_box(4,4.4,5.85,9,8.,4.625)
+        detail+=screen_box(4,15.7,7.475,15.1,14.7,3.0)
         detail+=screen_box(4.65,42.7,8.4,11.85,7.6,2.075)
         detail+=screen_box(14.95,34,8.3,5.6,8.4,2.175)
         detail+=screen_box(4,27,9.25,4,4,1.225)
@@ -571,27 +580,27 @@ def half(side):
             for y in (5.18,7.72,10.26,12.8,15.34,17.88,20.42,39.046,41.586,44.126,46.666):
                 if x<0 and y in (39.046,41.586,46.666):continue
                 if x>0 and y in (15.34,17.88,20.42):continue
+                if x<0 and y in j['y_mm']:
+                    assert abs(x+dx_screen-j['x_mm'])<1e-6
+                    detail-=screen_disk(x,y,10.4,.45,1.675)
+                    continue
                 detail+=screen_disk(x,y,9.15,.8,1.325)
-        # A 5 mm brass post and 0.50 mm insulator set the PCB back at 10.50.
+        # A 3.5 mm brass post and 0.30 mm insulator set the PCB back at 8.80.
         lift=screen['screen_center_mm'][2]-15.5
-        assert abs(lift-.025)<1e-6
-        detail=detail.translate((0,0,lift))
+        assert abs(lift+1.675)<1e-6
+        from display_mount import battery_envelope
+        battery=battery_envelope(screen)
+        detail=detail.translate((0,0,lift))+battery
         package=verify_mount(plate,detail,seat,check)
-        top=package^box(10,49.5,12.1,30,7,3)
+        top=package^box(10,49.5,10.4,30,7,3)
         button_gap=buttons.translate((0,0,lift)).min_gap(top,1)
         print('head / washer to conservative button envelope',round(button_gap,4))
         assert button_gap>.30
-        stock=verify_mount(plate,detail,seat,check,stock=True)
-        stock_top=stock^box(10,49.5,12.1,30,7,3)
-        stock_gap=buttons.translate((0,0,lift)).min_gap(stock_top,1)
-        print('optional FX-0250E / washer to button envelope',round(stock_gap,4))
-        assert stock_gap>.05
-        # The larger optional head needs the same lid check as the primary one.
-        moving_fixings=package+stock
+        moving_fixings=package
         xiao=detail
         check(xiao+package,tray+bolts+caps,'installed display')
         check(rails,caps,'cover vs caps')
-        glass=window(0,12.075+lift,3.425)
+        glass=window(0,14.06+lift,1.44)
         print('glass to opening',round(glass.min_gap(rails,2),3))
         check(xiao+package,rails,'neutral cover')
         save(rails^box(7,30,-1,38,68,20),'right-display-test')
@@ -740,7 +749,7 @@ def half(side):
             seat_gap=top.min_gap(posts(seat),5)
             print('head to display / seat',label,round(head_gap,4),round(seat_gap,4))
             assert head_gap>.55 and seat_gap>.39
-            check(M.batch_hull([detail,detail.translate((0,0,12))]),top,'display over head')
+            check(detail,disk(x,y,-7,2,12.30),'display over head')
             check(spacer,top+base,'M2 threads '+label)
             joint=spacer+top+base
             check(joint,pcb+plate+rear+switch_bodies+module+headers+under+pads,'M2 stack '+label)
@@ -754,6 +763,9 @@ def half(side):
     save(desk(tray),side+'-tray')
     if side=='right':
         from display_leads import verify
+        gaps=[battery.min_gap(other,3) for other in (pcb,rear,plate)]
+        print('battery envelope gaps to PCB / parts / plate', [round(g,4) for g in gaps])
+        assert gaps[0]>1.20 and min(gaps[1:])>.50
         check(xiao+package,pcb+rear+headers+module+under+switch_bodies+pads,'module to parts')
         print('mount to main PCB parts',round(package.min_gap(pcb+rear+switch_bodies+under,4),3))
         harness=verify(pcb,under+module+headers+rear+pads,detail,package,check,plate)
@@ -848,7 +860,7 @@ def half(side):
                         test=obj.translate(shift)
                         check(test,fixed,('screen travel',name,shift))
                         gaps[name]=min(gaps[name],test.min_gap(rails,2))
-        verify_window(rails,detail,moving_fixings)
+        verify_window(rails,detail,moving_fixings+harness)
         print('cover clearance across 27 poses',gaps)
         print('added stock to tray across 27 poses',round(tray_gap,3))
         assert min(gaps.values())>=.449 and tray_gap>=.249

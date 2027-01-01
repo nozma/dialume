@@ -28,7 +28,7 @@ def edge(side):
     r=cfg['relief'][side]
     arc=[(round(bx+r*math.cos(i*math.pi/32),4),round(by-r*math.sin(i*math.pi/32),4)) for i in range(33)]
     if side=='right':
-        return [(0,0),(w,0),(w,h),(92,h),(92,56),(62,56),*arc[16:],(arc[-1][0],h),(0,h),(0,0)]
+        return [(0,0),(w,0),(w,h),(92,h),(92,56),(62,56),*arc[16:],(arc[-1][0],h),(0,h),(0,30.15),(-3.15,27),(-3.15,0),(0,0)]
     nx,ny=cfg["left_notch"]
     return [(0,0),(w,0),(w,h),(arc[0][0],h),*arc[:17],(bx,56),(nx,56),(nx,ny),(19,ny),(19,h),(0,h),(0,0)]
 
@@ -164,7 +164,7 @@ def components(side):
     axial('JP1','OPEN-power',76 if left else 20,1.55 if left else 44.5,'5V','VIN',2.54)
     px=100 if left else 10
     ty=21 if left else 44.5
-    ry=30.6 if left else 40.2
+    ry=30.6 if left else 40.7
     # Separate directions. TX5 feeds only the opposite RX5.
     for ref,value,y,dx,dy,w,h,pins in [
         ('U2','TPS2553DBVR-1',ty,1.3,.95,1.1,.6,
@@ -213,10 +213,11 @@ def components(side):
         p.pad(i+1,{'MOTION':None,'SCLK':'SCK_L','SDIO':'SD_L','CS':'CS_L'}.get(n,n),(i-2.5)*s['pitch'],1.85,.3,1.3,0,n)
     for i,x in enumerate([-3.15,3.15]):p.pad('MP'+str(i+1),None,x,-1.4,1.8,2.2,0)
     if not left:
-        # J3 takes five wires to the display carrier.
-        p=add('J3','XIAO5',2.2,21)
-        for i,n in enumerate(('X5','GND','X3','XRX','XTX')):
-            p.pad(i+1,n,0,(i-2)*2.54,1.7,drill=.9,name=n)
+        # Six machine contacts including the second ground at TP14.
+        pads=panel['contact']
+        p=add('J3','XIAO6',pads['x_mm'],pads['y_mm'][0])
+        for i,n in enumerate(('X5','GND','X3','GND','XRX','XTX')):
+            p.pad(i+1,n,0,round(pads['y_mm'][i]-p.y,3),pads['diameter_mm'],drill=pads['drill_mm'],name=n)
         # Supply off at startup. Leave R20 open until bench validation.
         chip('R20','DNP-0R-0805',14,3,'5V','XF')
         chip('R21','47k-0805',6.1,17,'XON','GND')
@@ -225,18 +226,18 @@ def components(side):
           ('U7','TPS2553DBVR-1',10,13.8,1.3,.95,1.1,.6,['XF','GND','XON',None,'XIL','XD']),
           ('U8','LM66100DCKR',10,20.5,1.1,.65,.9,.4,['XD','GND','X5',None,'GND','X5']),
           ('U9',panel['uart_isolation'],10,26,1.3,.95,1.1,.6,['3V3','GND','DTX','XRX','X3','X3']),
-          ('U10',panel['uart_isolation'],10,33,1.3,.95,1.1,.6,['X3','GND','XTX','DRX','3V3','3V3']),
+          ('U10',panel['uart_isolation'],11.8,33,1.3,.95,1.1,.6,['X3','GND','XTX','DRX','3V3','3V3']),
           ('U11',panel['enable_gate'],10,4.6,1.3,.95,1.1,.6,['XREQ','XARM','GND','XON','3V3'])]:
             t=add(ref,value,x,y)
             for i,n in enumerate(nets):
                 t.pad(i+1,n,dx*(-1 if i<3 else 1),dy*([-1,0,1,1,0,-1] if len(nets)==6 else [-1,0,1,1,-1])[i],w,h,0,name=({'U7':'IN GND EN FAULT ILIM OUT','U8':'VIN GND CE_L NC ST OUT'}.get(ref,'A B GND Y VCC' if ref=='U11' else 'VCCA GND A BY OE VCCB').split()[i]))
-        for i,(x,y,n) in enumerate([(4.9,12.9,'XF'),(15.1,12.7,'XD'),(5.6,20.5,'XD'),(14.4,20.5,'X5'),(14.4,25,'X3'),(14.4,32,'3V3'),(5.55,25,'3V3'),(5.55,32,'X3'),(14.4,6,'3V3')]):
+        for i,(x,y,n) in enumerate([(4.9,12.9,'XF'),(15.8,13.4,'XD'),(5.6,20.5,'XD'),(14.4,20.5,'X5'),(15.6,25.3,'X3'),(15.5,32.05,'3V3'),(5.55,25,'3V3'),(11.4,29.75,'X3'),(14.4,6,'3V3')]):
             chip('C'+str(20+i),'1uF-0805' if i<4 else '100nF-0805',x,y,n,'GND')
         chip('R23','4k7-0805',5.3,27.5,'DTX','3V3')
-        chip('R24','10k-0805',6,35,'XTX','X3')
+        chip('R24','10k-0805',11.1,36.7,'XTX','X3')
         # Local idle levels on isolated outputs, separate from the opposite rail.
-        chip('R25','4k7-0805',14.4,35,'DRX','3V3')
-        chip('R26','10k-0805',5.3,29.9,'XRX','X3')
+        chip('R25','4k7-0805',15.8,35,'DRX','3V3')
+        chip('R26','10k-0805',14.4,27.6,'XRX','X3')
         chip('R27','4k7-0805',6.3,5.85,'XARM','GND')
         chip('R28','4k7-0805',7.4,1.8,'XREQ','GND')
         chip('R29','4k7-0805',15,37.5,'X3','GND')
@@ -318,7 +319,7 @@ def generate(side,parts,folder):
         txt('ONE USB ONLY',cfg['mcu_center_x'][side],1.25,.8)
         txt('TRRS OFF',9 if side=='left' else 98,65 if side=='left' else 69.5,.8)
         txt('1 J2 1V8',cfg['sensor']['j2_x'][side] if side!='left' else 8,63 if side=='left' else 78,.8)
-        if side=='right':txt('1',2.2,13.3,.8)
+        if side=='right':txt('1',-1.25,2.9,.8)
     lib=folder/'Dialume.pretty'
     lib.mkdir(exist_ok=True)
     (folder/'fp-lib-table').write_text('(fp_lib_table (version 7)(lib (name "Dialume")(type "KiCad")(uri "${KIPRJMOD}/Dialume.pretty")(options "")(descr "Dialume Rev.1")))'+chr(10))
@@ -335,7 +336,27 @@ def generate(side,parts,folder):
         if p.ref.startswith('H'):pcb.append('(attr board_only exclude_from_pos_files exclude_from_bom)')
         pcb.append(f'(path "/{uid("sch"+p.ref)}")')
         for num,n,x,y,w,h,d,label in p.pins:
-            if back and p.ref=='J2' and w==.3:
+            if p.ref=='J3' and num=='4':
+                # This row is outside the ground pours. Return TP14 to TP8 on B.Cu.
+                pts=[(p.x,p.y+y),(-2.40,11.65),(-2.40,8.87),(p.x,7.72)]
+                for (a,b),(c,e) in zip(pts,pts[1:]):
+                    fanout.append(f'(segment(start {25+a:.4f} {25+b:.4f})(end {25+c:.4f} {25+e:.4f})(width 0.25)(layer "B.Cu")(net {ids[n]}))')
+            elif p.ref=='J3':
+                # Preserve the validated M2 router fanout. The former wire
+                # holes become vias, fed by parallel front-side tracks.
+                k=int(num)-1-(int(num)>4)
+                yy=round(15.92+2.54*k,2)
+                route.append(f'{ids[n]} 2.2 {yy} 1.7 1.7 2')
+                ey=round(yy*5)/5
+                lane=(1.6,1.1,.6,.1,-1.25)[k]
+                ay=round(p.y+y,2)
+                pts=[(p.x,ay),(lane,ay+lane-p.x),(lane,ey-1),(lane+1,ey),(2.2,ey)]
+                if k==0:pts[2:]=[(lane,ey-.6),(2.2,ey)]
+                for (a,b),(c,e) in zip(pts,pts[1:]):
+                    if abs(a-c)+abs(b-e)<1e-6:continue
+                    fanout.append(f'(segment(start {25+a:.4f} {25+b:.4f})(end {25+c:.4f} {25+e:.4f})(width 0.25)(layer "F.Cu")(net {ids[n]}))')
+                fanout.append(f'(via(at 27.2 {25+ey})(size 0.7)(drill 0.35)(layers "F.Cu" "B.Cu")(net {ids[n]}))')
+            elif back and p.ref=='J2' and w==.3:
                 # Escape to 0.8 mm pitch before joining the coarse router grid.
                 spread=cfg['ffc_fanout'][side]
                 ex=p.x+spread[int(num)-1]
@@ -402,8 +423,10 @@ def generate(side,parts,folder):
         elif p.ref=='R1':txt(p.ref,p.x+3 if side=='left' else p.x,p.y if side=='left' else p.y+1.5,.8)
         elif p.ref=='R4':txt(p.ref,p.x,p.y+2,.8)
         elif side=='right' and p.ref in ('R23','R26','C27','R24'):
-            txt(p.ref,2.02 if p.ref!='R24' else 2.5,p.y+(.7 if p.ref=='R23' else 0),.8)
+            txt(p.ref,{'R23':2.02,'R26':18.15,'C27':7.7,'R24':7.75}[p.ref],p.y+{'R23':.7,'R26':-.55}.get(p.ref,0),.8)
         elif side=='right' and p.ref in ('R29','C6'):txt(p.ref,17.95,p.y,.8)
+        elif p.ref=='C25':txt(p.ref,15.15,30.3,.8)
+        elif p.ref=='R25':txt(p.ref,p.x,33.52,.8)
         elif p.ref=='R28':txt(p.ref,10.7,1.5,.8)
         elif p.ref=='R27':txt(p.ref,2.1,6.15,.8)
         elif p.ref=='R21':txt(p.ref,4.8,15.59,.8)

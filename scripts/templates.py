@@ -62,10 +62,10 @@ def main_template(side):
                 label(x,y+.5,'K   D92' if p.ref=='D92' else p.ref,1.45, alert if p.ref in ('R20','D92') else ink)
         if side=='right':
             j3=next(p for p in parts if p.ref=='J3')
-            label(xx(-6),top+j3.y-4.3,'J3 / 1',2.6,alert)
+            label(xx(-8),top+j3.y,'J3 / 1',2,alert)
     if side=='right':
         label(105,124,'Orange: J3 pin 1 (X5), U1 pin 1 (GP10), D92 cathode (R3) and R20 pads.',2.9,alert)
-        label(105,131,'J3 from top: X5 / GND / X3 / XRX / XTX.   Leave R20 out and JP1, JP2 open.',3)
+        label(105,131,'J3 from top: X5 / GND / X3 / GND / XRX / XTX.   Leave R20 out and JP1, JP2 open.',3)
     else:
         label(105,124,'J1 underside, opening toward rear.   T = DATA   /   R1 = RX5   /   R2 = TX5   /   S = GND',2.9,alert)
         label(105,131,'Orange: U1 pin 1 (GP10).   Teal: plated holes and pads.   Leave JP1 and JP2 open.',3)
@@ -132,7 +132,7 @@ def supply_map():
         lines.append(f'<text x="{x}" y="{y}" font-size="{h}" fill="{c}">{t}</text>')
     def rect(x,y,w,h,c):
         lines.append(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" fill="{c}"/>')
-    text(105,16,'DIALUME    /    LEFT 1F  /  RIGHT 1F-M2    /    SENSOR SUPPLY',5.4)
+    text(105,16,'DIALUME    /    LEFT 1F  /  RIGHT 1F-P3    /    SENSOR SUPPLY',5.4)
     text(105,25,'Main PCB    •    B.Cu viewed from below    •    USB edge at top    •    4 : 1 detail',3.2)
     for side,xo in [('left',55),('right',155)]:
         items=sensor_power(side)
@@ -175,30 +175,35 @@ def display_detail():
          '<g font-family="sans-serif" fill="#183646">']
     def label(x,y,t,size=17,color='#183646',anchor='start'):
         svg.append(f'<text x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" fill="{color}">{t}</text>')
-    label(40,56,'DIALUME    /    RIGHT 1F-M2',32)
+    label(40,56,'DIALUME    /    RIGHT 1F-P3',32)
     label(40,94,'Display circuit    •    component side    •    USB edge up    •    not to scale',20)
     svg.append('<rect x="40" y="144" width="423" height="944" rx="12" fill="#113d46"/>')
     label(62,178,'F.Cu    /    J3 + U7 to U11',18,'#def4f4')
-    scale=19
+    scale=17
+    k=layout['right']['display']['battery_keepout']
+    x,y=k['center_mm']
+    w,h=k['size_mm']
+    svg.append(f'<rect x="{101+(x-w/2)*scale}" y="{200+(y-h/2)*scale}" width="{w*scale}" height="{h*scale}" stroke="#ffab7a" fill="none" stroke-width="2" stroke-dasharray="5 4"/>')
+    label(101+x*scale,200+y*scale,'BAT   /   CLEAR',16,'#ffab7a','middle')
     for i,(x,y) in enumerate(cfg['right_spacers']['xy_mm'].values(),1):
-        x,y=40+x*scale,200+y*scale
+        x,y=101+x*scale,200+y*scale
         svg.append(f'<circle cx="{x}" cy="{y}" r="{2*scale}" fill="#d9a343"/><circle cx="{x}" cy="{y}" r="{1.15*scale}" fill="#113d46"/>')
         label(x,y+5,'H'+str(i),15,'white','middle')
     refs=['J3']+[f'{k}{n}' for k,lo,hi in [('U',7,11),('R',20,29),('C',20,28)] for n in range(lo,hi+1)]
     for ref in refs:
         p=parts[ref]
-        x,y=40+p.x*scale,200+p.y*scale
+        x,y=101+p.x*scale,200+p.y*scale
         ic=ref.startswith('U')
         for num,net,a,b,w,h,d,_ in p.pins:
             col='#ffa470' if num=='1' and (ic or ref=='J3') else '#81b4b8'
             cx,cy=x+a*scale,y+b*scale
             if d:
                 svg.append(f'<circle cx="{cx}" cy="{cy}" r="{w*scale/2}" fill="{col}"/><circle cx="{cx}" cy="{cy}" r="{d*scale/2}" fill="#113d46"/>')
-                label(cx-32,cy+6,num,15,'white','middle')
+                label(cx-27,cy+6,num,15,'white','middle')
             else:
                 svg.append(f'<rect x="{cx-w*scale/2}" y="{cy-h*scale/2}" width="{w*scale}" height="{h*scale}" fill="{col}"/>')
         if ref=='J3':
-            label(x,y-82,'J3',19,'white','middle')
+            label(x,y-39,'J3',19,'white','middle')
             continue
         fill='#a23321' if ref=='R20' else '#2b7e7a' if ref[0]=='C' else '#16252c'
         w,h=(36,56) if ic else (44,27)
@@ -207,7 +212,7 @@ def display_detail():
     label(500,170,'R20   /   LEAVE OPEN',24,'#a23321')
     label(500,204,'Orange marks pin 1 of J3 and each IC.')
     label(500,235,'White numbers show the J3 pin order.')
-    label(500,272,'J3    X5   /   GND   /   X3   /   XRX   /   XTX',17,'#14706c')
+    label(500,272,'J3    X5   /   GND   /   X3   /   GND   /   XRX   /   XTX',17,'#14706c')
     for n,ref in enumerate(refs[1:]):
         p=parts[ref]
         y=328+n*32+(18 if n>=5 else 0)+(18 if n>=15 else 0)
@@ -219,68 +224,67 @@ def display_detail():
 display_detail()
 
 
-def harness_template():
-    """Develop the two planar sections of each non-planar lead separately."""
-    from display_leads import leads
-    from math import hypot, degrees, atan2
+def contact_template():
+    """1:1 shim and drill references. Side elevation is enlarged."""
+    c=cfg['display']['contact']
+    ys=c['y_mm']
     svg=['<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">',
          '<rect width="210" height="297" fill="white"/>',
          '<g font-family="sans-serif" fill="#173546">']
-    def text(x,y,s,size=3.1,fill='#173546'):
-        svg.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}">{s}</text>')
-    def line(points,width=.22,color='#28556a'):
-        pts=' '.join(f'{x:.4f},{y:.4f}' for x,y in points)
-        svg.append(f'<polyline points="{pts}" stroke="{color}" stroke-width="{width}" fill="none" stroke-linecap="round"/>')
-    text(19,21,'DIALUME    /    J3    /    RIGHT 1F-M2',6)
-    text(19,31,'Five independent insulated leads    •    neutral position    •    A4 at 100%    •    mm')
-    text(19,44,'The two bends lie in different planes. Match each section separately.',3.6,'#9e411f')
-    text(19,52,'Measure between solder faces. Allow extra length for stripping and termination.')
-    text(19,59,'Power off. Form free wire before soldering. Never pull on the pads to set a bend.')
-    paths=list(leads())
-    for row,idx in enumerate((0,3)):
-        path,length=paths[idx]
-        # The first vertical run ends at the start of the S. The second plane
-        # starts at its exit. Inner and outer bends use equal chord counts.
-        split=next(i-1 for i,v in enumerate(path) if abs(v[1]-path[0][1])>1e-6)
-        split-=1
-        a=path[split]
-        b=path[-1]
-        assert a[0]==path[split+1][0] and a[1]==path[split+1][1]
-        dy=path[0][1]-b[1]
-        dx=b[0]-a[0]
-        y=76+row*78
-        text(19,y,('J3  1, 2, 3    /    TP7, TP8, TP13' if not idx else 'J3  4, 5    /    TP15, TP16'),4.1)
-        text(137,y,f'Free length   {length:.2f} mm',3.5,'#09685e')
-        text(19,y+10,'01   /   X-Z   1:1')
-        text(80,y+10,'02   /   loop   1:1')
-        text(137,y+10,'03   /   top   1:1')
-        text(19,y+17,'Inward to the left',2.8)
-        text(80,y+17,'Exit of S to J3',2.8)
-        text(137,y+17,'Rear edge up',2.8)
-        first=[(39+x-path[0][0],y+23+path[0][2]-z) for x,_,z in path[:split+1]]
-        loop=[(93+hypot(x-a[0],sy-a[1]),y+23+a[2]-z) for x,sy,z in path[split:]]
-        top=[(150+x-path[0][0],y+23+path[0][1]-sy) for x,sy,_ in path]
-        for pts in (first,loop,top):
-            line(pts,.55,'#0c796d')
-            for x,sy in (pts[0],pts[-1]):
-                svg.append(f'<circle cx="{x}" cy="{sy}" r=".48" fill="#ce5826"/>')
-        text(19,y+44,'Offset 1.25 over 4.00')
-        text(80,y+44,'Bend radius 2.50')
-        text(137,y+44,f'Run +{dx:.2f} X, +{dy:.2f} Y')
-        text(19,y+51,'Start 6.00 below TP')
-        text(80,y+51,'Lowest Z = -10.65')
-        text(137,y+51,f'{degrees(atan2(dy,dx)):.1f}° from +X to +Y')
-        line([(19,y+62),(19+length,y+62)],.55,'#0c796d')
-        for x in (19,19+length):line([(x,y+60),(x,y+64)])
-        text(80,y+63,'Straight reference    /    not the cut length',2.9)
-    text(19,234,'Geometry check only. Confirm the rated bend radius and the actual solder protrusion.')
-    text(19,242,'Stop if the cover or floating PCB pulls, traps or rubs the leads. Do not crease the wire.')
-    line([(22,259),(122,259)])
-    for x in (22,122):line([(x,257),(x,261)])
-    line([(194,80),(194,180)])
-    for y in (80,180):line([(192,y),(196,y)])
-    text(22,270,'Both calibration bars must be 100 mm. Disable scaling and fit to page.')
+    def text(x,y,t,size=3.4,fill='#173546'):
+        svg.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}">{t}</text>')
+    def rect(x,y,w,h,color):
+        svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{color}"/>')
+    text(16,21,'DIALUME    /    RIGHT 1F-P3    /    J3',6)
+    text(16,32,'6604P-40G-121 + 6604S-40   •   USB edge up   •   screen removed   •   mm   •   A4 at 100%')
+    text(16,49,'01    /    Top view     1:1',4.4)
+    for x,title,d in [(24,'Main PCB',c['drill_mm']),(91,'Display',.90)]:
+        text(x-7,60,title)
+        for i,y in enumerate(ys):
+            color='#ac4325' if not i else '#173546'
+            svg.append(f'<circle cx="{x}" cy="{66.27+y-ys[0]}" r="{d/2}" fill="none" stroke="{color}" stroke-width=".10"/>')
+        text(x-6,88,f'Ø{d:.2f}')
+    text(112,60,'1     X5        TP7     /     rear')
+    text(112,66,'2     GND    TP8')
+    text(112,72,'3     X3        TP13')
+    text(112,78,'4     GND    TP14',3.4,'#ac4325')
+    text(112,84,'5     XRX     TP15')
+    text(112,90,'6     XTX     TP16')
+    text(16,103,'1 × 6    /    2.54 pitch    /    12.70 between end centres    /    pin 1 at USB end')
+    text(16,118,'02    /    From the centre of the keyboard     5:1',4.4)
+    def layer(z,h,color,x=18,w=88):
+        rect(x,198-5*(z+h),w,5*h,color)
+    layer(12.385,1.44,'#263849')
+    layer(c['height_mm'],1.6,'#23656c')
+    layer(-1.6,1.6,'#23656c')
+    t=c['socket_seat_mm']
+    z=c['height_mm']
+    shoulder=z-c['header_mm']
+    assert abs(shoulder-t-c['socket_mm'])<1e-6
+    layer(0,t,'#83b7a5',24,76.2)
+    for i,y in enumerate(ys):
+        x=24+5*(y-ys[0])
+        layer(t-c['socket_tail_mm'],c['socket_tail_mm'],'#8297a4',x+5.075,2.55)
+        layer(t,c['socket_mm'],'#60788b',x+3.25,6.2)
+        layer(t+1.2,3,'#354554',x,12.7)
+        layer(shoulder-c['contact_mm'],c['contact_mm'],'#d09436',x+5.175,2.35)
+        layer(shoulder,c['header_mm'],'#d09436',x+2.925,6.85)
+        layer(z,c['header_tail_mm'],'#d09436',x+4.725,3.25)
+        layer(z-3.45,3,'#516d7f',x,12.7)
+        text(x+5.1,165,str(i+1),4,'white')
+    for y,label in [(134,'Touch glass (shared STEP estimate)'),(145,'0.40 exposed pin / joint ≤ 0.70'),
+                     (152,'XIAO   /   PCB 1.60'),(163,'6604P-40G-121   /   4.05'),
+                     (173,'Shoulder limit shown for reference'),
+                     (184,'6604S-40   /   4.20'),(196,'Insulator t = 0.55 in this example'),
+                     (204,'Main PCB   /   1.60'),(213,'Socket tail below PCB = 1.63 − t')]:
+        text(112,y,label)
+    text(16,223,'Fully mate by hand. Measure seating face to seating face H. Never force the shoulders together.')
+    text(16,231,'Seat t = actual board gap (nominal 8.80) − H. Stop outside 0–0.80 or if tail below PCB is under 0.80.')
+    text(16,239,'Trim Ø0.65 tails to 2.00 before fitting the display. Keep Ø0.47 mating pins intact. Verify all six contacts.')
+    text(16,247,'Power off. R20 open. Plate omitted. Disconnect J3 before using display USB.')
+    svg.append('<path d="M18 267h100 M191 167v100" stroke="#173546" stroke-width=".15" fill="none"/>')
+    text(18,262,'100 mm     /     verify both axes')
     svg.append('</g></svg>')
     (root/'hardware/right/leads.svg').write_text('\n'.join(svg)+'\n')
 
-harness_template()
+contact_template()

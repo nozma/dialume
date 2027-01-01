@@ -19,6 +19,7 @@ python3 scripts/render_layout.py
 python3 scripts/electronics.py
 python3 scripts/schematic.py
 python3 scripts/templates.py
+python3 scripts/j3_fit.py
 python3 scripts/sensor_power.py
 python3 scripts/lm18.py
 DIALUME_CLOSURE=1 DIALUME_THUMB=1 work/env/bin/python scripts/mechanics.py
@@ -29,11 +30,15 @@ sh scripts/check.sh
 python3 scripts/review.py
 ```
 
-- 入力は layout/dialume.json と hardware/design.json。外形、配線グリッド、配線順、印刷クリアランスには Rev.1 専用の定数もある。変更時は自動配線の成否と周囲の形状を再確認する。座標は PCB の外形左奥基準。KiCad 上では XY とも 25 mm 加算。templates.py は各基板の原寸図、表示回路の実装図と J3 の曲げ図を生成する。
+- 入力は layout/dialume.json と hardware/design.json。外形、配線グリッド、配線順、印刷クリアランスには Rev.1 専用の定数もある。変更時は自動配線の成否と周囲の形状を再確認する。座標は公称 124 mm 幅の左奥基準（右の J3 部は X=−3.15 mm まで張り出す）。KiCad 上では XY とも 25 mm 加算。templates.py は各基板の原寸図、表示回路の実装図と J3 の原寸図と断面図を生成する。
 - check.sh は ERC・DRC・回路図照合のほか、部品表と回路図の全端子、左右給電の接続モデル、両側の J1 の裏面パッドと位置決め穴、右の J3・表示回路を検査する。違反時は停止し、正常時は images/j3.svg も更新する。work/fab-check 内は KiCad の生出力。review.py は3基板の部品穴とビアの位置・径・個数、外形、左右のマトリクスの整合性を検査し、日時やプロジェクト識別子を除いた 7 層分の作画ファイルとドリル 2 種を work/review-only のleft、right、sensor の各フォルダに作る。銅箔は 2 層。発注承認済みのファイルではない。試作時は上書き後の古いファイルを混ぜない。
-- STL は mm 単位。スライサーで各部品を個別にベッド面に置く。cover は支持レール一体型。右カバーは Rev.1E.3、左右の平板は Rev.1E.4。right-display-test と right-display-plate-test、別体の right-display-seat 2 個で仮組みし、旧 right-retainer は使用しない。seat-test は試験用。ケースと保持部は全て左右別。fit-test と glp3-*-test は左右共通の試験片。
-- scripts/flat_plates.py は左右のプレートと試験片 3 種を STL から DXF に変換する。左奥の MX と Tadpole の試験片も生成する。厚み方向の全形状を中央断面の押し出しと比較し、DXF を再読込して単位、閉じた輪郭の数、穴径の内訳と STL からの輪郭差（0.01 mm 未満）を確認する。左右のすべての MX 開口が独立した 14.10 mm 角で、左 SW13 の手前の縁が 1.95 mm 確保されていることも STL と DXF で確認する。加工公差とは別の検査。
+- STL は mm 単位。スライサーで各部品を個別にベッド面に置く。cover は支持レール一体型。右カバーは Rev.1E.6、平板は左 Rev.1E.4、右 Rev.1E.6。right-display-test と right-display-plate-test、別体の right-display-seat 2 個で仮組みし、旧 right-retainer は使用しない。seat-test は試験用。ケースと保持部は全て左右別。fit-test と glp3-*-test は左右共通の試験片。
+- scripts/flat_plates.py は左右のプレート、試験片 3 種を STL から DXF に変換する。左奥の MX と Tadpole の試験片も生成する。厚み方向の全形状を中央断面の押し出しと比較し、DXF を再読込して単位、閉じた輪郭の数、穴径の内訳と STL からの輪郭差（0.01 mm 未満）を確認する。左右のすべての MX 開口が独立した 14.10 mm 角で、左 SW13 の手前の縁が 1.95 mm 確保されていることも STL と DXF で確認する。加工公差とは別の検査。
 - scripts/spacers.py は右プレートから低頭ねじ用の試験片を切り出し、基板両面のパッド・配線・ビア、部品とシルクの概形を検査する。[部材と試験手順](spacers.md) を参照。
+
+### J3 の加工治具と絶縁板
+
+`python3 scripts/j3_fit.py` は 6 穴の絶縁板 DXF と脚を短くする治具の STL・DXF を作り、輪郭と穴を読み戻す。絶縁板は厚さ未定なので DXF のみ。[実測方法](display.md#はんだ付けと挿抜試験) に従い、`python3 scripts/j3_fit.py --fit 8.80 8.25 3.23 1.60` の数値を順に実測板間、自然嵌合高さ、ソケット脚長、主基板厚（mm）に置き換える。表示例は公称値による計算。板厚と脚の突出だけを検査し、接続の良否は判定しない。
 
 ## Vial-QMK
 

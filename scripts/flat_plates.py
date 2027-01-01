@@ -12,13 +12,13 @@ from electronics import components
 OUT = Path(__file__).resolve().parents[1] / 'mechanical'
 
 
-def profile(mesh):
+def profile(mesh,thickness=1.50):
     assert mesh.is_volume and mesh.body_count == 1
     z = mesh.bounds[0,2]
-    assert abs(mesh.extents[2]-1.50) < 1e-5
+    assert abs(mesh.extents[2]-thickness) < 1e-5
     part = mm.Manifold(mm.Mesh(mesh.vertices.astype('f'),mesh.faces.astype('uint32')))
-    middle = part.slice(z+.75)
-    prism = middle.extrude(1.50).translate((0,0,z))
+    middle = part.slice(z+thickness/2)
+    prism = middle.extrude(thickness).translate((0,0,z))
     assert (part-prism).volume()+(prism-part).volume() < .001
     poly = sh.Polygon()
     for ring in middle.to_polygons():
@@ -29,7 +29,7 @@ def profile(mesh):
 
 def dxf(poly):
     # R2000. Preserve CAD axes and the PCB datum. Circles use the nominal
-    # radius, not the apothem of the 64-sided STL bores.
+    # radius, not the apothem of the polygonal STL bores.
     lines = []
     def emit(*values):
         for value in values:
@@ -42,7 +42,7 @@ def dxf(poly):
         assert len(pts) >= 3 and len(pts)==len(np.unique(pts,axis=0))
         center = (pts.min(0)+pts.max(0))/2
         radius = np.linalg.norm(pts-center,axis=1)
-        circle = len(pts)==64 and np.ptp(radius)<.0001
+        circle = len(pts) in (48,64) and np.ptp(radius)<.0001
         emit(0,'CIRCLE' if circle else 'LWPOLYLINE',5,format(i+256,'X'),
              100,'AcDbEntity',8,0)
         if circle:
@@ -71,9 +71,9 @@ def verify_mx(poly,side):
             assert rim.difference(poly).area < .001, 'SW13 front rim below 1.95 mm'
 
 
-def export(name,count,diameters):
+def export(name,count,diameters,thickness=1.50):
     path = OUT/f'{name}.dxf'
-    poly = profile(trimesh.load(path.with_suffix('.stl')))
+    poly = profile(trimesh.load(path.with_suffix('.stl')),thickness)
     data,circles = dxf(poly)
     assert circles==Counter(diameters),circles
     assert len(poly.interiors)==count
@@ -109,6 +109,6 @@ if __name__=='__main__':
     switch_coupon()
     export('left-MX-tab-test',2,{3:1})
     export('left-plate',25,{3:6})
-    export('right-plate',33,{3:6,3.2:3,2.3:4,2:2})
-    export('right-display-plate-test',11,{3.2:3,2.3:4,2:2})
+    export('right-plate',30,{3:6,2.3:4,2:2})
+    export('right-display-plate-test',8,{2.3:4,2:2})
     export('right-M2-test',1,{2.3:1})

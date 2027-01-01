@@ -22,9 +22,9 @@ if __name__=='__main__':
         if side=='right':
             assert parts['R20'].startswith('DNP') and parts['U7']==parts['U2'] and parts['U8']==parts['U3']
     trace=sum(copper('right',net)[1] for net in ('XF','XD','X5'))
-    assert .155<trace<.157
-    # Reproduce earlier J3-1 case before including any extra cable resistance.
-    assert abs(estimate('left',4.4,.35,40,40,1,0,trace)[1]-3.931)<.001
+    assert .212<trace<.214
+    # J3-1 before contact and return losses.
+    assert abs(estimate('left',4.4,.35,40,40,1,0,trace)[1]-3.928)<.001
     print('USB port assumed drop, receiving TP2, TP7, margin vs 4.55 V, remote mA, total mA')
     for port,loss in [(4.40,.35),(4.75,.35),(4.75,.10),(5.,.15)]:
         for side in ('left','right'):

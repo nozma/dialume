@@ -1,6 +1,6 @@
 {
   "right_spacers": {
-    "board_mark": "1F-M2",
+    "board_mark": "1F-P3",
     "length_mm": 3.5,
     "max_diameter_mm": 4.0,
     "bore_mm": 2.3,
@@ -10,7 +10,7 @@
     "bottom_screw": "SNZ3S-M2-3",
     "keepout_radius_mm": 2.55,
     "xy_mm": {
-      "A": [3.2, 2.8],
+      "A": [2.35, 2.8],
       "B": [19.4, 30.4]
     }
   },
@@ -384,6 +384,7 @@
       "XON",
       "X5",
       "DTX",
+      "DRX",
       "C5",
       "C0",
       "X3",
@@ -403,18 +404,17 @@
       "K1",
       "K2",
       "K3",
-      "DRX",
       "K4",
       "XARM",
       "K5",
       "K6",
       "K8",
       "K9",
+      "XD",
       "K10",
       "K11",
       "K12",
       "K13",
-      "XD",
       "K14",
       "K15",
       "K16",
@@ -493,6 +493,26 @@
   },
   "display": {
     "sku": "100004242",
+    "contact": {
+      "type": "6604P-40G-121",
+      "socket": "6604S-40",
+      "x_mm": -1.25,
+      "y_mm": [5.18, 7.72, 10.26, 12.80, 15.34, 17.88],
+      "pads": [7, 8, 13, 14, 15, 16],
+      "diameter_mm": 1.5,
+      "drill_mm": 0.85,
+      "height_mm": 8.8,
+      "header_mm": 4.05,
+      "socket_mm": 4.2,
+      "contact_mm": 4.0,
+      "uncut_header_tail_mm": 4.15,
+      "socket_seat_mm": 0.55,
+      "socket_seat_limit_mm": 0.80,
+      "seat_bore_mm": 0.85,
+      "header_tail_mm": 2.0,
+      "socket_tail_mm": 3.23,
+      "slot_xywhR_mm": [-1.46, 11.53, 3.90, 16.60, 0.80]
+    },
     "uart1": {
       "tx": 8,
       "rx": 9
@@ -502,7 +522,7 @@
     "screen_center": [
       9.75,
       23,
-      15.525
+      13.825
     ],
     "enable_request": 2,
     "enable_arm": 3,

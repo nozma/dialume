@@ -12,7 +12,7 @@ def draw(side):
     root=e.uid('root')
     folder=e.root/'hardware'/side
     parts=[p for p in e.components(side) if not p.ref.startswith('H')]
-    revision='1F-M2 - XIAO REVIEW' if side=='right' else '1F - J1 BACK' if side=='left' else '1C - PROTOTYPE'
+    revision='1F-P3 - XIAO REVIEW' if side=='right' else '1F - J1 BACK' if side=='left' else '1C - PROTOTYPE'
     prefix=f'(kicad_sch(version 20231120)(generator "dialume")(uuid "{root}")(paper "A2")(title_block(title "Dialume / {side}")(rev "{revision}"))'
     if side!="sensor":prefix=prefix.replace('(paper "A2")','(paper "A1")')
     symbols={}
@@ -26,7 +26,7 @@ def draw(side):
         note(18,26,'ONE USB ONLY. TRRS: T=DATA, R1=R to L, R2=L to R, S=GND. Power off to connect. JP1/JP2 open for test.',1.6)
         note(18,36,'01    RP2040  /  LINK  /  SENSOR')
         note(18,159,'02    SWITCH MATRIX   /   COL2ROW   /   DIODE K TO ROW')
-        note(18,380,'03    J1 BACK / ENCODER PUSH SWITCHES' if side=='left' else '03    J1 BACK / XIAO / R20 OPEN - NO USB ON DISPLAY / J3: TP7 TP8 TP13 TP15 TP16')
+        note(18,380,'03    J1 BACK / ENCODER PUSH SWITCHES' if side=='left' else '03    J1 BACK / XIAO / R20 OPEN - NO USB ON DISPLAY / J3: TP7 TP8 TP13 TP14 TP15 TP16')
         note(18,434,'04    SENSOR POWER AND LEVEL SHIFT  /  BOTTOM  /  1V8 ONLY')
         note(18,551,'J2 PIN 1 = 1V8 ONLY. NEVER CONNECT A 3V3 SENSOR HARNESS OR A PREVIOUS BOARD REVISION.',1.8)
         note(18,562,'C14: LEFT 220 nF / RIGHT 2.2 uF. U6: 1DIR HIGH, 2DIR SELECTS SDIO. BOTH OUTPUT ENABLES ACTIVE LOW.',1.8)

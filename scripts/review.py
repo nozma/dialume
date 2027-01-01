@@ -54,7 +54,7 @@ for side in ['left','right','sensor']:
                     real[ext=='PTH.drl'][round(float(x)-25,4),round(-float(y)-25,4),diameter]+=1
         if ext=='gm1':
             path=edge(side)
-            assert len(path)==dict(left=28,right=26,sensor=9)[side] and path[0]==path[-1]
+            assert len(path)==dict(left=28,right=29,sensor=9)[side] and path[0]==path[-1]
             expected_lines=[]
             for a,b in zip(path,path[1:]):
                 for (x,y),cmd in [(a,2),(b,1)]:
@@ -177,7 +177,7 @@ for side in ['left','right']:
             for letter,pin in zip('AB',channels):
                 assert header[f'E{i}{letter}']==f'GP{pin}'
     else:
-        assert nets('J3')==('X5','GND','X3','XRX','XTX')
+        assert nets('J3')==('X5','GND','X3','GND','XRX','XTX')
         assert [header[n] for n in ['XREQ','XARM','DTX','DRX']]==['GP2','GP3','GP8','GP9']
     assert 'SPLIT_HAND_MATRIX_GRID GP5, GP28' in (fw/'config.h').read_text()
     print(side,'U1, power paths, signal and handedness OK')

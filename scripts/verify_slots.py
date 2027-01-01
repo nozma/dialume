@@ -38,7 +38,7 @@ for j,s in enumerate(('left','right')):
     flat=plate.slice(4.25).extrude(1.5).translate((0,0,3.5))
     assert (flat-plate).volume()+(plate-flat).volume()<.001
     if s=='right':
-        # No bridge. The 1.60 mm margin ends at the wire slot, and the
+        # No bridge. The 1.60 mm margin ends at the J3 slot, and the
         # display-side rear and middle tabs match the opposite edge.
         for y in (19,28,48):
             slab=plate^box(-7.75,y,3,8.2,.2,3)
@@ -49,10 +49,10 @@ for j,s in enumerate(('left','right')):
             left=section(-8.85).mirror((1,0,0))
             right=section(127.6)
             assert (left-right).volume()+(right-left).volume()<.002
-        # Measure five access openings and six mounting holes on the exported mesh.
+        # Measure two access openings, the rear notch and six mounting holes on the exported mesh.
         infill=box(10.35,27,3.5,28,54,1.5)
         holes=(infill-plate).decompose()
-        assert len(holes)==11
+        assert len(holes)==9
         restored=plate
         seats=layout["right"]["display"]["plate_mount"]
         mounts=seats["screw_xy_mm"]+list(cfg["right_spacers"]["xy_mm"].values())
@@ -75,12 +75,16 @@ for j,s in enumerate(('left','right')):
                 for a in range(-5,6))
         print('B head to seat, +/-5 deg, after radial play',round(gap-play,4))
         assert gap-play>.10
-        assert abs((restored^infill).volume()/1.5-1299.93)<.02
-        dims=[(-1.45,11.55,4.4,16.1),(4.24,34.2,11.4,10.5)]
-        for x,y,w,h in dims+[(x,10,3.2,3.2) for x in (5,10,15)]:
+        assert abs((restored^infill).volume()/1.5-1201.55)<.02
+        dims=[tuple(cfg['display']['contact']['slot_xywhR_mm'][:4]),(10,5.8,13.2,11.6),(4.24,34.2,11.4,10.5)]
+        for x in (5,10,15):
+            check(plate,disk(x,10,3,1.599,3),'TP access in USB notch')
+        usb=box(9.75,4.4,4.175,9,8.,4.625)
+        assert usb.min_gap(plate,1)>.64
+        for x,y,w,h in dims:
             expected=[x-w/2,-y-h/2,3.5,x+w/2,-y+h/2,5]
             assert any(np.allclose(o.bounding_box(),expected,atol=1e-4) for o in holes)
-        print('right plate sections, five infill openings, four M2 holes and two locator seats OK')
+        print('right plate sections, USB notch and two openings, four M2 holes and two locator seats OK')
     if j==0:
         for y in (28,62):
             for name,shape in [('tray',tray),('cover',read(s,'cover'))]:

@@ -19,7 +19,7 @@ for ref,expected in {
     'R27':{1:'XARM',2:'GND'},'R28':{1:'XREQ',2:'GND'},'R29':{1:'X3',2:'GND'},
     **{'C'+str(i):{1:v,2:'GND'} for i,v in enumerate(('X3','3V3','3V3','X3','3V3'),24)},
     'R20':{1:'5V',2:'XF'},'R21':{1:'XON',2:'GND'},'R22':{1:'XIL',2:'GND'},
-    'J3':{1:'X5',2:'GND',3:'X3',4:'XRX',5:'XTX'}
+    'J3':{1:'X5',2:'GND',3:'X3',4:'GND',5:'XRX',6:'XTX'}
 }.items():
     for pin,n in expected.items():
         assert nets[ref][str(pin)] == n, (ref,pin,n)
@@ -42,7 +42,26 @@ for file,items in {'dialume/config.h':['UART_TX_PIN GP8','UART_RX_PIN GP9','UART
 assert all(nets['U1'][str(i)]==value for i,value in [(4,'GND'),(5,'GND'),(16,'GND')])
 panel=json.loads((base/'layout/dialume.json').read_text())['right']['display']
 electrical=json.loads((base/'hardware/design.json').read_text())['display']
-assert panel['revision']=='1F-M2'
+assert panel['revision']=='1F-P3'
+# Seeed carrier coordinates: X=103.50, origin (92.50,115.00).
+c=electrical['contact']
+assert c['type']=='6604P-40G-121' and c['socket']=='6604S-40' and c['pads']==[7,8,13,14,15,16]
+assert c['type'] in panel['connector'] and c['socket'] in panel['connector']
+assert abs(c['header_mm']+c['socket_mm']+c['socket_seat_mm']-c['height_mm'])<1e-6
+assert 0 < c['socket_seat_mm'] <= c['socket_seat_limit_mm']
+assert c['socket_tail_mm'] - c['socket_seat_limit_mm'] - 1.6 >= .8
+assert c['header_tail_mm'] < c['uncut_header_tail_mm'] and 1.9 <= c['header_tail_mm'] <= 2.1
+assert c['x_mm']==panel['carrier_center_mm'][0]-11==-1.25
+assert c['y_mm']==[5.18,7.72,10.26,12.80,15.34,17.88]
+assert abs(c['height_mm']-panel['plate_mount']['seat_z_mm']-.2)<1e-6
+foot=(board/'dialume.kicad_pcb').read_text().split('(footprint "Dialume:XIAO6"',1)[1].split('\n)',1)[0]
+assert '(at 23.75 30.18)' in foot.splitlines()[0]
+pads=[line for line in foot.splitlines() if line.startswith('(pad ')]
+assert len(pads)==6
+for k,(line,y) in enumerate(zip(pads,c['y_mm']),1):
+    dy=round(y-5.18,2)
+    assert line.startswith(f'(pad "{k}" thru_hole circle(at 0 {dy})(size 1.5 1.5)(drill 0.85)')
+    assert line.endswith(f'"{nets["J3"][str(k)]}"))')
 assert electrical['enable_request']==2 and electrical['enable_arm']==3
 assert electrical['uart1']=={'tx':8,'rx':9}
 pins=(fw/'dialume/pins.h').read_text()
@@ -54,7 +73,7 @@ print('J3, power branch, serial direction and default isolation checks passed')
 svg=['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 475" width="900" height="475">
 <rect width="900" height="475" fill="#edf3f3"/>
 <g font-family="sans-serif" fill="#173043">
-<text x="36" y="44" font-size="24" font-weight="bold">Dialume  /  Rev.1F-M2  •     J3 wired display</text>
+<text x="36" y="44" font-size="24" font-weight="bold">Dialume  /  Rev.1F-P3  •     J3    /    6604P-40G-121 + 6604S-40    /    1 × 6</text>
 <text x="36" y="74" font-size="16">Rear / USB edge up. View from the screen side through the board. Pin map only.</text>
 <rect x="35" y="104" width="238" height="300" rx="14" fill="#182e3f"/>
 <rect x="590" y="104" width="275" height="300" rx="14" fill="#19423f"/>
@@ -62,10 +81,10 @@ svg=['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 475" width="900
 <text x="606" y="137">XIAO   /   TP pads</text></g>''']
 for i,(pad,net,desc,direction,color) in enumerate([
     (7,'VBUS','5 V   /   R20 OPEN','R','#b84139'),(8,'GND','COMMON','B','#223b4e'),
-    (13,'3V3','U9 / U10   X3','L','#925615'),(15,'D11   RX','GP8   /   U9','R','#246d9c'),
+    (13,'3V3','U9 / U10   X3','L','#925615'),(14,'GND','COMMON','B','#223b4e'),(15,'D11   RX','GP8   /   U9','R','#246d9c'),
     (16,'D12   TX','GP9   /   U10','L','#06715e')]):
-    a=174+45*i
-    b=168+38*(i+(i>2))
+    a=168+38*i
+    b=168+38*i
     x,y,s=(562,b,1) if direction=='R' else (300,a,-1)
     svg.append(f'''<circle cx="252" cy="{a}" r="7" fill="#f3ce85"/><circle cx="612" cy="{b}" r="7" fill="#f3ce85"/>
 <text x="56" y="{a+6}" font-size="18" fill="white">{i+1}　{nets["J3"][str(i+1)]}</text>
@@ -74,7 +93,5 @@ for i,(pad,net,desc,direction,color) in enumerate([
 <text x="432" y="{(a+b)/2-10}" text-anchor="middle" fill="{color}" font-size="15" font-weight="bold">{desc}</text>''')
     if direction!='B':
         svg.append(f'<path d="M{x} {y} l{-11*s} -7 v14 Z" fill="{color}"/>')
-svg.append('''<circle cx="612" cy="282" r="6" fill="none" stroke="#a4bbb8" stroke-width="2"/>
-<text x="637" y="288" font-size="16" fill="#a4bbb8">SKIP</text>
-<text x="36" y="447" font-size="17" font-weight="bold" fill="#9a382f">Do not bridge 3V3 rails. Disconnect all five wires before using display USB.</text></g></svg>''')
+svg.append('''<text x="36" y="447" font-size="17" font-weight="bold" fill="#9a382f">Do not bridge 3V3 rails. Remove display from J3 before using its USB.</text></g></svg>''')
 (base/'images/j3.svg').write_text('\n'.join(svg)+'\n')

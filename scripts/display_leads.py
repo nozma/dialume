@@ -1,66 +1,85 @@
-"""Constant-length service loops for five loose wires. Dimensions in mm."""
-from math import pi, sin, cos, hypot, atan
-from manifold3d import Manifold as M, OpType
+"""J3. The model shows the shoulder-contact limit, not a prescribed insertion depth."""
+from manifold3d import Manifold as M
+from display_mount import block, pin
+from electronics import cfg
 
-def leads():
-    # Loop passes around the inner edge of the right PCB to underside J3.
-    # This model neglects gravity, stiffness and contact with the solder fillets.
-    for i,start_y in enumerate((5.18,7.72,10.26,15.34,17.88)):
-        # A shallow S below the carrier fans the bundle away from the PCB edge.
-        # Two tangent arcs meet at the midpoint and end vertically.
-        terminal=-1.25
-        shift_x,drop=1.25,4.0
-        arc=(drop**2+shift_x**2)/(4*shift_x)
-        sweep=2*atan(shift_x/drop)
-        ax,ay,az=terminal-shift_x,start_y,10.50
-        bx,by,bz=2.2,15.92+i*2.54,-1.6
-        length=hypot(bx-ax,by-ay)
-        z=-10.65
-        radius=2.5
-        assert z+radius<bz-1.0 and length>2*radius
-        # Each 90 degree bend joins a straight vertical to a horizontal run.
-        def point(d,h):
-            return (ax+(bx-ax)*d/length,-ay-(by-ay)*d/length,h)
-        assert arc>=radius
-        start=az-6
-        assert start-drop>z+radius
-        path=[(terminal,-ay,az)]
-        for n in range(9):
-            a=sweep*n/8
-            path.append((terminal-arc*(1-cos(a)),-ay,start-arc*sin(a)))
-        for n in range(7,-1,-1):
-            a=sweep*n/8
-            path.append((ax+arc*(1-cos(a)),-ay,start-drop+arc*sin(a)))
-        for n in range(13):
-            a=pi*n/24
-            path.append(point(radius*(1-cos(a)),z+radius*(1-sin(a))))
-        for n in range(13):
-            a=pi*n/24
-            path.append(point(length-radius+radius*sin(a),z+radius*(1-cos(a))))
-        path.append(point(length,bz))
-        yield path,az+bz-2*z+length+(pi-4)*radius+2*arc*sweep-drop
+def seat(c, t):
+    if t == 0:
+        return M()
+    x, ys = c['x_mm'], c['y_mm']
+    strip = block(x-1.27,x+1.27,ys[0]-1.27,ys[-1]+1.27,0,t)
+    for y in ys:
+        strip -= pin(x,y,c['seat_bore_mm']/2,-.01,t+.01)
+    return strip
 
-def tubes(paths):
-    # Circumscribed keep-out for OD 0.55 including chord error.
-    ball=M.sphere(.30,16)
-    for path,_ in paths:
-        points=[ball.translate(v) for v in path]
-        yield M.batch_boolean([M.batch_hull([a,b]) for a,b in zip(points,points[1:])],OpType.Add)
+def parts(t=None):
+    c = cfg['display']['contact']
+    x, ys, z = c['x_mm'], c['y_mm'], c['height_mm']
+    low = z - c['header_mm']
+    if t is None:
+        t = c['socket_seat_mm']
+    high = c['socket_mm']+t
+    # 6604P: 0.45 collar, 3.00 moulding, 0.60 shoulder. 6604S: 3.00 moulding.
+    def strip(z0):
+        return block(x-1.27, x+1.27, ys[0]-1.27, ys[-1]+1.27, z0, z0+3)
+    male = strip(z-3.45)
+    female = strip(high-3)
+    plugs, barrels = M(), M()
+    for y in ys:
+        def rod(r, a, b):
+            return pin(x,y,r,a,b)
+        # Simplified shoulders. Do not infer spring force or stop depth from this bore.
+        male -= rod(.685,low,z)
+        plugs += (rod(.685,low,z) + rod(.325,z,z+c['header_tail_mm'])
+                  + rod(.235,low-c['contact_mm'],low))
+        female -= rod(.62,0,high+.1)
+        barrels += ((rod(.62,t,high) + rod(.255,t-c['socket_tail_mm'],t))
+                    - rod(.26,t+.10,high+.10))
+    return male, female, plugs, barrels, seat(c,t)
 
+def solder():
+    # Upper bound for the finished joints, not an instruction to fill this volume.
+    c = cfg['display']['contact']
+    return sum((pin(c['x_mm'],y,.75,10.4,11.10) for y in c['y_mm']),M())
 
 def verify(pcb,under,display,fixings,check,plate):
-    # Both ends now travel with the plate. No loop motion relative to J3.
-    curves=list(leads())
-    print('nominal flexible lengths', [round(length,2) for _,length in curves])
-    parts=list(tubes(curves))
-    wires=M.batch_boolean(parts,OpType.Add)
-    gap=min(t.min_gap(other,1.) for j,t in enumerate(parts) for other in parts[j+1:])
-    guard=M.cube((1.5,13,.8)).translate((1.45,-27,-2))
-    clip=M.cube((22,40,25.1)).translate((-10,-36,-16))
-    check(wires-guard,pcb,'J3 loop around edge')
-    check(wires,plate+under+fixings,'wires vs plate and components')
-    check(wires^clip,display,'wires below solder ends')
-    plate_gap=wires.min_gap(plate,3.)
-    print('5 wires: separation / plate',round(gap,3),round(plate_gap,3))
-    assert gap>=.30 and plate_gap>=.449
-    return wires
+    c = cfg['display']['contact']
+    assert (c['type'],c['socket'],c['pads']) == ('6604P-40G-121','6604S-40',[7,8,13,14,15,16])
+    assert len(c['y_mm']) == 6 and all(abs(y-5.18-i*2.54)<1e-6 for i,y in enumerate(c['y_mm']))
+    t = c['socket_seat_mm']
+    male, female, plugs, barrels, strip = parts()
+    check(strip,barrels,'J3 seat bores')
+    check(male+plugs,female+barrels,'J3 shoulder limit')
+    top, base = male+plugs, female+barrels
+    unit = top+base+strip+solder()
+    check(unit,pcb+under+plate+fixings,'J3 to stack')
+    check(unit,display,'J3 to LCD / TP row')
+    # Continuous straight insertion sweep. The carrier and header move together.
+    sweep = M.batch_hull([male, male.translate((0,0,12))])
+    for y in c['y_mm']:
+        for radius, z in ((.235, c['height_mm']-c['header_mm']-c['contact_mm']),
+                          (.685, c['height_mm']-c['header_mm']), (.325, c['height_mm'])):
+            sweep += pin(c['x_mm'], y, radius, z, c['height_mm']+14)
+    check(sweep,base+strip+pcb+under+plate+fixings,'J3 straight extraction')
+    gap = unit.min_gap(plate,2)
+    engagement = t+c['socket_mm']-plugs.bounding_box()[2]
+    shoulder = c['height_mm']-t-c['header_mm']-c['socket_mm']
+    # Worst centred rectangular outline from the larger of the two body tolerances.
+    x, y = c['x_mm'], sum(c['y_mm'])/6
+    envelope = block(x-1.37,x+1.37,y-7.82,y+7.82,1.20,8.50)
+    margin = envelope.min_gap(plate,1)
+    check(envelope,under+plate+fixings,'J3 oversize envelope')
+    # The mating stop is unknown. Bound the entire permitted seat range
+    # against surrounding solids, independently of the internal spring geometry.
+    max_t = c['socket_seat_limit_mm']
+    socket_travel = M.batch_hull([female.translate((0,0,d-t)) for d in (0,max_t)])
+    for yy in c['y_mm']:
+        socket_travel += pin(x,yy,.62,0,max_t+c['socket_mm'])
+        socket_travel += pin(x,yy,.255,-c['socket_tail_mm'],0)
+    check(socket_travel+seat(c,max_t),pcb+under+plate+fixings+display,'J3 seat range')
+    assert c['socket_tail_mm']-max_t-1.6 >= .80
+    print('J3 plate nominal / oversized, engagement / shoulder, tails top / bottom',
+          [round(v,3) for v in (gap,margin,engagement,shoulder,c['header_tail_mm']-1.6,
+                                c['socket_tail_mm']-t-1.6)])
+    assert gap>.40 and margin>.25 and abs(engagement-4)<1e-6 and abs(shoulder)<1e-6
+    return unit

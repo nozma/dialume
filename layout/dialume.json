@@ -276,7 +276,7 @@
       4.125
     ],
     "display": {
-      "revision": "1F-M2",
+      "revision": "1F-P3",
       "sku": "100004242",
       "power_on": false,
       "module_mm": [
@@ -284,6 +284,11 @@
         51.4,
         12.6
       ],
+      "battery_keepout": {
+        "center_mm": [4.24, 34.2],
+        "size_mm": [9.2, 8.5],
+        "depth_from_glass_mm": 12.6
+      },
       "carrier_mm": [
         25,
         50
@@ -299,13 +304,14 @@
       "screen_center_mm": [
         9.75,
         23,
-        15.525
+        13.825
       ],
       "controller": "XIAO nRF52840 Plus",
-      "usb": "rear, disconnect J3 before programming",
+      "usb": "rear, lift carrier clear of J3 before programming",
+      "connector": "J3 1x6 at 2.54 mm pitch, 6604P-40G-121 on display, 6604S-40 on PCB with fitted insulating seat, TP14 GND",
       "case_extension_mm": 5.25,
-      "mechanical_revision": "1E.3",
-      "plate_revision": "1E.4",
+      "mechanical_revision": "1E.6",
+      "plate_revision": "1E.6",
       "glass_radius_mm": 3.95,
       "ramp_y_mm": [
         52.35,
@@ -313,7 +319,7 @@
       ],
       "integral_cover": {
         "width_mm": 39.7,
-        "top_z_mm": 15.25,
+        "top_z_mm": 13.55,
         "window_clearance_mm": 1.0
       },
       "plate_mount": {
@@ -322,13 +328,12 @@
         "locator_depth_mm": 1.2,
         "locator_xy_mm": [[-0.25, 27], [19.75, 27]],
         "screw_xy_mm": [[-0.25, 49.5], [19.75, 49.5]],
-        "top_screw": "SNZ3S-M2-4",
-        "optional_top_screw": "FX-0250E",
-        "bottom_screw": "FX-0235E",
-        "spacer_mm": 5.0,
+        "top_screw": "SNZ3S-M2-3.5",
+        "bottom_screw": "FX-0230E",
+        "spacer_mm": 3.5,
         "spacer_od_mm": 4.0,
-        "washer_mm": 0.50,
-        "seat_z_mm": 10.30
+        "washer_mm": 0.30,
+        "seat_z_mm": 8.60
       }
     }
   },
