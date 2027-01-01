@@ -1,6 +1,6 @@
 # Dialume
 
-Dialume は、左右の親指でトラックボールを操作できる有線分割キーボードです。左側には押し込み式のダイヤルを 2 基、右側には縦型の 1.47 インチタッチ液晶を配置します。名前はダイヤルの **Dial** と画面の光を表す **Lume** に由来します。
+Dialume は、左右の親指でトラックボールを操作できる有線キーボードです。左側には押し込み式のダイヤルを 2 基、右側には縦型の 1.47 インチタッチ液晶を配置します。名前はダイヤルの **Dial** と画面の光を表す **Lume** に由来します。
 
 [![Dialume の組立モデル。左にダイヤル 2 基、右にタッチ液晶、手前に径の異なるトラックボール](images/angle-small.png)](docs/display.md)
 
@@ -11,6 +11,13 @@ Dialume は、左右の親指でトラックボールを操作できる有線分
 [試作の判断・材料・費用](docs/plan.md) ・ [部品表](hardware/prototype-bom.csv) ・ [予算表](hardware/prototype-cost.csv) ・ [球受け試験片](docs/closure.md#上下を合わせる球受け試験片)
 
 [部品の少量調達](docs/sourcing.md) ／ [無通電での機構試験](docs/fit-review.md) ／ [基板・ファームの検証結果](docs/review.md)
+
+## 一体型と照明の設計検討
+
+[![横一直線の一体型](variants/straight/smooth/render-work/smooth3D-small.png)](variants/straight/README.md)
+
+- [Dialume Straight](variants/straight/README.md) は左右を横一列に配置した一体型案です。[一体造形用](variants/straight/smooth/README.md)と [A1 mini 用の分割造形](variants/straight/a1-mini/README.md)を用意しています。接続基板用の穴は現行の主基板に未反映です。
+- [SK6812MINI-EA の設計検討](studies/rgb-ea/README.md)では、打鍵時に少数のキーを明るく光らせ、全灯では電流に応じて減光します。製造・ファームウェア用の現行データとは別に評価しています。
 
 ## 配列と操作
 

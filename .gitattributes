@@ -3,3 +3,4 @@
 *.png binary
 # Standalone viewer embeds the model. Review source changes in scripts/view.html.
 preview/*.html -diff
+variants/**/*.html -diff
