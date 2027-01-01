@@ -105,7 +105,16 @@ def holder(r,side):
     # Continuous annular rib and two supports, joined to the floor with 0.2 overlap.
     angles=sensor_cfg['az'][side]
     base=disk(0,0,0,r+1.35,3.35)
-    base-=clearance
+    # Small balls on outward-shifted axles settle lower than nominal.
+    # Relieve only the top inside edge of the right annulus. Preserve
+    # the bearing towers, the floor aperture and the lower 2.80 mm.
+    if side=='right':
+        relief=M.sphere(r+.90,112).translate((0,0,zc))
+        old=base-clearance-disk(0,0,-1,11.65,10)
+        assert (old^relief).bounding_box()[2]>2.80
+        base-=relief
+    else:
+        base-=clearance
     base-=disk(0,0,-1,6 if side=="left" else 11.65,10)
     def spin(s,theta):return s.rotate((0,0,theta))
     rolling=M()

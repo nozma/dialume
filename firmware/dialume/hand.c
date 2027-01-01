@@ -20,14 +20,16 @@ static bool right_ok;
 #    include "dial_link.h"
 static dial_rx_t incoming;
 static uint32_t last_tx, last_rx;
-static bool running, suspended;
+static bool running, suspended, awaiting;
+static uint8_t poll_seq, applied_seq = DIAL_NO_ACK;
 
 static void display_off(void) {
     if (right_ok) {
         gpio_write_pin_low(DIAL_ARM_PIN);
         gpio_write_pin_low(DIAL_REQ_PIN);
     }
-    running = false;
+    running = awaiting = false;
+    applied_seq = DIAL_NO_ACK;
     incoming = (dial_rx_t){0};
     dial_motion = (dial_motion_t){0, 3, 0, 0};
 }
@@ -76,19 +78,32 @@ void housekeeping_task_user(void) {
         running = true;
         return;
     }
-    for (int n = 0; n < 16 && uart_available(); ++n) {
-        if (dial_feed(&incoming, uart_read(), now, DIAL_CONTROL)) {
-            dial_set(&dial_motion, incoming.data[2], incoming.data[3]);
-            last_rx = now;
-        }
+    if (now - last_rx >= DIAL_LOST && applied_seq != DIAL_NO_ACK) {
+        dial_motion = (dial_motion_t){0, 3, 0, 0};
+        applied_seq = DIAL_NO_ACK;
+        awaiting = false;
     }
-    if (now - last_rx >= DIAL_LOST) dial_set(&dial_motion, 0, 3);
+    for (int n = 0; n < 16 && uart_available(); ++n) {
+        if (!dial_feed(&incoming, uart_read(), now, DIAL_CONTROL)) continue;
+        // Only one fresh reply per poll. A new session must start neutral.
+        if (!awaiting || now - last_tx >= DIAL_PERIOD || incoming.data[2] != poll_seq) continue;
+        uint8_t mode = incoming.data[6];
+        if (applied_seq == DIAL_NO_ACK && mode != DIAL_NEUTRAL) continue;
+        dial_set(&dial_motion, mode >> 3, mode & 7);
+        applied_seq = poll_seq;
+        awaiting = false;
+        last_rx = now;
+    }
     if (now - last_tx >= DIAL_PERIOD) {
-        uint8_t packet[5];
-        dial_frame(packet, DIAL_STATUS, get_highest_layer(layer_state | default_layer_state),
-                   !!host_keyboard_led_state().caps_lock);
+        uint8_t packet[DIAL_SIZE];
+        poll_seq = (poll_seq + 1) & DIAL_MASK;
+        dial_frame(packet, DIAL_STATUS, poll_seq, applied_seq,
+                   get_highest_layer(layer_state | default_layer_state),
+                   !!host_keyboard_led_state().caps_lock,
+                   dial_mode(dial_motion.scroll, dial_motion.gain));
         uart_transmit(packet, sizeof packet);
         last_tx = now;
+        awaiting = true;
     }
 }
 #endif

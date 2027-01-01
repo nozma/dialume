@@ -1,0 +1,154 @@
+"""Read-only check for Dialume's KiCad Gerber previews and prototype parts.
+
+Run after check.sh, review.py and prototype_bom.py. This deliberately targets
+the generated unrotated pads and tented vias, not arbitrary KiCad/Gerber files.
+It checks flashes, not trace or pour geometry. DRC and CAM review still apply.
+"""
+import csv
+import json
+import math
+import re
+from collections import Counter
+from itertools import combinations
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+sides = ('left', 'right', 'sensor')
+functions = {
+    'F_Cu.gtl': 'Copper,L1,Top', 'B_Cu.gbl': 'Copper,L2,Bot',
+    'F_Mask.gts': 'Soldermask,Top', 'B_Mask.gbs': 'Soldermask,Bot',
+    'F_Silkscreen.gto': 'Legend,Top', 'B_Silkscreen.gbo': 'Legend,Bot',
+    'Edge_Cuts.gm1': 'Profile,NP',
+    'PTH.drl': 'Plated,1,2,PTH', 'NPTH.drl': 'NonPlated,1,2,NPTH',
+}
+omit = ('TF.CreationDate', 'TF.ProjectId', 'Created by KiCad', '; DRILL file')
+
+
+def read_output(side):
+    raw = root/'work/fab-check'/side
+    dest = root/'work/review-only'/side
+    expected = {'dialume-' + ext for ext in functions}
+    assert {f.name for f in dest.iterdir()} == expected, (side, 'unexpected preview contents')
+    job = json.loads((raw/'dialume-job.gbrjob').read_text())
+    assert job['GeneralSpecs']['LayerNumber'] == 2
+    assert job['GeneralSpecs']['BoardThickness'] == 1.6
+    stack = job['MaterialStackup']
+    assert [x['Thickness'] for x in stack if x['Type'] == 'Copper'] == [0.035, 0.035]
+    assert [x['Material'] for x in stack if x['Type'] == 'Dielectric'] == ['FR4']
+    assert {item['Path'] for item in job['FilesAttributes']} == {
+        name for name in expected if not name.endswith('.drl')}
+    for ext, function in functions.items():
+        name = 'dialume-' + ext
+        src = (raw/name).read_text().splitlines()
+        lines = (dest/name).read_text().splitlines()
+        assert lines == [s for s in src if not any(k in s for k in omit)], (side, name)
+        assert sum('TF.FileFunction,' + function in s for s in lines) == 1, name
+        if ext.endswith('.drl'):
+            assert 'METRIC' in lines and 'G90' in lines and lines[-1] == 'M30'
+        else:
+            assert '%MOMM*%' in lines and '%FSLAX46Y46*%' in lines and lines[-1] == 'M02*'
+            if 'Profile' not in function:
+                polarity = 'Negative' if 'Mask' in ext else 'Positive'
+                assert 'G04 #@! TF.FilePolarity,' + polarity + '*' in lines
+            if 'Legend' in function:
+                empty = side == 'sensor' and function.endswith('Bot')
+                widths = re.findall(r'%ADD\d+C,([\d.]+)\*%', '\n'.join(lines))
+                assert any(s.endswith('D01*') for s in lines) == (not empty)
+                assert empty or min(map(float, widths)) >= .15
+            elif 'Profile' not in function:
+                yield ext.split('.')[0], flashes(lines, 'Mask' in ext)
+
+
+def flashes(lines, mask):
+    tools, pads = {}, Counter()
+    for s in lines:
+        if s.startswith('%ADD'):
+            number, shape, w, h = re.fullmatch(r'%ADD(\d+)([CR]),([\d.]+)(?:X([\d.]+))?\*%', s).groups()
+            tools[number] = shape, float(w), float(h or w)
+        elif re.fullmatch(r'D\d+\*', s):
+            tool = tools[s[1:-1]]
+        elif s.endswith('D03*'):
+            x, y = re.fullmatch(r'X(-?\d+)Y(-?\d+)D03\*', s).groups()
+            pads[int(x)/1e6, -int(y)/1e6, *tool] += 1
+        elif mask:
+            assert not s.startswith(('X', 'Y', 'G36', '%LPC')), 'unexpected mask geometry'
+    return pads
+
+
+def clearance(a, b):
+    # Distance between circles or unrotated rectangles, including mixed pairs.
+    x, y, r = abs(a[0]-b[0]), abs(a[1]-b[1]), 0.
+    for _, _, shape, w, h in (a, b):
+        if shape == 'C':
+            r += w/2
+        else:
+            x -= w/2
+            y -= h/2
+    return math.hypot(max(x, 0), max(y, 0)) - r
+
+
+def check_board(side, bom):
+    folder = root/'hardware'/side
+    pcb = (folder/'dialume.kicad_pcb').read_text()
+    with (folder/'parts.csv').open(encoding='utf-8-sig') as f:
+        refs = {row['Reference']: row['Value'] for row in csv.DictReader(f)}
+    board_parts = Counter()
+    output = dict(read_output(side))
+    pads = {k: Counter() for k in output}
+    for s in pcb.splitlines():
+        if s.startswith('(footprint '):
+            cx, cy = map(float, re.search(r'\(at ([^ ]+) ([^)]+)\)', s).groups())
+        elif s.startswith('(property "Reference"'):
+            ref = s.split('"')[3]
+            board_parts[ref] += 1
+        elif s.startswith('(property "Value"'):
+            assert refs[ref] == s.split('"')[3], (side, ref)
+        elif s.startswith('(pad '):
+            kind, shape, dx, dy, width, height = re.match(
+                r'\(pad "[^"]*" (\w+) (rect|circle)\(at (\S+) ([^)]+)\)\(size (\S+) ([^)]+)\)', s).groups()
+            key = (round(cx+float(dx), 6), round(cy+float(dy), 6), shape[0].upper(), float(width), float(height))
+            for face in 'FB':
+                if kind != 'smd' or f'"{face}.Cu"' in s:
+                    if kind != 'np_thru_hole':
+                        pads[face+'_Cu'][key] += 1
+                    pads[face+'_Mask'][key] += 1
+        elif s.startswith('(via('):
+            x, y, w = map(float, re.match(r'\(via\(at (\S+) ([^)]+)\)\(size ([^)]+)\)', s).groups())
+            for face in 'FB':
+                pads[face+'_Cu'][x, y, 'C', w, w] += 1
+    assert board_parts == Counter(refs.keys()), (side, 'footprint list')
+    if side == 'right':
+        assert refs.pop('J3') == 'XIAO6'
+    assert Counter((ref, v) for ref, v in refs.items() if not ref.startswith(('TP','H'))) == bom, side
+    for layer, actual in output.items():
+        assert actual == pads[layer], (side, layer, actual-pads[layer], pads[layer]-actual)
+    for face in 'FB':
+        mask = output[face+'_Mask']
+        assert max(mask.values()) == 1
+        gap = min(clearance(a,b) for a,b in combinations(mask, 2))
+        assert gap >= 0.13 - 1e-6, (side, face, gap)
+        print(f'{side} {face}: {sum(output[face+"_Cu"].values())} copper flashes, '
+              f'{len(mask)} openings, minimum nominal mask web {gap:.3f} mm')
+    small = [s for s in pcb.splitlines() if s.startswith('(gr_text ') and
+             float(re.search(r'\(size [\d.]+ ([\d.]+)\)', s)[1]) < 1.]
+    if small:
+        print(f'NOTE {side}: {len(small)} silk texts under 1 mm. Check legibility in CAM.')
+
+
+with (root/'hardware/prototype-bom.csv').open(encoding='utf-8-sig') as f:
+    rows = list(csv.reader(f))[1:]
+parts = [Counter() for side in sides]
+for category, value, qty, left, right, sensor, note in rows:
+    if category != '基板部品':
+        continue
+    count = 0
+    for group, refs, boards in zip(parts, (left, right, sensor), (1,1,2)):
+        group.update((ref, value) for ref in refs.split())
+        count += boards * len(refs.split())
+    assert int(qty) == (0 if value.startswith('DNP-') else count), value
+assert parts[1]['R20', 'DNP-0R-0805'] == 1
+for item in ('6604P-40G-121', '6604S-40'):
+    assert [row[2] for row in rows if row[1] == item] == ['1']
+for side, group in zip(sides, parts):
+    check_board(side, group)
+print('27 preview files, solder mask, pad/via flashes and assembly BOM match')

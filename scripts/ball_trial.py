@@ -1,4 +1,5 @@
 """Paired coupons from production meshes. +Y in layout coordinates points forward."""
+from itertools import product
 from manifold3d import Mesh
 import numpy as np
 from mechanics import (M, out, cfg, layout, point, check, save, service, disk, shaft,
@@ -17,13 +18,65 @@ def desk(m,inverse=False):
         return m.translate((0,y,0)).rotate((-angle,0,0)).translate((0,-y,z))
     return m.translate((0,y,-z)).rotate((angle,0,0)).translate((0,-y,0))
 
+def check_ball_fit(side, centre, r, fixed):
+    """Sensitivity of a seated ball to radial axle errors in a nominal housing."""
+    az, tilt = np.deg2rad([sensor['az'][side], sensor['bearing_deg'][side]])
+    axes = np.column_stack((-np.sin(az), np.cos(az), np.zeros(3)))
+    rays = np.column_stack((np.cos(az)*np.cos(tilt), np.sin(az)*np.cos(tilt),
+                            -np.sin(tilt)))
+    # Aim at the same point relative to the housing, even if the ball
+    # starts a little higher or lower. Then lift vertically.
+    target = np.array([1.25 if side=='left' else -1.25, 0., 4.])
+    vertical = np.array([0., 0., 36.])
+    a, b = np.deg2rad([sensor['incline'][side],sensor['yaw'][side]])
+    to_lens = np.array([np.sin(a)*np.cos(b),np.sin(a)*np.sin(b),-np.cos(a)])
+    gaps, optical = [], []
+    for dr in (-.05, 0., .05):
+        # Ensure every triangle of the test mesh lies outside the true sphere.
+        sphere = M.sphere(r+dr+.025,112)
+        mesh = sphere.to_mesh()
+        proxy = trimesh.Trimesh(mesh.vert_properties[:,:3],mesh.tri_verts)
+        assert min(np.einsum('ij,ij->i',proxy.face_normals,proxy.triangles[:,0])) >= r+dr
+        mid = sphere.translate(centre+target)
+        check(M.batch_hull([mid,mid.translate(vertical)]),fixed,'vertical ball path')
+        for errors in product((-.15, 0., .15), repeat=3):
+            wheel = (r+2+np.array(errors)[:,None])*rays
+            offset = np.zeros(3)
+            # Solve distance to each cylindrical race. All contacts must
+            # remain on the 2 mm rolling surface, clear of its end faces.
+            for _ in range(6):
+                delta = wheel-offset
+                axial = np.einsum('ij,ij->i',delta,axes)
+                normal = delta-axial[:,None]*axes
+                distance = np.linalg.norm(normal,axis=1)
+                residual = distance-(r+dr+2)
+                if max(abs(residual)) < 1e-9:
+                    break
+                offset += np.linalg.solve(normal/distance[:,None],residual)
+            assert max(abs(residual)) < 1e-9 and max(abs(axial)) < 1
+            # The lens is fixed. Intersect its original axis with the shifted
+            # sphere, taking the root on the lens side of the ball.
+            along = to_lens@offset
+            surface = along+np.sqrt((r+dr)**2-offset@offset+along**2)
+            optical.append(r+sensor['optical_gap']-surface)
+            # Increasing distance to every axis along both straight segments.
+            assert max(normal@(target-offset)) < 0 and max((wheel-target)@vertical) < 0
+            seated = sphere.translate(centre+offset)
+            gaps.append(seated.min_gap(fixed,1.))
+            check(M.batch_hull([seated,mid]),fixed,('ball lift',side,errors,dr))
+    print(side,'ball sensitivity cases',len(gaps),'min padded gap',round(min(gaps),4))
+    print(side,'lens datum distance range, not a focus test',round(min(optical),3),round(max(optical),3))
+    assert len(gaps)==81 and min(gaps)>.15
+
 def trial(side):
     x,y=point(layout[side]['trackball'])
     r=cfg['ball_diameter'][side]/2
     z=sensor['centre_z'][side]
     crop=box(x,y-4,-20,2*r+44,2*r+20,42)
-    lo=desk(read(side,'tray'),True)^crop
-    hi=read(side,'cover')^crop
+    tray=desk(read(side,'tray'),True)
+    cover=read(side,'cover')
+    lo=tray^crop
+    hi=cover^crop
     # Exclude the thin remnant of the unrelated display rim.
     if side=='right':
         hi-=box(20,60,-20,14,70,42)
@@ -62,6 +115,8 @@ def trial(side):
     mid=ball.translate((1.25 if side=='left' else -1.25,0,4))
     path=M.batch_hull([ball,mid])+M.batch_hull([mid,mid.translate((0,0,36))])
     check(path,lo+hi,'ball removal')
+    check_ball_fit(side,np.array([x,-y,z]),r,tray+cover+read(side,'plate')+
+                   (module+lead).translate(at))
     for a,t in zip(sensor['az'][side],sensor['bearing_deg'][side]):
         def pose(m):
             return m.translate((r+2,0,0)).rotate((0,t,0)).rotate((0,0,a)).translate((x,-y,z))
@@ -77,6 +132,10 @@ def trial(side):
         save(m,f'{side}-ball-trial-{name}')
         actual=read(side,'ball-trial-'+name)
         assert abs(actual.volume()-m.volume())<.01
+        restored=desk(actual.translate((x,-y,0)),True)
+        original=tray if name=='base' else cover
+        difference=((original-restored)+(restored-original))^keep
+        assert difference.volume()<.02,(side,name,difference.volume())
     print(side,'three supports, ball path, lens fit and 49 lid positions OK')
 
 if __name__=='__main__':

@@ -138,7 +138,8 @@ int main(void) {
 typedef uint8_t matrix_row_t;
 static bool left, master, healthy, init, pull, levels[4], driven[4];
 static int strap;
-static uint8_t usb, sent[5], message[5], pos=5;
+#include "dial_link.h"
+static uint8_t usb, sent[DIAL_SIZE], message[DIAL_SIZE], pos=DIAL_SIZE;
 static uint32_t now;
 static bool is_keyboard_left(void) {return left;}
 bool dial_sensor_ready(void) {return healthy;}
@@ -157,9 +158,9 @@ bool dial_sensor_ready(void) {return healthy;}
 #define gpio_set_pin_output(p) do {assert(!left && !levels[p]);driven[p]=true;} while(0)
 #define powered (levels[2] && levels[3])
 #define uart_init(b) do {assert(!left && (b)==115200 && !powered); init=true;} while(0)
-#define uart_available() (pos<5)
+#define uart_available() (pos<DIAL_SIZE)
 #define uart_read() message[pos++]
-#define uart_transmit(p,n) do {assert(!left && (n)==5); memcpy(sent,p,5);} while(0)
+#define uart_transmit(p,n) do {assert(!left && (n)==DIAL_SIZE); memcpy(sent,p,DIAL_SIZE);} while(0)
 #define get_highest_layer(x) 1
 static uint32_t timer_read32(void) {return now;}
 typedef struct {bool caps_lock;} led_t;
@@ -175,8 +176,8 @@ static void housekeeping_task_user(void) {}
 #include "dial_link.h"
 #include "gesture.h"
 static void send_frame(int mode, int gain, bool corrupt) {
-    dial_frame(message,DIAL_CONTROL,mode,gain);
-    if(corrupt) message[4]^=1;
+    dial_frame(message,DIAL_CONTROL,sent[2],DIAL_NO_ACK,0,0,dial_mode(mode,gain));
+    if(corrupt) message[7]^=1;
     pos=0;
     housekeeping_task_user();
 }
@@ -198,23 +199,45 @@ int main(void) {
     master=true; now=100; housekeeping_task_user();
 #ifdef DIALUME_RIGHT_BENCH
     assert(powered && init);
-    now=210; send_frame(1,4,false);
+    now=200; housekeeping_task_user();
+    assert(sent[3]==DIAL_NO_ACK && sent[6]==DIAL_NEUTRAL);
+    now=210; send_frame(1,4,false); // refuse non-neutral session start
+    assert(!dial_motion.scroll && applied_seq==DIAL_NO_ACK);
+    send_frame(0,3,false);
+    uint8_t first=sent[2];
+    now=300; housekeeping_task_user();
+    assert(sent[3]==first && sent[6]==DIAL_NEUTRAL);
+    now=310; send_frame(1,4,false);
     assert(dial_motion.scroll && dial_motion.gain==4);
+    send_frame(0,1,false); // repeated response for same poll
+    assert(dial_motion.scroll && dial_motion.gain==4);
+    now=400; housekeeping_task_user();
     dial_rx_t r={0};
-    for(int i=0;i<5;i++) assert(dial_feed(&r,sent[i],now,DIAL_STATUS)==(i==4));
-    assert(r.data[2]==1 && r.data[3]==1);
-    now=400; send_frame(0,0,false); send_frame(2,2,false); send_frame(0,6,false); send_frame(0,1,true);
-    assert(powered && dial_motion.scroll && dial_motion.gain==4);
+    for(int i=0;i<DIAL_SIZE;i++) assert(dial_feed(&r,sent[i],now,DIAL_STATUS)==(i==DIAL_SIZE-1));
+    assert(r.data[3]==first+1 && r.data[4]==1 && r.data[5]==1 && r.data[6]==dial_mode(1,4));
+    now=410; send_frame(0,0,false); send_frame(2,2,false); send_frame(0,6,false); send_frame(0,1,true);
+    dial_frame(message,DIAL_CONTROL,first,DIAL_NO_ACK,0,0,DIAL_NEUTRAL);
+    pos=0; housekeeping_task_user(); // stale response
+    assert(powered && dial_motion.scroll && dial_motion.gain==4 && last_rx==310);
+    now=500; send_frame(0,2,false); // on the deadline, too late
+    assert(dial_motion.gain==4 && last_rx==310);
     now=710; housekeeping_task_user();
-    assert(!dial_motion.scroll && dial_motion.gain==3);
+    now=810; housekeeping_task_user();
+    assert(!dial_motion.scroll && dial_motion.gain==3 && sent[3]==DIAL_NO_ACK);
     dial_feed(&r,0xa5,0,DIAL_STATUS);
-    for(int i=1;i<5;i++) assert(!dial_feed(&r,sent[i],50,DIAL_STATUS));
-    send_frame(1,5,false);
+    for(int i=1;i<DIAL_SIZE;i++) assert(!dial_feed(&r,sent[i],50,DIAL_STATUS));
+    now=820; send_frame(0,3,false);
+    now=910; housekeeping_task_user(); send_frame(1,5,false);
+    assert(dial_motion.scroll && dial_motion.gain==5);
     suspend_power_down_user(); housekeeping_task_user();
-    assert(!levels[2] && !levels[3] && !dial_motion.scroll);
+    assert(!levels[2] && !levels[3] && !dial_motion.scroll && applied_seq==DIAL_NO_ACK);
     pos=0;
     suspend_wakeup_init_user(); housekeeping_task_user();
-    assert(powered && pos==5 && !dial_motion.scroll);
+    assert(powered && pos==DIAL_SIZE && !dial_motion.scroll);
+    now=1010; housekeeping_task_user();
+    assert(sent[3]==DIAL_NO_ACK && sent[6]==DIAL_NEUTRAL);
+    pos=0; housekeeping_task_user();
+    assert(applied_seq==DIAL_NO_ACK && !dial_motion.scroll);
     usb=1; housekeeping_task_user(); assert(!powered);
     usb=2; housekeeping_task_user(); assert(powered);
     master=false; housekeeping_task_user(); assert(!powered);

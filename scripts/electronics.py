@@ -309,17 +309,18 @@ def generate(side,parts,folder):
                 key=f'unconnected-({p.ref}-'+(label+'-' if label!=num else '')+'Pad'+num+')'
                 ids[key]=len(ids)+1
                 pcb.append(f'(net {len(ids)} "{key}")')
-    def txt(label,x,y,size=.9):
+    def txt(label,x,y):
+        size=1.0
         pcb.append(f'(gr_text "{label}" (at {x+25} {y+25}) (layer "F.SilkS") (effects(font(size {size} {size})(thickness 0.15))))')
     outline=edge(side)
     for (x,y),(a,b) in zip(outline,outline[1:]):
         pcb.append(f'(gr_line(start {25+x} {25+y})(end {25+a} {25+b})(stroke(width 0.05)(type default))(layer "Edge.Cuts"))')
     if side!='sensor':
-        txt(('REV1F' if side=='left' else 'REV'+cfg['right_spacers']['board_mark'])+' '+side.upper(),9 if side=='left' else 98,61 if side=='left' else 66.5,.8)
-        txt('ONE USB ONLY',cfg['mcu_center_x'][side],1.25,.8)
-        txt('TRRS OFF',9 if side=='left' else 98,65 if side=='left' else 69.5,.8)
-        txt('1 J2 1V8',cfg['sensor']['j2_x'][side] if side!='left' else 8,63 if side=='left' else 78,.8)
-        if side=='right':txt('1',-1.25,2.9,.8)
+        txt(('REV1F' if side=='left' else 'REV'+cfg['right_spacers']['board_mark'])+' '+side.upper(),9 if side=='left' else 100.5,61 if side=='left' else 66.5)
+        txt('ONE USB ONLY',cfg['mcu_center_x'][side]-1.0,1.25)
+        txt('TRRS OFF',9 if side=='left' else 98,65 if side=='left' else 69.5)
+        txt('1 J2 1V8',cfg['sensor']['j2_x'][side] if side!='left' else 8,63 if side=='left' else 78)
+        if side=='right':txt('1',-1.25,2.9)
     lib=folder/'Dialume.pretty'
     lib.mkdir(exist_ok=True)
     (folder/'fp-lib-table').write_text('(fp_lib_table (version 7)(lib (name "Dialume")(type "KiCad")(uri "${KIPRJMOD}/Dialume.pretty")(options "")(descr "Dialume Rev.1")))'+chr(10))
@@ -397,7 +398,7 @@ def generate(side,parts,folder):
             px=25+p.x-2.4; py=25+p.y+(1.9 if back else -1.9)
             pcb.append(f'(gr_circle(center {px} {py})(end {px+.22} {py})(stroke(width .15)(type default))(fill yes)(layer "{layer}"))')
         if side=='sensor':
-            if p.ref=='U1':txt('1',2.65,1.05,.8);txt('1V8',9.2,17.96,.8)
+            if p.ref=='U1':txt('1',2.65,1.05);txt('1V8',9.2,17.96)
             continue
         if is_sensor_supply(p.ref):
             if p.ref.startswith('U'):
@@ -406,37 +407,41 @@ def generate(side,parts,folder):
                 pcb.append(f'(gr_circle(center {xx} {yy})(end {xx+.16} {yy})(stroke(width .12)(type default))(fill yes)(layer "B.SilkS"))')
             continue
         if side=='left' and p.ref in ('U3','C5','C6'):
-            if p.ref=='U3':txt('1 U3',p.x-.5,33.5,.8)
-            else:txt(p.ref,p.x,33.3,.8)
+            if p.ref=='U3':txt('1 U3',p.x-.5,33.5)
+            else:txt(p.ref,p.x,33.3)
             continue
         if p.ref in ('U7','U8','U9','U10','U11'):
             pcb.append(f'(gr_circle(center {25+p.x-2.4} {25+p.y-.95})(end {25+p.x-2.2} {25+p.y-.95})(stroke(width .15)(type default))(fill yes)(layer "F.SilkS"))')
             continue
         if p.ref in ('U2','U3'):
-            txt(p.ref,p.x,p.y-2.35,.8)
-            txt('1',p.x-1.45,p.y-2.35,.8)
-        if p.ref=='Q1':txt('1 Q1',p.x-1,p.y-2.5,.8)
-        if p.ref=='U1':txt('1',p.x+5.4,1.6+cfg['mcu_y_shift'][side],.8)
-        elif p.ref=='D91':txt(p.ref,p.x,p.y+1.4,.8)
-        elif p.ref.startswith('D'):txt('K '+p.ref,p.x,p.y,.8)
-        elif p.ref.startswith('TP'):txt(p.value,p.x,p.y-2,.8)
-        elif p.ref=='R1':txt(p.ref,p.x+3 if side=='left' else p.x,p.y if side=='left' else p.y+1.5,.8)
-        elif p.ref=='R4':txt(p.ref,p.x,p.y+2,.8)
+            y=p.y-(2.1 if side=='right' and p.ref=='U2' else 2.35)
+            txt(p.ref,p.x,y)
+            txt('1',p.x-1.55,y)
+        if p.ref=='Q1':txt('1 Q1',p.x-1,p.y-2.4)
+        if p.ref=='U1':txt('1',p.x+5.4,1.6+cfg['mcu_y_shift'][side])
+        elif p.ref=='D91':txt(p.ref,p.x,p.y+1.4)
+        elif p.ref.startswith('D'):txt('K '+p.ref,p.x,p.y)
+        elif side=='left' and p.ref=='TP6':txt(p.value,p.x-2.7,p.y)
+        elif p.ref.startswith('TP'):txt(p.value,p.x,p.y-2)
+        elif p.ref=='R1':txt(p.ref,p.x+3 if side=='left' else p.x,p.y if side=='left' else p.y+1.5)
+        elif p.ref=='R5':txt(p.ref,p.x+2.85,p.y)
+        elif p.ref=='R4':txt(p.ref,p.x,p.y+2)
         elif side=='right' and p.ref in ('R23','R26','C27','R24'):
-            txt(p.ref,{'R23':2.02,'R26':18.15,'C27':7.7,'R24':7.75}[p.ref],p.y+{'R23':.7,'R26':-.55}.get(p.ref,0),.8)
-        elif side=='right' and p.ref in ('R29','C6'):txt(p.ref,17.95,p.y,.8)
-        elif p.ref=='C25':txt(p.ref,15.15,30.3,.8)
-        elif p.ref=='R25':txt(p.ref,p.x,33.52,.8)
-        elif p.ref=='R28':txt(p.ref,10.7,1.5,.8)
-        elif p.ref=='R27':txt(p.ref,2.1,6.15,.8)
-        elif p.ref=='R21':txt(p.ref,4.8,15.59,.8)
-        elif p.ref in ('C20','C21'):txt(p.ref,p.x+1.8,p.y+1.48,.8)
-        elif p.ref in ('C1','C2'):txt(p.ref,p.x,p.y+1.6,.8)
-        elif p.ref=='JP2' and side=='left':txt('JP2',100,37.5,.8)
-        elif p.ref=='JP1' and side=='left':txt('JP1',76,4.1,.8)
-        elif p.ref.startswith(('R','JP','C')):txt(p.ref,p.x,p.y-1.75,.8)
-        elif side=='left' and p.ref=='SW12':txt(p.ref,2.5,57,.8)
-        elif p.ref.startswith('SW'):txt(p.ref,p.x,p.y+3.8,.8)
+            txt(p.ref,{'R23':2.02,'R26':18.15,'C27':7.7,'R24':7.75}[p.ref],p.y+{'R23':.7,'R26':-.55}.get(p.ref,0))
+        elif side=='right' and p.ref in ('R29','C6'):txt(p.ref,17.95,p.y)
+        elif p.ref=='C28':txt(p.ref,p.x,4.5)
+        elif p.ref=='C25':txt(p.ref,15.15,30.3)
+        elif p.ref=='R25':txt(p.ref,p.x,33.52)
+        elif p.ref=='R28':txt(p.ref,10.7,1.5)
+        elif p.ref=='R27':txt(p.ref,2.1,6.15)
+        elif p.ref=='R21':txt(p.ref,4.8,15.59)
+        elif p.ref in ('C20','C21'):txt(p.ref,p.x+1.8,p.y+1.48)
+        elif p.ref in ('C1','C2'):txt(p.ref,p.x,p.y+1.6)
+        elif p.ref=='JP2' and side=='left':txt('JP2',100,37.15)
+        elif p.ref=='JP1' and side=='left':txt('JP1',76,4.1)
+        elif p.ref.startswith(('R','JP','C')):txt(p.ref,p.x,p.y-1.75)
+        elif side=='left' and p.ref=='SW12':txt(p.ref,2.5,57)
+        elif p.ref.startswith('SW'):txt(p.ref,p.x,p.y+3.8)
     if side=='sensor':
         fine=[route[0]]
         for row in route[1:]:
@@ -469,6 +474,9 @@ def generate(side,parts,folder):
                       and min(x,u)<=a<=max(x,u) and min(y,v)<=b<=max(y,v))
         for (a,b),(c,d) in zip(points,points[1:]):
             pcb.append(f'(segment(start {25+a/scale} {25+b/scale})(end {25+c/scale} {25+d/scale})(width {width})(layer "{"FB"[z]}.Cu")(net {i}))')
+    if side != "sensor":
+        from power_tracks import widen
+        pcb = widen(pcb,parts,ids,outline)
     for layer in ['F.Cu','B.Cu']:
         pcb.append(f'(zone (net {ids["GND"]})(net_name "GND")(layer "{layer}")(hatch edge 0.5)(connect_pads yes (clearance 0.25))(min_thickness 0.25)(fill yes (thermal_gap 0.3)(thermal_bridge_width 0.35))(polygon(pts(xy 25 25)(xy 149 25)(xy 149 109)(xy 25 109))))')
     pcb.append(')')
