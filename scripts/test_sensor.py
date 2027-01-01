@@ -6,11 +6,31 @@ with tempfile.TemporaryDirectory() as folder:
     d=Path(folder)
     for h in ['pointing_device','wait','gpio','keyboard']:
         (d/(h+'.h')).write_text('')
+    # Packed non-extended shared endpoint layout in this Vial-QMK build.
+    (d/'mouse.h').write_text(r'''
+#define MOUSE_SHARED_EP
+typedef struct { uint8_t report_id, buttons; int8_t x,y,v,h; } report_mouse_t;
+static bool left,master=true;
+static bool is_keyboard_left(void){return left;}
+static bool is_keyboard_master(void){return master;}
+''')
+    (d/'crc.h').write_text(r'''
+#include <stddef.h>
+static uint8_t crc8(const void *ptr, size_t count){
+    const uint8_t *p=ptr;
+    unsigned x=255;
+    for(size_t i=0;i<count;++i){
+        x ^= p[i];
+        for(int bit=0;bit<8;bit++) x=((x<<1)^((x&128)?0x31:0))&255;
+    }
+    return x;
+}
+''')
     (d/'test.c').write_text(r'''
 #include <stdint.h>
 #include <stdbool.h>
 #include <assert.h>
-typedef struct { int8_t x,y; uint8_t buttons; int8_t h,v; } report_mouse_t;
+#include "mouse.h"
 static uint32_t bits;
 static const uint8_t *rx;
 static unsigned cursor, count;
@@ -26,8 +46,7 @@ static bool bit(void) {
 }
 typedef int pin_t;
 enum {GP0=0, GP1, GP2, GP3, GP6=6, GP7, GP21=21};
-static bool left, levels[32], driving[32];
-static bool is_keyboard_left(void) { return left; }
+static bool levels[32], driving[32];
 static int dir(void) { return left?2:6; }
 static int oe(void) { return left?3:7; }
 static void check_bus(void) {
@@ -76,7 +95,7 @@ int main(void) {
             for (int i=0;i<32;i++) assert(!driving[i] && !levels[i]);
         }
     }
-    report_mouse_t r={11,22,3};
+    report_mouse_t r={.x=11,.y=22,.buttons=3};
     r=pointing_device_driver_get_report(r);
     assert(!r.x && !r.y && r.buttons==3);
     // ID before/after reset, observation, ID, four motion registers,
@@ -112,6 +131,27 @@ int main(void) {
         r=pointing_device_driver_get_report(r);
         if (left) assert(r.x==64 && r.y==32 && !r.h && !r.v);
         else assert(!r.x && !r.y && r.h==2 && r.v==-1);
+        assert(!r.report_id);
+        master=false;
+        report_mouse_t idle={0};
+        uint8_t none=crc8(&idle,sizeof idle),previous=none,last=0;
+        int wraps=0;
+        for(int i=0;i<1536;i++){
+            bits=i<768 ? 0x80402000 : 0x80402000u | ((i%64)<<16);
+            report_mouse_t a=pointing_device_driver_get_report(idle);
+            uint8_t crc=crc8(&a,sizeof a);
+            assert(!a.buttons && a.report_id && a.report_id!=last);
+            assert(crc!=none && crc!=previous);
+            wraps+=a.report_id<last;
+            previous=crc; last=a.report_id;
+        }
+        assert(wraps>=6);
+        for(int i=0;i<500;i++){
+            bits=0;
+            report_mouse_t a=pointing_device_driver_get_report(idle);
+            assert(!a.report_id && !a.buttons && crc8(&a,sizeof a)==none);
+        }
+        master=true;
     }
     r.buttons=3;
     bits=0xffffffff;
@@ -270,3 +310,67 @@ int main(void) {
                         '-I',root/'firmware/touch',d/'touch.c','-o',d/'touch'],check=True)
         subprocess.run([d/'touch'],check=True)
     print('UART status, control, rejection, timeout, gesture, gain and power gating tests passed')
+
+    # Match QMK's report lifetime. Successful split reads overwrite the remote
+    # slot. A failed read or a skipped transaction leaves it unchanged.
+    (d/'point_mock.h').write_text(r'''
+#include <stdint.h>
+#include <stdbool.h>
+#include <assert.h>
+#define MATRIX_ROWS 8
+#define MATRIX_COLS 6
+#define PROGMEM
+#define LAYOUT(...) {{0}}
+#define tap_code(k) ((void)0)
+#include "mouse.h"
+static report_mouse_t shared;
+static void pointing_device_set_shared_report(report_mouse_t r){shared=r;}
+static report_mouse_t pointing_device_combine_reports(report_mouse_t a, report_mouse_t b){
+    a.x+=b.x; a.y+=b.y; a.buttons|=b.buttons; a.h+=b.h; a.v+=b.v; return a;
+}
+''')
+    (d/'combined.c').write_text(r'''
+#define QMK_KEYBOARD_H "point_mock.h"
+#include "keymaps/vial/keymap.c"
+static report_mouse_t scan(bool role){
+    left=role;
+    report_mouse_t local={.x=1,.y=2,.buttons=4};
+    return left ? pointing_device_task_combined_user(local,shared)
+                : pointing_device_task_combined_user(shared,local);
+}
+int main(void){
+    for(int hand=0;hand<2;hand++){
+        for(int i=0;i<2;i++){
+            pointing_device_set_shared_report((report_mouse_t){.x=6,.y=-5,.h=-1,.v=2});
+            report_mouse_t r=scan(hand);
+            assert(r.x==7 && r.y==-3 && r.buttons==4 && r.h==-1 && r.v==2);
+        }
+        for(int i=0;i<500;i++){
+            report_mouse_t r=scan(hand);
+            assert(r.x==1 && r.y==2 && r.buttons==4 && !r.h && !r.v);
+        }
+        pointing_device_set_shared_report((report_mouse_t){.x=3,.y=-4});
+        report_mouse_t r=scan(hand);
+        assert(r.x==4 && r.y==-2 && r.buttons==4 && !r.h && !r.v);
+        // The split thread keeps answering even when sensor scanning stops.
+        report_mouse_t sample={.buttons=2,.x=6,.y=-5,.h=-1,.v=2};
+        for(int i=0;i<515;i++){
+            sample.report_id=1+i%255;
+            pointing_device_set_shared_report(sample);
+            r=scan(hand);
+            assert(!r.report_id && r.x==7 && r.y==-3 && r.buttons==6 && r.h==-1 && r.v==2);
+            for(int n=0;n<(i==0?500:3);n++){
+                r=scan(hand); // no transaction
+                assert(!r.report_id && r.x==1 && r.y==2 && r.buttons==4 && !r.h && !r.v);
+                pointing_device_set_shared_report(sample); // same sample again
+                r=scan(hand);
+                assert(!r.report_id && r.x==1 && r.y==2 && r.buttons==6 && !r.h && !r.v);
+            }
+        }
+    }
+}
+''')
+    subprocess.run(['cc','-std=c11','-I',d,'-I',root/'firmware/dialume',
+                    d/'combined.c','-o',d/'combined'],check=True)
+    subprocess.run([d/'combined'],check=True)
+    print('Both USB roles, generation wrap, frozen scans, repeated reads and untagged legacy motion OK')

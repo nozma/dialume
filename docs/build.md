@@ -32,6 +32,7 @@ python3 scripts/review.py
 ```
 
 - 入力は layout/dialume.json と hardware/design.json。外形、配線グリッド、配線順、印刷クリアランスには Rev.1 専用の定数もある。変更時は自動配線の成否と周囲の形状を再確認する。座標は公称 124 mm 幅の左奥基準（右の J3 部は X=−3.15 mm まで張り出す）。KiCad 上では XY とも 25 mm 加算。templates.py は各基板の原寸図、表示回路の実装図と J3 の原寸図と断面図を生成する。
+- parts.csv の Mount_side は部品を載せる面（F＝表、B＝裏、−＝部品なし）。X/Y は上面基準。スルーホールでも本体の取り付け面と穴を分けて扱う。check_fab.py で基板の実装面・位置と照合する。
 - check.sh は ERC・DRC・回路図照合のほか、部品表と回路図の全端子、左右給電の接続モデル、両側の J1 の裏面パッドと位置決め穴、右の J3・表示回路を検査する。違反時は停止し、正常時は images/j3.svg も更新する。work/fab-check 内は KiCad の生出力。review.py は3基板の部品穴とビアの位置・径・個数、外形、左右のマトリクスの整合性を検査し、日時やプロジェクト識別子を除いた 7 層分の作画ファイルとドリル 2 種を work/review-only のleft、right、sensor の各フォルダに作る。銅箔は 2 層。発注承認済みのファイルではない。試作時は上書き後の古いファイルを混ぜない。
 - STL は mm 単位。スライサーで各部品を個別にベッド面に置く。cover は支持レール一体型。右カバーは Rev.1E.6、平板は左 Rev.1E.4、右 Rev.1E.6。right-display-test と right-display-plate-test、別体の right-display-seat 2 個で仮組みする。seat-test は試験用。ケースと保持部は全て左右別。fit-test と glp3-*-test は左右共通の試験片。
 - scripts/flat_plates.py は左右のプレート、試験片 3 種を STL から DXF に変換する。左奥の MX と Tadpole の試験片も生成する。厚み方向の全形状を中央断面の押し出しと比較し、DXF を再読込して単位、閉じた輪郭の数、穴径の内訳と STL からの輪郭差（0.01 mm 未満）を確認する。左右のすべての MX 開口が独立した 14.10 mm 角で、左 SW13 の手前の縁が 1.95 mm 確保されていることも STL と DXF で確認する。加工公差とは別の検査。

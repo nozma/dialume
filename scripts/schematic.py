@@ -8,17 +8,16 @@ def fx(size=1,just=''):
 def prop(name,v,x,y,hide=''):
     return f'(property "{name}" "{v}"(at {x} {y} 0){fx(1,hide)})'
 def draw(side):
-    e.side=side
-    root=e.uid('root')
+    root=e.uid(side,'root')
     folder=e.root/'hardware'/side
     parts=[p for p in e.components(side) if not p.ref.startswith('H')]
-    revision='1G - DEV-18288' if side!='sensor' else '1C - PROTOTYPE'
+    revision='1G - DEV-18288' if side!='sensor' else '1D - PROTOTYPE'
     prefix=f'(kicad_sch(version 20231120)(generator "dialume")(uuid "{root}")(paper "A2")(title_block(title "Dialume / {side}")(rev "{revision}"))'
     if side!="sensor":prefix=prefix.replace('(paper "A2")','(paper "A1")')
     symbols={}
     sheet=[]
     def note(x,y,s,h=2):
-        sheet.append(f'(text "{s}" (exclude_from_sim no)(at {x} {y} 0){fx(h,"(justify left)")}(uuid "{e.uid(s)}"))')
+        sheet.append(f'(text "{s}" (exclude_from_sim no)(at {x} {y} 0){fx(h,"(justify left)")}(uuid "{e.uid(side,s)}"))')
     note(18,17,'DIALUME   /   '+side.upper()+'   /   REV '+revision[:2],3)
     if side=='sensor':
         note(18,26,'PMW3610 / LM18-LSI  |  1V8 ONLY / left 1G / right 1G  |  verify supply timing and cable orientation before power')
@@ -83,7 +82,7 @@ def draw(side):
                 elif n not in ('GND','RAW','3V3'):kind='input'
             pins.append(f'(pin {kind} line (at {dx} {dy} {0 if sign<0 else 180})(length 5.08)(name "{label}"{fx()})(number "{num}"{fx()}))')
             at=f'{x+dx:.3f} {y-dy:.3f}'
-            u=e.uid(ref+'-'+num)
+            u=e.uid(side,ref+'-'+num)
             if n:
                 opts='(justify '+('right' if sign<0 else 'left')+')'
                 sheet.append(f'(global_label "{n}" (shape passive)(at {at} {180 if sign<0 else 0}){fx(1.12,opts)}(uuid "{u}"))')
@@ -91,7 +90,7 @@ def draw(side):
         symbols[ident]=f'(symbol "{ident}"(pin_names(offset 1))(in_bom yes)(on_board yes){props}(symbol "{val}_0_1" {geom})(symbol "{val}_1_1" {" ".join(pins)}))'
         props=prop('Reference',ref,x,y-height-3.81)+prop('Value',val,x,y-height-1.27)+prop('Footprint',fp,x,y,'hide')
         dnp = ('(dnp yes)' if ref=='R20' else '(dnp no)') if side=='right' else ''
-        sheet.append(f'(symbol(lib_id "{ident}")(at {x} {y} 0)(unit 1)(in_bom yes)(on_board yes){dnp}(uuid "{e.uid("sch"+ref)}"){props}(instances(project "dialume"(path "/{root}"(reference "{ref}")(unit 1)))))')
+        sheet.append(f'(symbol(lib_id "{ident}")(at {x} {y} 0)(unit 1)(in_bom yes)(on_board yes){dnp}(uuid "{e.uid(side,"sch"+ref)}"){props}(instances(project "dialume"(path "/{root}"(reference "{ref}")(unit 1)))))')
     syms='\n'.join(symbols.values())
     (folder/'dialume.kicad_sch').write_text(prefix+'\n(lib_symbols\n'+syms+')\n'+'\n'.join(sheet)+'\n(sheet_instances(path "/"(page "1"))))\n')
     (folder/'Dialume.kicad_sym').write_text('(kicad_symbol_lib(version 20231120)(generator "dialume")\n'+syms.replace('(symbol "Dialume:', '(symbol "')+')\n')

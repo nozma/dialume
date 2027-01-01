@@ -52,9 +52,9 @@ def optical(side):
     add('85c8e7',orient(tm.Trimesh(geom.vert_properties[:,:3],geom.tri_verts)))
     block('f4f2e2',s['socket_offset'][side],15.7,8.5,8.6,5.9,2.2)
     block('303746',s['socket_offset'][side],18.9,8.5,5.9,.5,2.2)
-    for part in components('sensor'):
-        if part.ref.startswith(('C','R')):
-            block('cf995b',part.x-8,part.y-6,5.5,.6,1,.6)
+    from sensor_fit import passives
+    for _,u,v,w,d,h in passives():
+        block('cf995b',u,v,5.8-h/2,w,d,h)
     for i in range(8):
         for x in (-5.35,5.35):block('c3c7ca',x,1.78*i-3.18+(.89 if x>0 else 0),5.65,.85,.85,.3)
     from ffc import cable
@@ -176,6 +176,10 @@ def make(side,offset,explode=False):
             for a in [-1.27,1.27]:
                 box('black',x+a,y,-3.6,2.5,2.5,2)
                 box('gold',x+a,y,-8,.55,.55,4.4)
+                cyl('metal',x+a,y,0,.925,1)
+            # Optional shunt envelope only. Isolate both links at bring-up.
+            group='Jumper'
+            box('board',x,y,-9.6,5.4,2.8,5.95)
         if p.ref=='J2':
             group='Sensor'
             box('black',x,y-.95,-3.9,8.6,5.9,2.3)
@@ -324,7 +328,14 @@ def make(side,offset,explode=False):
             bolt=head+M.cylinder(f['length'],1.25,1.25,48).translate((0,0,h))
             hardware(bolt,'metal',xx,y,f['seat']+f['engagement']-f['length']-h+(-61 if explode else 0))
         group='Plate'
-        for y in cfg['tadpole_y']:cyl('rubber',62+65.6*sign-(layout['right']['display']['case_extension_mm'] if side=="right" and sign<0 else 0),y,.4+(21 if explode else 0),2.5,3.1)
+        for y in cfg['tadpole_y']:
+            xx=62+65.6*sign-(layout['right']['display']['case_extension_mm'] if side=="right" and sign<0 else 0)
+            # GEON D3.0: the lower barrel is shown compressed to 3.1 mm.
+            pad=M.cylinder(1.45,1.0,2.4,48)
+            pad+=M.cylinder(1.65,2.4,2.4,48).translate((0,0,1.45))
+            pad+=M.cylinder(5.60,1.5,1.5,48).translate((0,0,3.1))
+            pad+=M.cylinder(.90,1.5,.60,48).translate((0,0,8.70))
+            hardware(pad,'rubber',xx,y,.4+(30 if explode else 0))
 
 views={'thumb':((.16,-1,.74),86,1500,760),'front':((0,-1,.13),337,2140,448),'angle':((.38,-1,.97),348,2080,1050),'top':((0,0,1),337,2140,810),
        'rear':((0,1,.09),337,2140,432),'side':((1,0,.025),129,1424,650),

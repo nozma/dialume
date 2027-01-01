@@ -102,3 +102,18 @@ int main(void){
     subprocess.run(['cc','-std=c11','-Wall','-Werror','-I',d,'-I',fw,d/'test.c','-o',d/'test'],check=True)
     subprocess.run([d/'test'],check=True)
     print('Both local boot chords, delayed typing, cancellation, stale USB, side guards and wrap OK')
+
+    # via.c includes version.h after the keyboard config and checks the lower
+    # 24 bits of BUILD_ID. A fresh generated header must not reset this keymap.
+    (d/'version.h').write_text('#pragma once\n#define BUILD_ID GENERATED_ID\n')
+    (d/'format.c').write_text(r'''
+#define VIAL_ENABLE
+#include "keymaps/vial/config.h"
+#include "version.h"
+_Static_assert((BUILD_ID & 0xffffffu) == 0x444c01u, "Review Vial EEPROM format");
+''')
+    for i, flag in enumerate((None, 'DIALUME_LINK_PROBE', 'DIALUME_SPLIT_BENCH', 'DIALUME_RIGHT_BENCH')):
+        subprocess.run(['cc', '-std=c11', '-fsyntax-only', '-I', d, '-I', fw,
+                        '-DGENERATED_ID='+str(123456+i), *(['-D'+flag] if flag else []),
+                        d/'format.c'],check=True)
+    print('Vial EEPROM marker stable across four synthetic builds')

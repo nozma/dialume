@@ -30,5 +30,16 @@ bool encoder_update_user(uint8_t index, bool clockwise) {
 }
 
 report_mouse_t pointing_device_task_combined_user(report_mouse_t left, report_mouse_t right) {
+    // A failed transfer leaves QMK's shared report untouched. Even on success
+    // QMK can fetch the same slave sample repeatedly. Clear the local cache
+    // and ignore already-consumed relative motion, preserving all buttons.
+    static uint8_t consumed;
+    pointing_device_set_shared_report((report_mouse_t){0});
+    report_mouse_t *remote = is_keyboard_left() ? &right : &left;
+    if (remote->report_id) { // Untagged reports include pre-tag firmware.
+        if (remote->report_id == consumed) remote->x = remote->y = remote->h = remote->v = 0;
+        consumed = remote->report_id;
+    }
+    left.report_id = right.report_id = 0;
     return pointing_device_combine_reports(left, right);
 }

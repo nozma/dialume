@@ -1,4 +1,4 @@
-"""Validate local Markdown links and section IDs from the project root."""
+"""Validate local Markdown and checklist links and section IDs from the project root."""
 from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
@@ -12,11 +12,12 @@ def anchors(text):
     return ids
 
 
-files = [Path("README.md"), *Path("docs").glob("*.md"), Path("mechanical/README.md")]
+files = [Path("README.md"), *Path("docs").glob("*.md"), Path("mechanical/README.md"), Path("docs/checklist.html")]
 links = sections = 0
 errors = []
 for source in files:
-    for url in re.findall(r"\]\(([^)\s]+)\)", source.read_text()):
+    pattern = r'href="([^"]+)"' if source.suffix == ".html" else r"\]\(([^)\s]+)\)"
+    for url in re.findall(pattern, source.read_text()):
         parts = urlsplit(url)
         if parts.scheme or parts.netloc:
             continue

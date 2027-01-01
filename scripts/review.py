@@ -10,7 +10,7 @@ matrix=keyboard['layouts']['LAYOUT']['layout']
 assert len(matrix)==40
 sensor=cfg['sensor']
 optics=layout['trackball_sensor']
-assert (optics['pcb_revision'],optics['connector_supply_v'],optics['power_pin'])==('1C',1.8,1)
+assert (optics['pcb_revision'],optics['connector_supply_v'],optics['power_pin'])==('1D',1.8,1)
 assert optics['inclination_from_bottom_deg']=={k:abs(v) for k,v in sensor['incline'].items()}
 assert optics['yaw_deg']==sensor['yaw'] and optics['roll_deg']==sensor['roll']
 assert layout['preview']['pitch_mm']==cfg['pitch']
@@ -107,6 +107,32 @@ def netmap(p):return [pin[1] for pin in p.pins]
 expected=['1V8','SCLK','SDIO','MOTION','CS','GND']
 assert netmap(sensor['J2'])[:6]==expected
 assert netmap(sensor['U1'])==['LASERP','SDIO','SCLK',None,'CS','1V8','RESET','MOTION','VCP','LASERP','GND','CP','CN','1V8','LASERN','LASERN']
+# PMW3610 reference figure 6. Check the exported board, not just router input.
+assert sensor['C7'].value=='3u3-0805' and netmap(sensor['C7'])==['1V8','GND']
+assert sensor['C4'].value=='10u-0805' and sensor['C3'].value=='10n-0402'
+assert sensor['C2'].value=='100n-0402'
+assert netmap(sensor['C3'])==netmap(sensor['C4'])==['VCP','GND']
+assert netmap(sensor['C2'])==['CN','CP']
+from math import dist
+from power_tracks import TRACK
+pcb=(root/'hardware/sensor/dialume.kicad_pcb').read_text()
+assert '(gr_text "'+optics['pcb_revision']+'"' in pcb
+for net,pin,targets in [('CP',12,[('C2',2)]),('CN',13,[('C2',1)]),('VCP',9,[('C3',1),('C4',1)])]:
+    num,=re.findall(r'\(net (\d+) "'+net+r'"\)', pcb.split('(footprint')[0])
+    def pad_xy(ref,k):
+        p=sensor[ref]
+        _,n,x,y,*_=p.pins[k-1]
+        assert n==net
+        return (round(25+p.x+x,4),round(25+p.y+y,4))
+    expected_pairs={frozenset((pad_xy('U1',pin),pad_xy(*t))) for t in targets}
+    assert not any(s.startswith('(via(') and f'(net {num})' in s for s in pcb.splitlines())
+    for a,b,c,d,w,face,i in TRACK.findall(pcb):
+        if i!=num:continue
+        start,end=(float(a),float(b)),(float(c),float(d))
+        assert face=='B' and float(w)>.508 and dist(start,end)<5
+        expected_pairs.remove(frozenset((start,end)))
+    assert not expected_pairs,net
+print('Sensor charge-pump traces: direct B.Cu links, length <5 mm, width >20 mil OK')
 assert 'U2' not in sensor and not any('3V3' in netmap(p) for p in sensor.values())
 for ref,net in zip(('R2','R3','R4'),('CS','SCLK','SDIO')):
     assert netmap(sensor[ref])==['1V8',net]

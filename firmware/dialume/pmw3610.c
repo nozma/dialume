@@ -2,6 +2,7 @@
 // PMW3610DM-SUDU, three-wire SPI mode 3. See PixArt datasheet rev 2.4.
 // Polling keeps MOTION optional on both sides of the split.
 #include "pointing_device.h"
+#include "crc.h"
 #include "gpio.h"
 #include "keyboard.h"
 #include "wait.h"
@@ -167,6 +168,35 @@ static int16_t axis(uint8_t low, uint8_t high) {
     return v < -127 ? -127 : v > 127 ? 127 : v;
 }
 
+// QMK copies the slave driver's packed report directly into split memory.
+// The USB report ID is only assigned later by host_mouse_send on the master.
+#ifndef MOUSE_SHARED_EP
+#    error "Dialume requires the shared mouse endpoint for split motion tags"
+#endif
+_Static_assert(sizeof(report_mouse_t) == 6, "Review the split mouse format");
+
+static uint8_t generation, last_motion_crc;
+
+static void tag_motion(report_mouse_t *report) {
+    report->report_id = 0;
+    if (is_keyboard_master() || !(report->x || report->y || report->h || report->v)) return;
+
+    // QMK may reuse its previous payload when CRCs match. A single varying
+    // byte yields distinct CRC8 values, so three candidates avoid two values.
+    // Keep idle reports constant to avoid polling six extra bytes at rest.
+    const report_mouse_t idle = {0};
+    uint8_t idle_crc = crc8(&idle, sizeof idle);
+    for (uint8_t i = 0; i < 3; ++i) {
+        if (++generation == 0) generation = 1;
+        report->report_id = generation;
+        uint8_t next = crc8(report, sizeof *report);
+        if (next != idle_crc && next != last_motion_crc) {
+            last_motion_crc = next;
+            return;
+        }
+    }
+}
+
 report_mouse_t pointing_device_driver_get_report(report_mouse_t report) {
     report.x = report.y = 0;
     if (ready) {
@@ -188,5 +218,6 @@ report_mouse_t pointing_device_driver_get_report(report_mouse_t report) {
             report.x = x; report.y = y;
         }
     }
+    tag_motion(&report);
     return report;
 }

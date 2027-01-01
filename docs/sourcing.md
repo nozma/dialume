@@ -1,11 +1,11 @@
 # 試作 1 組の少量調達
 
-左右主基板 1G、共通センサー基板 1C を対象とする。[必要数](../hardware/prototype-bom.csv)と[概算](../hardware/prototype-cost.csv)を照合するための資料。価格は商品ページに表示された参考額で、送料・輸入費用は含まない。在庫数は変わるため、必要数を同時に確保できるか再確認する。日本向け通販には海外発送を含む。販売ページでの取り扱いと設計への適合は別に判定する。
+左右主基板 1G、共通センサー基板 1D を対象とする。[必要数](../hardware/prototype-bom.csv)と[概算](../hardware/prototype-cost.csv)を照合するための資料。価格は商品ページに表示された参考額で、送料・輸入費用は含まない。在庫数は変わるため、必要数を同時に確保できるか再確認する。日本向け通販には海外発送を含む。販売ページでの取り扱いと設計への適合は別に判定する。
 
 ## 発注前に優先する確認
 
 1. [DEV-18288 の回路とパッド配置](power.md)に対応した主基板を使用する。裸基板の試作と表示器への給電を分ける。初回は JP1・JP2 開放、右 R20 未実装。
-2. PMW3610 と専用レンズを各 2 個、J2 を 4 個確保できるか確認する。FFC は全長と接点面が未確定。現物のコネクタと補強板で経路を再現し、無給電で全線を照合する。
+2. PMW3610 と専用レンズを各 2 個、J2 を 4 個確保できるか確認する。FFC は異面露出で左 50 mm・右 60 mm が候補。現物のコネクタと補強板で経路を再現し、無給電で全線を照合する。
 3. GLP3 の軸、キャップの裾、J3 の自然嵌合高さを試験片で確認する。商品のシリーズ名だけでフットプリントの一致を判定しない。
 
 ## マイコン、表示、操作部
@@ -31,7 +31,21 @@
 
 - [TALPKEYBOARD](https://shop.talpkeyboard.com/products/pmw3610dm-sudu-lm18-lsi) の PA-TALSEPMW-001-01 は PMW3610DM-SUDU と LM18-LSI を各 1 個含む。900 円 ×2 組。商品ページには低在庫と売り切れの両表記があり、販売データでは購入可能。2 組分の引き当ては未確認。別売レンズを重複計上しない。実装済みの別基板では光軸・固定位置・電源が変わる。
 - [ヒロセ FH12-6S-0.5SH(55)](https://www.hirose.com/ja/product/p/CL0586-0582-5-55) を左右の主基板・子基板で計 4 個。6 極、0.5 mm ピッチ、水平挿入、下接点、端末厚 0.30 mm。前面ロックを開く余裕も必要。[テイク・ラボ](https://store.shopping.yahoo.co.jp/take-labo/conn137.html) は 1 個 150 円、4 個同時には要確認。[マルツ](https://www.marutsu.co.jp/pc/i/2572910/) は 5 個単位取り寄せ。[DigiKey](https://www.digikey.jp/ja/products/detail/hirose-electric-co-ltd/FH12-6S-0-5SH-55/1089415) は在庫切れ表示があり、納期を再確認する。
-- FFC は各側 1 本。[aitendo の 6 極品](https://www.aitendo.com/product/9158) は長さ・接点面の照会先。**購入仕様は未確定**。左 42.8 mm、右 52.8 mm は[コネクタ間の自由長](closure.md)。全長は両端の挿入分を加え、補強板が曲げ始めに届かず、ロックが閉じ、ケース閉鎖中も引っ張らないこと。6 極で両端が下接点でも向きにより線順が変わる。主基板 1 番→子基板 1 番から 6 番→6 番まで全線を無給電で確認する。逆順は 1.8 V と GND が入れ替わるため使用禁止。
+- FFC は各側 1 本。[aitendo の 6 極品](https://www.aitendo.com/product/9158) は長さ・接点面の照会先。**両端の導体が反対面に露出するタイプ。全長候補は左 50 mm、右 60 mm**。左右とも両端各 4.40 mm 挿入の参考値で計算した左 41.20 mm、右 51.20 mm は[コネクタ間の自由長](closure.md)。端末厚 0.30 mm。補強板は端末先端から主基板側 7.40 mm 未満・子基板側 10.10 mm 未満が設計目安。実際の全長・挿入量と補強板長を照合し、補強板が曲げ始めに届かず、ロックが閉じ、ケース閉鎖中も引っ張らないこと。6 極で両端が下接点でも向きにより線順が変わる。主基板 1 番→子基板 1 番から 6 番→6 番まで全線を無給電で確認する。逆順は 1.8 V と GND が入れ替わるため使用禁止。
+
+### 子基板のコンデンサ
+
+[実装図](../hardware/sensor/fit.svg) 上の番号。数量は 2 枚分。日本向けカットテープの候補で、必要数と納期は注文時に再確認する。
+
+| 位置 | 数量 | 静電容量・定格 | 候補 |
+|---|---:|---|---|
+| C1・C2・C6 | 6 | 0402、100 nF、16 V、X7R ±10% | [CC0402KRX7R7BB104](https://www.digikey.jp/en/products/detail/yageo/CC0402KRX7R7BB104/2103076) |
+| C3・C5 | 4 | 0402、10 nF、16 V、X7R ±10% | [GRM155R71C103KA01D](https://www.digikey.jp/en/products/detail/murata-electronics/GRM155R71C103KA01D/587215) |
+| C4 | 2 | 0805、10 µF、10 V、X7R ±10% | [GRM21BR71A106KA73L](https://www.digikey.jp/en/products/detail/murata-electronics/GRM21BR71A106KA73L/5027600) |
+| C7 | 2 | 0805、3.3 µF、16 V、X7R ±10% | [GCM21BR71C335KA73K](https://www.digikey.jp/en/products/detail/murata-electronics/GCM21BR71C335KA73K/10690442) |
+| C8 | 2 | 0402、1 µF、10 V、X5R ±10% | [GRM155R61A105KE15D](https://www.digikey.jp/en/products/detail/murata-electronics/GRM155R61A105KE15D/965904) |
+
+C2・C3・C4 は [図 6](https://trackballs.eu/media/Nakabayashi/Digio2/PMW3610DM-SUDU.pdf#page=7) の C13・C11・C10 に対応。X7R ±10%、6.3〜16 V の指定を守る。C7 は図の有極 C17 と同じ公称容量の積層セラミックを使う試作案。直流バイアス後の実効容量、ESR、起動・リップルへの影響は要確認。型番を替える場合は特に 0805 の実装後高さ 1.55 mm 以内を確認する。
 
 ## 球と支持部
 

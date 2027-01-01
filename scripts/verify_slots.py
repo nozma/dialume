@@ -33,6 +33,25 @@ for j,s in enumerate(('left','right')):
     tray=read(s,'tray').translate((0,78,0)).rotate((-2,0,0)).translate((0,-78,-12.8))
     plate=read(s,'plate')
     tab_checks(s,plate)
+    cover=read(s,'cover')
+    from sensor_fit import verify as sensor_clearance
+    sensor_clearance(s,tray,cover,plate)
+    for x in (-3.6-layout[s].get('display',{}).get('case_extension_mm',0),127.6):
+        for y in cfg['tadpole_y']:
+            check(cover,disk(x,y,5.001,1.524,4.998),'shank clearance')
+            roof=disk(x,y,10.001,1.524,.498)
+            check(roof,roof-cover,'closed Tadpole end')
+            bed=disk(x,y,.35,2.5,.049)
+            check(bed,bed-tray,'lower Tadpole seat')
+            land=disk(x,y,5.001,2.45,.05)-disk(x,y,4,1.54,2)
+            check(land,land-cover,'upper Tadpole stop')
+    if s=='left':
+        # Complement the existing SW6 / rear-right plate coupon. Preserve its
+        # hole spacing and the adjacent case fastener in both housing halves.
+        for name,shape in [('tray',tray),('cover',cover)]:
+            piece=(shape^box(119,7.75,-25,29,21.5,50)).translate((-104.5,0,0))
+            if name=='tray':piece=piece.rotate((2,0,0))
+            save(piece.translate((0,0,-piece.bounding_box()[2])),'left-tab-test-'+name)
     bounds=plate.bounding_box()
     assert abs(bounds[2]-3.5)<1e-5 and abs(bounds[5]-5)<1e-5
     flat=plate.slice(4.25).extrude(1.5).translate((0,0,3.5))

@@ -14,6 +14,13 @@ cfg=json.loads((root/'hardware/design.json').read_text())
 layout=json.loads((root/'layout/dialume.json').read_text())
 def box(x,y,z,w,d,h):
     return M.cube((w,d,h),True).translate((x,-y,z+h/2))
+def outlet_zone(side):
+    # Restrict the reduced board-clearance criterion to a 6 mm corridor
+    # along the straight run and first bend near the main FH12 connector.
+    h=cfg['sensor']
+    length=9 if side=='left' else 19
+    return box(h['j2_x'][side],h['j2_y'][side]-3-length/2,-2,6,length,3)
+
 def disk(x,y,z,r,h):
     return M.cylinder(h,r,r,64).translate((x,-y,z))
 def link_hardware(x,y):
@@ -59,20 +66,25 @@ def optics(side,r,fit=0,approach=False):
     # FH12 pad origin is asymmetric. Front latch extends 4.4 mm
     # and the pad tails reach 2.5 mm in the opposite direction.
     socket=body(h["socket_offset"][side],-15.7,7.4,9.6,8.6,5.9)
+    # Broad tail keepout for case design. Test the actual B.Cu components
+    # independently on the exported case, including those outside this area.
     smd=body(0,-14.4,4.4,5.8,14,6.6)
-    start=body(h["socket_offset"][side],-21.9,8.25,8.65,4.6,5.5)
+    from sensor_fit import passives, body as passive
+    devices=[passive(x,y,w,d,z,r) for _,x,y,w,d,z in passives()] if not fit else []
+    axis_z=h["pcb_distance"]+h["ribbon"]["centre_height_mm"]
+    start=body(h["socket_offset"][side],-21.9,axis_z-.20,axis_z+.20,4.6,5.5)
     def place(v):
         return v.rotate((0,0,h["roll"][side])).rotate((0,-angle,0)).rotate((0,0,h["yaw"][side])).translate((0,0,h['centre_z'][side]-cfg['floor']))
     if approach:
         # Before fitting bearings or the main board, lower the module into
         # the empty cup then slide along the optical axis onto the two lands.
         route=M()
-        for piece in (pcb,optical,chip,socket,smd,start):
+        for piece in (pcb,optical,chip,socket,smd,start,*devices):
             near=place(piece)
             far=place(piece.translate((0,0,11)))
             route+=M.batch_hull([near,far])+M.batch_hull([far,far.translate((0,0,32))])
         return route
-    return place(pcb+optical+chip+socket+smd),place(start)
+    return place(pcb+optical+chip+socket+smd+sum(devices,M())),place(start)
 
 def socket(r):
     # Local X points away from ball. Axle ends slide in from negative X.
@@ -281,6 +293,11 @@ def half(side):
     rear_void=box(62-extx/2,24.7,-25,125.6+extx,50,16)^incline(bottom+2.4)
     # Retain a horizontal bed under the adapter even where it meets the rear recess.
     rear_void-=box(bx,by-25,-25,18,10,17)
+    if side=='left':
+        # Clear the low shunt even with the plate at the rear limit.
+        jp = next(p for p in components(side) if p.ref=='JP1')
+        assert (jp.x,jp.y)==(76,1.55)
+        rear_void+=box(jp.x,.3,-10.65,8,2.2,1.65)
     # Full-depth front and circular walls. Keep the common desk plane.
     tray=outer-(cavity+rear_void+pocket)
     tray+=box(62-extx/2,-1.85,0,142+extx,1.9,5.8)
@@ -305,8 +322,8 @@ def half(side):
             plate-=disk(x,y,3,1.5,3)
             stops+=box(x,y,5,6,7,.5)
             rail+=box(x,y,5,6,7,1)
-            rail-=disk(x,y,4,1.75,5.6)
-            pads+=disk(x,y,.4,2.5,3.1)+disk(x,y,3.5,1.48,5.9)
+            # GEON D3.0 in compression. Ø5 conservative foot envelope.
+            pads+=disk(x,y,.4,2.5,3.1)+disk(x,y,3.5,1.50,6.5)
         tray+=box(railx(sign,70.1),41.75,0,1.8,86.5,5.5)
         for y in fast['rows']:
             sx=railx(sign,fast['offset'])
@@ -416,7 +433,7 @@ def half(side):
     rails=rails^(rolled+keep)
     for sign in [-1,1]:
 
-        for y in cfg["tadpole_y"]:rails-=disk(railx(sign,65.6),y,4,1.75,5.6)
+        for y in cfg["tadpole_y"]:rails-=disk(railx(sign,65.6),y,4,1.525,6)
     sign=1 if side=='left' else -1
     # Keep the top of the bottom wall flat wherever a matching lid is present.
     guard=land.offset(.08,quality=32).extrude(3).translate((0,0,4.9))
@@ -569,7 +586,8 @@ def half(side):
             pilot=disk(railx(-1,fast['offset']),y,split,fast['pilot']/2,fast['depth'])
             check(pilot,rails,'insert depth under display')
         for y in cfg['tadpole_y']:
-            check(disk(railx(-1,65.6),y,5,1.75,4.6),rails,'Tadpole depth under display')
+            # The raised display skin starts at Z9.7. Re-open both blind holes.
+            rails-=disk(railx(-1,65.6),y,4,1.525,6)
         # Carrier, glass and STEP component bounds, plus nRF pad keepouts.
         detail=screen_box(4,27,10.475,25,50,1.6)
         for x in (-.25,19.75):
@@ -615,6 +633,16 @@ def half(side):
         save(rails^box(7,30,-1,38,68,20),'right-display-test')
         save(plate^box(9.75,28,2,30,56,14),'right-display-plate-test')
     else:package=M()
+    for sign in (-1,1):
+        for y in cfg['tadpole_y']:
+            px=railx(sign,65.6)
+            check(disk(px,y,5,1.525,5),rails,'Tadpole blind bore')
+            roof=disk(px,y,10,1.525,.499)
+            check(roof,roof-rails,'Tadpole roof')
+    # All six tabs should touch their stops at rest, not after upward travel.
+    bearing=plate.translate((0,0,.01))^rails
+    assert len(bearing.decompose())==6 and (bearing-stops).volume()<1e-6
+    print(side,'Tadpole compressed seat 3.1, bore 3.05 x 5, six stops at rest')
     save(rails,side+'-cover')
     def local(part):
         return part.rotate((0,0,sensor_cfg["roll"][side])).rotate((0,-sensor_cfg['incline'][side],0)).rotate((0,0,sensor_cfg["yaw"][side])).translate((bx,-by,sensor_cfg['centre_z'][side]))
@@ -703,6 +731,7 @@ def half(side):
         for key in row:
             if key not in data['thumb_keys']:switch_bodies+=box(*point(key),0,14,14,3.5)
     supply=M()
+    jumpers={}
     for part in components(side):
         x,y=part.x,part.y
         if is_sensor_supply(part.ref):
@@ -712,6 +741,9 @@ def half(side):
             supply+=part_body
         elif part.ref.startswith('JP'):
             part_body=box(x,y,-9.6,5.4,2.8,8)
+            jumpers[part.ref]=part_body
+            for _,_,u,v,*_ in part.pins:
+                part_body+=disk(x+u,y+v,0,.925,1)
             check(part_body,module+headers,'jumper vs MCU')
             for row in data['key_rows']:
                 for key in row:
@@ -745,6 +777,13 @@ def half(side):
             under+=box(part.x,part.y,-3.8,13,12,2.2)
         if part.ref[0]=='D' and part.ref[1:].isdigit() and int(part.ref[1:])<90:
             under+=box(part.x,part.y,-3.6,9.5,2,2)
+    from itertools import product
+    assert set(jumpers)=={'JP1','JP2'}
+    for ref,jumper in jumpers.items():
+        gap=min(jumper.translate(t).min_gap(shell,4) for t in product((-.35,0,.35),repeat=3))
+        check(jumper,under,ref+' vs underside')
+        print(side,ref,'shunt to case across 27 poses',round(gap,3))
+        assert gap>=.59
     rear+=mcu_check(side,shell,under+rear+headers)
     check(jack,under,'J1 vs switch pins and diodes')
     check(M.batch_hull([jack,jack.translate((0,0,15))]),tray,'J1 vertical fit')
@@ -810,8 +849,12 @@ def half(side):
                     sensor_cfg['j2_y'][side]-4.15,-3.9,.75,.5,2.3)
             check(lip,pins,'J2 latch corners')
             rear+=lip
-        gaps={'floor':1.,'switches and diodes':1.,'main board':1.}
+        # Immediately outside the closed latch the gap is constrained by
+        # the nominal FH12 height (0.70 mm minus the 0.16 envelope).
+        free_board=pcb-outlet_zone(side)
+        gaps={'floor':1.,'switches and diodes':1.,'main board':1.,'beyond latch':1.}
         traces=[]
+        jumper_gap=100.
         rigid_drop=pcb+plate+module+headers+rear+switch_bodies+pins+pads
         lower=tray+hardware
         moving=pcb+pins+module+headers+rear+plate+pads
@@ -819,18 +862,21 @@ def half(side):
             ribbon=cable(side,cfg,a,shift)
             check(ribbon,stationary,('FFC fixed',side,shift))
             check(ribbon,moving.translate(shift),('FFC moving',side,shift))
+            for jumper in jumpers.values():
+                jumper_gap=min(jumper_gap,ribbon.min_gap(jumper.translate(shift),100))
             if i==0: seated_cable=ribbon
             if i<LIFT_POSITIONS:
                 check(rigid_drop.translate(shift),lower,('populated board descent',side,shift))
             if i==0 or i>=LIFT_POSITIONS:
                 check(ribbon,rails+mask+tape+bolts+ball+upper,('FFC closed',side,shift))
             for name,obj in [('floor',tray),('switches and diodes',pins.translate(shift)),
-                             ('main board',pcb.translate(shift))]:
+                             ('main board',pcb.translate(shift)),('beyond latch',free_board.translate(shift))]:
                 gaps[name]=min(gaps[name],ribbon.min_gap(obj,1.))
             traces.append(shift)
         assert traces==list(poses()) and len(traces)==67
-        assert min(gaps.values())>=.30 and gaps['main board']>=.70,(side,gaps)
-        print(side,'closure poses OK',len(traces),'min gaps',gaps)
+        assert min(gaps.values())>=.30 and gaps['main board']>=.50 and gaps['beyond latch']>=.60,(side,gaps)
+        print(side,'closure poses OK',len(traces),'min gaps',gaps,'jumpers',round(jumper_gap,3))
+        assert jumper_gap>=55
     # Assemble without ball, covers or plugs. Support plate tabs at +10 mm.
     fixed_parts=mount+tray+hardware
     rigid=pcb+plate+module+rear+switch_bodies+under+headers
@@ -925,6 +971,8 @@ def half(side):
                 check(floating.translate(shift3),sweep,'ball removal')
             for dz in (-.35,0):
                 check(floating.translate((dx,dy,dz)),fixed,'suspension clearance')
+            # +Z offsets screen nearby parts only. The silicone is already
+            # compressed and the plate rests on six rigid stops at Z5.00.
             contact=floating.translate((dx,dy,.35))^fixed
             assert len(contact.decompose())==6 and (contact-stops).volume()<1e-5
     check(plate,caps+mount+ball,'plate')

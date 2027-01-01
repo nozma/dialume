@@ -91,16 +91,31 @@ def check_board(side, bom):
     folder = root/'hardware'/side
     pcb = (folder/'dialume.kicad_pcb').read_text()
     with (folder/'parts.csv').open(encoding='utf-8-sig') as f:
-        refs = {row['Reference']: row['Value'] for row in csv.DictReader(f)}
+        rows = {r['Reference']: r for r in csv.DictReader(f)}
+        refs = {k: r['Value'] for k, r in rows.items()}
     board_parts = Counter()
     output = dict(read_output(side))
     pads = {k: Counter() for k in output}
     for s in pcb.splitlines():
         if s.startswith('(footprint '):
+            face = re.search(r'\(layer "([FB])\.Cu"\)', s)[1]
             cx, cy = map(float, re.search(r'\(at ([^ ]+) ([^)]+)\)', s).groups())
         elif s.startswith('(property "Reference"'):
             ref = s.split('"')[3]
             board_parts[ref] += 1
+            row = rows[ref]
+            assert abs(float(row['X_mm']) + 25 - cx) < 1e-5
+            assert abs(float(row['Y_mm']) + 25 - cy) < 1e-5
+            if ref.startswith(('TP','H')):
+                assert row['Mount_side']=='-'
+            else:
+                assert row['Mount_side']==face, (side,ref,face)
+                if side=='sensor':
+                    assert face==('B' if ref.startswith(('R','C')) else 'F')
+                elif ref in ('J1','J2','J4','JP1','JP2','U1','U4','U5','U6') or refs[ref]=='1N4148':
+                    assert face=='B', (side,ref)
+                elif ref.startswith(('SW','EC')) or ref in ('D91','J3','U2','U3','U7','U8','U9','U10','U11'):
+                    assert face=='F', (side,ref)
         elif s.startswith('(property "Value"'):
             assert refs[ref] == s.split('"')[3], (side, ref)
         elif s.startswith('(pad '):

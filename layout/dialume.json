@@ -17,7 +17,7 @@
     "part": "PMW3610DM-SUDU",
     "lens": "LM18-LSI",
     "connection": "FFC 6P 0.5mm",
-    "pcb_revision": "1C",
+    "pcb_revision": "1D",
     "connector_supply_v": 1.8,
     "power_pin": 1,
     "inclination_from_bottom_deg": {
@@ -315,7 +315,7 @@
       "usb": "rear, lift carrier clear of J3 before programming",
       "connector": "J3 1x6 at 2.54 mm pitch, 6604P-40G-121 on display, 6604S-40 on PCB with fitted insulating seat, TP14 GND",
       "case_extension_mm": 5.25,
-      "mechanical_revision": "1E.6",
+      "mechanical_revision": "1G",
       "plate_revision": "1E.6",
       "glass_radius_mm": 3.95,
       "ramp_y_mm": [

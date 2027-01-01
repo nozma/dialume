@@ -17,7 +17,10 @@ def sweep(side,a,steps=24):
     V=np.array([-sin(yaw),cos(yaw),0.])
     roll=radians(s['roll'][side])
     U,V=cos(roll)*U+sin(roll)*V,cos(roll)*V-sin(roll)*U
-    p=np.array([bx,-by,s['centre_z'][side]])+s["socket_offset"][side]*U+19.15*V-(cfg['ball_diameter'][side]/2+8.45)*np.cross(U,V)
+    # Hirose EDC3-150229-11, enlarged a. Nominal 0.55 + half 0.30,
+    # excluding solder lift. Closed latch extends 4.40 from PCB pad datum.
+    centre=s['ribbon']['centre_height_mm']
+    p=np.array([bx,-by,s['centre_z'][side]])+s["socket_offset"][side]*U+19.15*V-(cfg['ball_diameter'][side]/2+s['pcb_distance']+centre)*np.cross(U,V)
     w=s['ribbon']['width']/2
     pts=[p+np.array([-w,w])[:,None]*U]
     n=len(a)//4
@@ -45,7 +48,7 @@ def sweep(side,a,steps=24):
         V=sin(t)*A+cos(t)*D
         p=p+ds*V
         dist+=v+g+ds
-    target=np.array([s['j2_x'][side],-(s['j2_y'][side])+4.4,-2.65])
+    target=np.array([s['j2_x'][side],-(s['j2_y'][side])+4.4,-1.6-centre])
     p=p+a[-1]*V
     pts.append(p+np.array([-w,w])[:,None]*U)
     return np.array(pts),np.r_[p-target,U-[1,0,0],V-[0,-1,0]],dist+a[-1]
@@ -54,6 +57,9 @@ def cable(side,cfg,profile=None,shift=(0,0,0)):
     a=cfg['sensor']['bend_profiles'][side]
     if profile is not None:a=profile
     pts,e,l=sweep(side,a)
+    # At both ends pin 1 is at -U. Boards contact opposite faces.
+    assert np.allclose(pts[-1,1]-pts[-1,0], [cfg['sensor']['ribbon']['width'],0,0],atol=.006)
+    assert abs(cfg['sensor']['free_length'][side]+2*cfg['sensor']['ribbon']['insertion_mm']-{'left':50,'right':60}[side])<.001
     e[:3]-=shift
     rule=cfg['sensor']['ribbon']
     assert max(abs(e))<.002 and abs(l-cfg['sensor']['free_length'][side])<.01

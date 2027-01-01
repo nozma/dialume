@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 root=Path(__file__).resolve().parents[1]
 layout=json.loads((root/'layout/dialume.json').read_text())
 cfg=json.loads((root/'hardware/design.json').read_text())
-def uid(key): return str(uuid.uuid5(uuid.NAMESPACE_URL,'dialume/v1/'+side+'/'+key))
+def uid(side,key): return str(uuid.uuid5(uuid.NAMESPACE_URL,'dialume/v1/'+side+'/'+key))
 @dataclass
 class Part:
     ref:str
@@ -50,23 +50,34 @@ def sensor_parts():
     for ref,value,x,y,a,b in [
         ('R1', '51k', 2.4, 18.8, 'RESET', '1V8'),
         ('C1', '100n', 4.1, 18.8, '1V8', 'GND'),
-        ('C2', '100n', 13.6, 18.8, 'CP', 'CN'),
-        ('C3', '10n', 11.9, 18.8, 'VCP', 'GND'),
-        ('C4', '10u', 10.3, 18.8, 'VCP', 'GND'),
+        ('C2', '100n', 14.85, 9.94, 'CN', 'CP'),
+        ('C3', '10n', 14.85, 16.67, 'VCP', 'GND'),
+        ('C4', '10u', 13.35, 18.9, 'VCP', 'GND'),
         ('C5', '10n', 8.6, 18.8, 'LASERP', 'GND'),
-        ('C6', '100n', 7.0, 18.8, '1V8', 'GND'),
-        ('C7', '10u', 8.6, 21.8, '1V8', 'GND'),
+        ('C6', '100n', 14.85, 6.77, '1V8', 'GND'),
+        ('C7', '3u3', 5.0, 21.8, '1V8', 'GND'),
         ('C8', '1u', 6.7, 21.8, '1V8', 'GND'),
         ('R2', '47k', 10.7, 21.8, '1V8', 'CS'),
         ('R3', '47k', 12.4, 21.8, '1V8', 'SCLK'),
         ('R4', '47k', 14.1, 21.8, '1V8', 'SDIO'),
     ]:
-        p=add(ref,value+'-0402',x,y)
-        for i,n in enumerate([a,b]):p.pad(i+1,n,0,(-.5 if not i else .5),.55,.55,0)
+        large=ref in ('C4','C7')
+        p=add(ref,value+('-0805' if large else '-0402'),x,y)
+        for i,n in enumerate([a,b]):
+            if large:p.pad(i+1,n,0,(2*i-1)*.95,1.4,1.1,0)
+            else:p.pad(i+1,n,0,(2*i-1)*.5,.55,.55,0)
     return parts
 
 def is_sensor_supply(ref):
     return ref.startswith(('U','C','R')) and ref[1:].isdigit() and int(ref[1:])<(7 if ref[0]=='U' else 20) and int(ref[1:])>=(4 if ref[0]=='U' else 7)
+
+def on_back(side, part):
+    """Side of the component body, including hand-fitted through-hole parts."""
+    if side == 'sensor':
+        return part.ref not in ('U1', 'J2')
+    return (part.ref in ('U1', 'J1', 'J2', 'J4', 'JP1', 'JP2')
+            or part.value == '1N4148' or is_sensor_supply(part.ref))
+
 
 def supply_body(ref):
     # Component envelopes (mm), excluding the PCB land extension.
@@ -336,16 +347,25 @@ def generate(side,parts,folder):
         (folder/'dialume.kicad_pro').write_text(json.dumps({'board':{'design_settings':{'rules':{'min_clearance':0.18,'min_copper_edge_clearance':0.5,'min_track_width':0.2}}},'net_settings':{'classes':[{'name':'Default','clearance':0.18,'track_width':0.2,'via_diameter':0.7,'via_drill':0.35}],'meta':{'version':3}}},indent=2)+chr(10))
     for p in parts:
         pads=[];fanout=[]
-        back=(p.ref not in ('U1','J2')) if side=='sensor' else p.ref in ('J1','J2') or is_sensor_supply(p.ref)
+        back=on_back(side,p)
         layer='B' if back else 'F'
-        pcb.append(f'(footprint "Dialume:{p.value}" (layer "{layer}.Cu")(uuid "{uid(p.ref)}")(at {25+p.x} {25+p.y})')
+        pcb.append(f'(footprint "Dialume:{p.value}" (layer "{layer}.Cu")(uuid "{uid(side,p.ref)}")(at {25+p.x} {25+p.y})')
         pcb.append(f'(property "Reference" "{p.ref}" (at 0 0)(layer "F.SilkS") hide (effects(font(size 1 1)(thickness 0.15))))')
         pcb.append(f'(property "Value" "{p.value}" (at 0 0)(layer "F.Fab") hide (effects(font(size 1 1)(thickness 0.15))))')
         if p.ref=='R20':pcb.append('(attr smd dnp exclude_from_pos_files)')
         if p.ref.startswith('H'):pcb.append('(attr board_only exclude_from_pos_files exclude_from_bom)')
-        pcb.append(f'(path "/{uid("sch"+p.ref)}")')
+        pcb.append(f'(path "/{uid(side,"sch"+p.ref)}")')
         for num,n,x,y,w,h,d,label in p.pins:
-            if p.ref=='J3' and num=='4':
+            if side=='sensor' and n in ('CP','CN','VCP'):
+                # The pump network uses direct, wide B.Cu links, not grid routing.
+                route.append(f'-1 {p.x+x} {p.y+y} {w} {h} {2 if d else 1}')
+                if p.ref!='U1':
+                    src,=[pin for pin in parts[0].pins if pin[1]==n]
+                    a,b=round(parts[0].x+src[2],4),round(parts[0].y+src[3],4)
+                    c,e=round(p.x+x,4),round(p.y+y,4)
+                    route.append(f'-1 {(a+c)/2} {(b+e)/2} {abs(a-c)+.55} {abs(b-e)+.55} 1')
+                    fanout.append(f'(segment(start {25+a:.4f} {25+b:.4f})(end {25+c:.4f} {25+e:.4f})(width 0.55)(layer "B.Cu")(net {ids[n]}))')
+            elif p.ref=='J3' and num=='4':
                 # This row is outside the ground pours. Return TP14 to TP8 on B.Cu.
                 pts=[(p.x,p.y+y),(-2.40,11.65),(-2.40,8.87),(p.x,7.72)]
                 for (a,b),(c,e) in zip(pts,pts[1:]):
@@ -406,7 +426,7 @@ def generate(side,parts,folder):
             px=25+p.x-2.4; py=25+p.y+(1.9 if back else -1.9)
             pcb.append(f'(gr_circle(center {px} {py})(end {px+.22} {py})(stroke(width .15)(type default))(fill yes)(layer "{layer}"))')
         if side=='sensor':
-            if p.ref=='U1':txt('1',2.65,1.05);txt('1V8',9.2,17.96)
+            if p.ref=='U1':txt('1',2.65,1.05);txt('1V8',9.2,17.96);txt(layout['trackball_sensor']['pcb_revision'],12.6,22.3)
             continue
         if is_sensor_supply(p.ref):
             if p.ref.startswith('U'):
@@ -455,6 +475,10 @@ def generate(side,parts,folder):
         fine=[route[0]]
         for row in route[1:]:
             i,x,y,w,h,z=map(float,row.split())
+            # Include snap error at the two half-grid FH12 hold-downs.
+            if z==0 and w==1.8 and h==2.2:
+                w+=.10
+                h+=.10
             fine.append(f'{int(i)} {x*2} {y*2} {w*2} {h*2} {int(z)}')
         route=fine
     data='\n'.join(route)+'\n'
@@ -502,8 +526,9 @@ def generate(side,parts,folder):
         pro.write_text(json.dumps(setup,indent=2)+chr(10))
     (folder/'dialume.kicad_pcb').write_text('\n'.join(pcb)+'\n')
     with (folder/'parts.csv').open('w') as f:
-        w=csv.writer(f,lineterminator='\n');w.writerow(['Reference','Value','X_mm','Y_mm','Pin_Net'])
-        for p in parts:w.writerow([p.ref,p.value,p.x,p.y,' '.join(str(a[0])+':'+str(a[1] or 'NC') for a in p.pins if a[0])])
+        w=csv.writer(f,lineterminator='\n');w.writerow(['Reference','Value','X_mm','Y_mm','Pin_Net','Mount_side'])
+        for p in parts:w.writerow([p.ref,p.value,round(p.x,5),round(p.y,5),' '.join(str(a[0])+':'+str(a[1] or 'NC') for a in p.pins if a[0]),
+                                 '-' if p.ref.startswith(('TP','H')) else 'B' if on_back(side,p) else 'F'])
     print(side,len(parts),len(nets),'nets',len(run.stdout.splitlines()),'route elements')
 
 if __name__=='__main__':

@@ -1,5 +1,5 @@
 """A4 1:1 component templates for dry fitting."""
-from electronics import components,cfg,layout,root,edge,point,is_sensor_supply
+from electronics import components,cfg,layout,root,edge,point,on_back
 def main_template(side):
     """Print the two copper faces at 1:1 with the USB edge at the top."""
     width, height = cfg['pcb']
@@ -17,7 +17,7 @@ def main_template(side):
             return 105 + (width/2-x if back else x-width/2)
         def box(x, y, w, h, fill, stroke='none'):
             svg.append(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" fill="{fill}" stroke="{stroke}" stroke-width=".14"/>')
-        label(105, top-4, 'B.Cu    /    UNDERSIDE    /    J1, J2, U1' if back else 'F.Cu    /    KEY SIDE    /    '+('R20 UNPOPULATED' if side=='right' else 'EC1, EC2'), 3.5)
+        label(105, top-4, 'B.Cu    /    UNDERSIDE    /    U1, J1, J2, J4, JP1, JP2, 1N4148' if back else 'F.Cu    /    KEY SIDE    /    '+('R20 UNPOPULATED' if side=='right' else 'EC1, EC2'), 3.5)
         points=' '.join(f'{xx(x)},{top+y}' for x,y in edge(side))
         svg.append(f'<polygon points="{points}" fill="#f3f8f8" stroke="{ink}" stroke-width=".16"/>')
         if side=='left':
@@ -25,17 +25,19 @@ def main_template(side):
             svg.append(f'<circle cx="{xx(bx)}" cy="{top+by}" r="{cfg["ball_diameter"][side]/2}" fill="none" stroke="{alert}" stroke-width=".14"/>')
         for p in parts:
             x,y=xx(p.x),top+p.y
-            rear=p.ref in ('J1','J2') or is_sensor_supply(p.ref)
+            rear=on_back(side,p)
             if side=='left':
                 if not back and p.ref.startswith('EC'):
                     box(x,y,12.4,13.4,'none','#8297a7')
                     svg.append(f'<circle cx="{x}" cy="{y}" r="7.6" fill="none" stroke="{ink}" stroke-width=".14"/>')
                     label(x,y+.65,p.ref,2)
-                if back and p.ref.startswith('D') and p.ref!='D91':
-                    label(x,y+.6,p.ref+' K',1.45)
                 if back and p.ref=='J2':box(x,y-.95,8.6,5.9,'none','#8297a7')
                 if not back and not rear and p.ref.startswith(('U','R','C','Q','JP','D91')):
                     label(x,y+(2.2 if p.ref=='JP1' else -1.6),p.ref,1.45)
+            if back and p.value=='1N4148':
+                label(x,y+.48,p.ref+' K',1.35)
+            if back and p.ref in ('JP1','JP2','J4'):
+                label(x-2.54 if p.ref=='J4' else x,y+2.65,'17 16 G' if p.ref=='J4' else p.ref,1.4)
             if p.ref in ('H1','H2'):
                 svg.append(f'<circle cx="{x}" cy="{y}" r="2" fill="none" stroke="{alert}" stroke-width=".15"/>')
             if back and p.ref=='J1':
@@ -100,11 +102,15 @@ def sensor_template():
                         svg.append(f'<circle cx="{x}" cy="{y}" r="{zoom*dia/2}" fill="{fill}"/>')
                 elif back==(part.ref!='J2'):
                     svg.append(f'<rect x="{x-zoom*w/2}" y="{y-zoom*h/2}" width="{zoom*w}" height="{zoom*h}" fill="{color}"/>')
+            if zoom>1 and back and part.ref.startswith(('C','R')):
+                # Print between the mirrored lands on the enlarged drawing only.
+                x,y=xy(part.x,part.y)
+                text(x,y+.51,part.ref,1.55)
         if zoom>1:
             text(cx,y0+30,'8.6 × 17.1',3)
             text(cx,y0+35,'CUTOUT',2.5)
             text(cx,y0+height*zoom+6,'C1–C8   /   R1–R4' if back else 'U1   /   J2',3)
-    text(105,20,'DIALUME    /    SENSOR    /    REV 1C',5.5)
+    text(105,20,'DIALUME    /    SENSOR    /    REV 1D',5.5)
     text(105,29,'1.8 V ONLY     •     16 × 24 mm     •     A4 at 100%     •     FIT CHECK ONLY',3.3)
     for back,cx in [(False,62),(True,148)]:
         text(cx,44,'B.Cu   /   LENS' if back else 'F.Cu   /   PMW3610',3.7)

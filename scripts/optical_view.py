@@ -36,9 +36,9 @@ def render(side,closed):
     add('85c8e7',orient(tm.Trimesh(geom.vert_properties[:,:3],geom.tri_verts)))
     block('f4f2e2',s['socket_offset'][side],15.7,8.5,8.6,5.9,2.2)
     block('303746',s['socket_offset'][side],18.9,8.5,5.9,.5,2.2)
-    for part in components('sensor'):
-        if part.ref.startswith(('C','R')):
-            block('cf995b',part.x-8,part.y-6,5.5,.6,1,.6)
+    from sensor_fit import passives
+    for _,u,v,w,d,h in passives():
+        block('cf995b',u,v,5.8-h/2,w,d,h)
     for i in range(8):
         for x in (-5.35,5.35):block('c3c7ca',x,1.78*i-3.18+(.89 if x>0 else 0),5.65,.85,.85,.3)
     pts,_,_=sweep(side,s['bend_profiles'][side])
