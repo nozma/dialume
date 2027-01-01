@@ -1,0 +1,178 @@
+"""Feasibility envelopes only; run PYTHONPATH=scripts python scripts/pcba_fit.py."""
+from itertools import product,combinations
+import sys
+from manifold3d import OpType
+from mechanics import M, box,disk,cfg,components,link_hardware,optics,point,layout
+from mcu_fit import boxes
+from ball_trial import read,desk
+from electronics import rotate_xy,supply_body,is_sensor_supply,on_back
+from closure import cases,LIFT_POSITIONS
+from ffc import cable
+def dims(p):
+    # U12 is TSSOP-16 (SN74LVC138APWR). Include leads and mould clearance.
+    # Dimensions are design envelopes, not component measurements.
+    if p.ref=='U12':return (6.65,5.1,1.4)
+    if p.ref in ('U13','U14'):return (3.8,3.1,1.6)
+    if p.ref.startswith('L'):return (2.9,6,1.25) if p.value.endswith('-90') else (6,2.9,1.25)
+    if p.value.endswith('0402'):return (1.2,.7,.75)
+    if p.value.endswith('0603'):return (1.8,1,1)
+    if p.ref in ('U3','U8'):return (2.6,2.45,1.25)
+    # Semtech C81598 rev. dimensional limits 3.85 x 1.65 x 1.15.
+    if p.ref=='D91':return (2.5,1.5,1.7)
+    if p.ref.startswith('D'):return (4.1,1.85,1.55)
+    if p.ref in ('U2','Q1','U7','U9','U10','U11'):return (3.8,3.1,1.6)
+    if is_sensor_supply(p.ref):return supply_body(p.ref)
+    if p.ref in ('R30','R31','C30'):return (1.8,1,1)
+    if p.ref[0] in 'CR':return (2.5,1.5,1.7)
+def merge(items):return M.batch_boolean(list(items),OpType.Add)
+def socket(p,angle):
+    pads=[(-8.70,-3.85,-6.03,-1.23),(4.76,-6.39,7.44,-3.77),(-6.13,-4.94,-1.45,-.77),(-4.30,-6.86,4.90,-2.67),(-2.,-5.4,1.45,-2.5)]
+    shape=[]
+    for x1,y1,x2,y2 in pads:
+        u,v=rotate_xy((x1+x2)/2,(y1+y2)/2,angle)
+        w,d=rotate_xy(x2-x1,y2-y1,angle)
+        shape.append(box(p.x+u,p.y+v,-3.90,abs(w)+.24,abs(d)+.24,2.30))
+    u,v=rotate_xy(-4.17,-4.84,angle)
+    shape.append(disk(p.x+u,p.y+v,-3.9,2.14,2.30))
+    return merge(shape)
+
+def led_windows(side):
+    """Check the generated Edge.Cuts against package, switch and PCB pad geometry."""
+    import re
+    from electronics import edge
+    from rgb_board import window
+    from shapely.geometry import Point, Polygon, box as rectangle
+    from shapely.ops import unary_union
+    parts={p.ref:p for p in components(side)}
+    outline=Polygon(edge(side))
+    def rect(x,y,w,d):
+        return rectangle(x-w/2,y-d/2,x+w/2,y+d/2)
+    pads={}
+    for p in parts.values():
+        pads[p.ref]=unary_union([Point(p.x+u,p.y+v).buffer(w/2,quad_segs=64) if drill else
+                                rect(p.x+u,p.y+v,w,h) for _,_,u,v,w,h,drill,_ in p.pins])
+    nearest=[]
+    for p in parts.values():
+        if not p.ref.startswith('L'):continue
+        x,y=p.x,p.y
+        turn=p.value.endswith('-90')
+        w,h=(3.50,3.90) if turn else (3.90,3.50)
+        hole=rect(x,y,w-.8,h-.8).buffer(.4,quad_segs=64)
+        # Test the emitted arcs/segments; led_fit_board.py ties these to the KiCad file.
+        edges=[]
+        window(p,edges,[])
+        assert len(edges)==8
+        for piece in edges:
+            coords=re.findall(r'\((?:start|mid|end) ([-.\d]+) ([-.\d]+)\)',piece)
+            assert len(coords)==(3 if 'gr_arc' in piece else 2)
+            for a,b in coords:
+                assert hole.boundary.distance(Point(float(a)-25,float(b)-25))<1e-4
+        # 3.20 x 2.80 +/-0.10, plus 0.10 placement allowance per side.
+        body=rect(x,y,w-.4,h-.4)
+        assert hole.covers(body) and hole.boundary.distance(body)>.116
+        assert abs(hole.distance(pads[p.ref])-.30)<1e-5
+        footprint=hole.union(pads[p.ref])
+        assert outline.covers(footprint)
+        assert outline.boundary.distance(footprint)>.299
+        for name,pad in pads.items():
+            if name==p.ref:continue
+            nearest.append((hole.distance(pad),p.ref,name))
+        sw=parts['SW'+p.ref[1:]]
+        if sw.value=='GLP3-HS':
+            # Gateron KS-33B p.8 PCB layout, rotated 180 degrees.
+            aperture=rect(sw.x+.34,sw.y+5.15,4.60,2.20)
+            assert aperture.contains(Point(x,y).buffer(1.0))
+    print(side,'LED window to adjacent pad',min(nearest))
+    assert min(nearest)[0]>=.299
+
+def evaluate(s,full=False):
+    # All gaps saturate at 1 mm, a lower bound for larger clearances.
+    led_windows(s)
+    smd={}; oth={}; holes={}; faults=[]
+    for p in components(s):
+        x,y=p.x,p.y
+        if dims(p):
+            w,d,h=dims(p)
+            smd[p.ref]=box(x,y,-1.6-h,w,d,h)
+            if not on_back(s,p) and p.ref!='R20': faults.append((p.ref,'F.Cu'))
+            continue
+        if p.ref in ['J1','J2']:
+            if p.ref=='J1':oth[p.ref]=box(x,y,-7.2,6.6,13,5.6)+box(x,-.9,-7.2,5.5,2.5,5.6)
+            else:
+                oth[p.ref]=box(x,y-.95,-3.9,8.6,5.9,2.3)
+                for sign in (-1,1):oth[p.ref]+=box(x+sign*2.575,y-4.15,-3.9,.75,.5,2.3)
+        elif p.ref.startswith('JP'):oth[p.ref]=box(x,y,-9.6,5.4,2.8,8)
+        elif p.ref.startswith('H'):
+            oth[p.ref]=link_hardware(x,y)[2]
+        else:
+            for i,(num,net,dx,dy,w,d,dr,label) in enumerate(p.pins):
+                if not dr:continue
+                if not num and abs(dx)==5.08 and p.ref==cfg['three_pin_mx'][s]:continue
+                holes[f'{p.ref}.{i}']=disk(x+dx,y+dy,-3.8,w/2,2.2)
+    for i,(name,colour,x,y,z,w,d,h) in enumerate(boxes(s)):
+        oth[f'{name}{i}']=box(x,y,z,w,d,h)
+    print(s,'SMD count incl. R20 placeholder, excluding J1/J2',len(smd),'front:',faults,flush=True)
+    def gap(a,b,n,m):
+        g=a.min_gap(b,1)
+        if g<1e-5:
+            v=(a^b).volume()
+            if v>1e-6:
+                print('CLASH',s,n,m,g,'volume',v,(a^b).bounding_box(),flush=True);faults.append((n,m))
+        return (round(g,4),n,m)
+    near=[gap(a,b,n,m) for (n,a),(m,b) in combinations(smd.items(),2)]
+    for d in (oth,holes):
+        near.extend(gap(a,b,n,m) for n,a in smd.items() for m,b in d.items())
+    print('nearest',sorted(near)[:15],flush=True)
+    union=merge(smd.values())
+    tray=desk(read(s,'tray'),True)
+    cover=read(s,'cover')
+    shell=tray+cover
+    if s=='right':
+        from display_leads import parts
+        joint=merge(parts())
+        print('J3',gap(union,joint,s,'J3'))
+        for key,(x,y) in cfg['right_spacers']['xy_mm'].items():
+            driver=disk(x,y,-26.61,2,24)
+            print('driver',key,gap(union,driver,key,'driver'))
+    # Conservative approach envelopes from below with unit off the tray.
+    # Probe a 1.0 mm tip by its normal approach, only against SMD parts.
+    access={}
+    for p in components(s):
+        if p.ref.startswith(('EC','SW','TP','J3','J1')):
+            for i,(num,net,dx,dy,w,d,dr,label) in enumerate(p.pins):
+                if not num:continue
+                tool=disk(p.x+dx,p.y+dy,-20,.5,18.4)
+                access[p.ref+'.'+str(num)]=gap(union,tool,p.ref,num)
+    print('normal tip approach vs SMT',min(access.values()))
+    if s=='right':
+        print('C1 vs header',gap(smd['C1'],oth['Header2'],'C1','header'))
+    for n in (1,2):
+        jump=oth['JP'+str(n)]
+        print('JP',n,gap(union,jump,'smd',str(n)))
+    x,y=point(layout[s]['trackball'])
+    r=cfg['ball_diameter'][s]/2
+    board,lead=optics(s,r)
+    optic=(board+lead).translate((x,-y,cfg['floor']))
+    for name,target in [('shell',shell),('optics',optic)]:
+        gp=min((gap(union.translate(t),target,t,name) for t in product([-.35,0,.35],repeat=3)))
+        print(name,gp,flush=True)
+    if full:
+        from sensor_fit import verify
+        verify(s,tray,cover,read(s,'plate'))
+        # The cover is off during main board descent. The bare cover is
+        # lowered after the internal assembly is seated.
+        gl=[];gd=[];gc=[]
+        for i,(t,a) in enumerate(cases(s,cfg)):
+            moved=union.translate(t)
+            ribbon=cable(s,cfg,a,t)
+            gl.append(gap(moved,ribbon,t,'FFC'))
+            if i<LIFT_POSITIONS:gd.append(gap(moved,tray+optic,t,'insertion'))
+        for j in range(51):
+            gc.append(gap(union,cover.translate((0,0,.5*j)),j,'cover'))
+        assert (len(gl),len(gd),len(gc))==(67,41,51)
+        print('cover',len(gc),min(gc))
+        print('FFC',len(gl),min(gl),'insertion',len(gd),min(gd),flush=True)
+    return faults
+if __name__=='__main__':
+    faults=[evaluate(side,'--full' in sys.argv) for side in ('left','right')]
+    assert not any(faults),faults

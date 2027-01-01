@@ -18,6 +18,7 @@ functions = {
     'F_Cu.gtl': 'Copper,L1,Top', 'B_Cu.gbl': 'Copper,L2,Bot',
     'F_Mask.gts': 'Soldermask,Top', 'B_Mask.gbs': 'Soldermask,Bot',
     'F_Silkscreen.gto': 'Legend,Top', 'B_Silkscreen.gbo': 'Legend,Bot',
+    'F_Paste.gtp':'Paste,Top','B_Paste.gbp':'Paste,Bot',
     'Edge_Cuts.gm1': 'Profile,NP',
     'PTH.drl': 'Plated,1,2,PTH', 'NPTH.drl': 'NonPlated,1,2,NPTH',
 }
@@ -26,7 +27,7 @@ omit = ('TF.CreationDate', 'TF.ProjectId', 'Created by KiCad', '; DRILL file')
 
 def read_output(side):
     raw = root/'work/fab-check'/side
-    dest = root/'work/review-only'/side
+    dest = root/'manufacturing/gerber'/side
     expected = {'dialume-' + ext for ext in functions}
     assert {f.name for f in dest.iterdir()} == expected, (side, 'unexpected preview contents')
     job = json.loads((raw/'dialume-job.gbrjob').read_text())
@@ -42,6 +43,7 @@ def read_output(side):
         src = (raw/name).read_text().splitlines()
         lines = (dest/name).read_text().splitlines()
         assert lines == [s for s in src if not any(k in s for k in omit)], (side, name)
+        assert not re.search(r'(?i)creationdate|projectid|(?:19|20)\d\d-\d\d-\d\d|[\\/](?:home|users|private|volumes|tmp)[\\/]|[\w.+-]+@[\w.-]+\.[a-z]+', '\n'.join(lines)),name
         assert sum('TF.FileFunction,' + function in s for s in lines) == 1, name
         if ext.endswith('.drl'):
             assert 'METRIC' in lines and 'G90' in lines and lines[-1] == 'M30'
@@ -56,7 +58,7 @@ def read_output(side):
                 assert any(s.endswith('D01*') for s in lines) == (not empty)
                 assert empty or min(map(float, widths)) >= .15
             elif 'Profile' not in function:
-                yield ext.split('.')[0], flashes(lines, 'Mask' in ext)
+                yield ext.split('.')[0], flashes(lines, 'Mask' in ext or 'Paste' in ext)
 
 
 def flashes(lines, mask):
@@ -96,6 +98,8 @@ def check_board(side, bom):
     board_parts = Counter()
     output = dict(read_output(side))
     pads = {k: Counter() for k in output}
+    with (root/'manufacturing/pcba'/side/'CPL.csv').open() as f:
+        pick={r['Designator'] for r in csv.DictReader(f)}
     for s in pcb.splitlines():
         if s.startswith('(footprint '):
             face = re.search(r'\(layer "([FB])\.Cu"\)', s)[1]
@@ -112,10 +116,10 @@ def check_board(side, bom):
                 assert row['Mount_side']==face, (side,ref,face)
                 if side=='sensor':
                     assert face==('B' if ref.startswith(('R','C')) else 'F')
-                elif ref in ('J1','J2','J4','JP1','JP2','U1','U4','U5','U6') or refs[ref]=='1N4148':
-                    assert face=='B', (side,ref)
-                elif ref.startswith(('SW','EC')) or ref in ('D91','J3','U2','U3','U7','U8','U9','U10','U11'):
+                elif (ref.startswith('SW') and row['Value']=='MX-3305') or ref.startswith('EC') or ref=='J3':
                     assert face=='F', (side,ref)
+                else:
+                    assert face=='B', (side,ref)
         elif s.startswith('(property "Value"'):
             assert refs[ref] == s.split('"')[3], (side, ref)
         elif s.startswith('(pad '):
@@ -127,6 +131,11 @@ def check_board(side, bom):
                     if kind != 'np_thru_hole':
                         pads[face+'_Cu'][key] += 1
                     pads[face+'_Mask'][key] += 1
+                    if kind=='smd':
+                        assert ('.Paste' in s)==(ref in pick),(side,ref)
+                        if ref in pick:
+                            assert face=='B'
+                            pads[face+'_Paste'][key]+=1
         elif s.startswith('(via('):
             x, y, w = map(float, re.match(r'\(via\(at (\S+) ([^)]+)\)\(size ([^)]+)\)', s).groups())
             for face in 'FB':
@@ -140,6 +149,7 @@ def check_board(side, bom):
     for face in 'FB':
         mask = output[face+'_Mask']
         assert max(mask.values()) == 1
+        print(side,face,'paste openings',sum(output[face+'_Paste'].values()))
         gap = min(clearance(a,b) for a,b in combinations(mask, 2))
         assert gap >= 0.13 - 1e-6, (side, face, gap)
         print(f'{side} {face}: {sum(output[face+"_Cu"].values())} copper flashes, '
@@ -167,4 +177,4 @@ for item in ('6604P-40G-121', '6604S-40'):
     assert [row[2] for row in rows if row[1] == item] == ['1']
 for side, group in zip(sides, parts):
     check_board(side, group)
-print('27 preview files, solder mask, pad/via flashes and assembly BOM match')
+print('33 preview files, solder mask, pad/via flashes and assembly BOM match')

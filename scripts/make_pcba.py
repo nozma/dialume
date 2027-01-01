@@ -1,0 +1,66 @@
+"""Generate trial PCBA lists (not vendor-approved rotations). Run from the trial root."""
+import csv
+import argparse
+from electronics import *
+from collections import defaultdict
+# Angles are candidate orientations against the public EasyEDA component face,
+# not an assertion about JLC's pick-and-place machine library. Positive is CCW.
+# https://jlcpcb.com/help/article/pick-place-file-for-pcb-assembly
+# https://github.com/bennymeg/Fabrication-Toolkit/blob/master/plugins/process.py
+# The layouts encode the turn directly in pad coordinates. Board XY is still
+# from the top. Looking at the *component* side reverses the relative turn.
+def placement(side,p,code):
+    dx=dy=0
+    if p.value.startswith(('MX-HS-','GLP3-HS')):
+        turn=cfg['socket_rot'][side].get(p.ref,0)
+        dx,dy=rotate_xy(-.635,-3.81,turn)
+        angle=(-turn)%360
+    elif p.value.startswith('SK6803MINI-E-001-'):
+        turn=int(p.value.rsplit('-',1)[1])
+        if turn not in (0,90,180):raise ValueError((side,p.ref,turn))
+        angle=(-turn)%360
+    elif p.ref[0] in 'RC':
+        angle=270 if side=='sensor' else 0
+    else:
+        # Each row is tied to a specific footprint and part number. Do not
+        # silently use 0 for a substitute or a newly added polarized part.
+        angle={
+            'C81598':180,  # Cathode faces right when looking at the underside.
+            'C75547':90,
+            'C111738':90, 'C2869734':90, 'C2877863':0, 'C131941':0,
+            'C2867798':270 if side=='left' else 90,
+            'C7666':0, 'C7136368':90, 'C485077':90, 'C7843':0,
+        }[code]
+    return dx,dy,angle
+
+cli=argparse.ArgumentParser(description=__doc__)
+cli.add_argument('--output',type=Path,default=root/'manufacturing/pcba')
+output=cli.parse_args().output
+catalog={r['value']:r for r in csv.DictReader((root/'hardware/catalog.csv').open(encoding='utf-8-sig', newline=''))}
+for side in ('left','right','sensor'):
+    folder=output/side;folder.mkdir(parents=True,exist_ok=True)
+    rows=defaultdict(list);cpl=[];skip=[];packages={}
+    for p in components(side):
+        if p.ref.startswith(('TP','H')):continue
+        if p.ref=='R20':skip.append((p.ref,p.value,'DNP - do not bridge'));continue
+        if p.ref in ['J1','J2','U1','D91'] or not on_back(side,p) or not any(not a[6] and a[0] for a in p.pins):
+            skip.append((p.ref,p.value,'open jumper' if p.ref in ('JP1','JP2') else 'manual'));continue
+        part=catalog[p.value]
+        if not part['code'] or part['category']=='Unverified' or part['stock']=='0':
+            skip.append((p.ref,p.value,'source separately - verify footprint and rating'));continue
+        assert on_back(side,p)
+        dx,dy,rot=placement(side,p,part['code'])
+        # A rotated footprint is a placement variant of the same supplied part.
+        code=part['code']
+        package={'C5242955':'SK6803MINI-E-001','C41430893':'CPG151101S11-16'}.get(code,p.value)
+        spec=(part['mpn'],package,part['category'])
+        if packages.setdefault(code,spec)!=spec:raise ValueError((side,code,'inconsistent part metadata'))
+        rows[code].append(p.ref)
+        cpl.append((p.ref,f'{25+p.x+dx:.4f}mm',f'{-25-p.y-dy:.4f}mm','Bottom',rot))
+    def write(n,h,items):
+        with (folder/n).open('w',encoding='utf-8',newline='') as f:
+            w=csv.writer(f,lineterminator="\n");w.writerow(h);w.writerows(items)
+    write('BOM.csv',['Comment','Designator','Footprint','LCSC Part #'],[(packages[code][0],','.join(refs),packages[code][1],code) for code,refs in rows.items()])
+    write('CPL.csv',['Designator','Mid X','Mid Y','Layer','Rotation'],cpl)
+    write('manual.csv',['Ref','Value','Disposition'],skip)
+    print(side,len(cpl),'placements',len(rows),'types',sum(meta[2]=='Extended' for meta in packages.values()),'extended')

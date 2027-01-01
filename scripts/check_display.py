@@ -42,7 +42,7 @@ for file,items in {'dialume/config.h':['UART_TX_PIN GP8','UART_RX_PIN GP9','UART
 assert all(nets['U1'][str(i)]==value for i,value in [(4,'GND'),(5,'GND'),(16,'GND')])
 panel=json.loads((base/'layout/dialume.json').read_text())['right']['display']
 electrical=json.loads((base/'hardware/design.json').read_text())['display']
-assert panel['revision']=='1G'
+assert panel['revision']=='RGB'
 # Seeed carrier coordinates: X=103.50, origin (92.50,115.00).
 c=electrical['contact']
 assert c['type']=='6604P-40G-121' and c['socket']=='6604S-40' and c['pads']==[7,8,13,14,15,16]
@@ -73,7 +73,7 @@ print('J3, power branch, serial direction and default isolation checks passed')
 svg=['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 475" width="900" height="475">
 <rect width="900" height="475" fill="#edf3f3"/>
 <g font-family="sans-serif" fill="#173043">
-<text x="36" y="44" font-size="24" font-weight="bold">Dialume  /  Rev.1G  •     J3    /    6604P-40G-121 + 6604S-40    /    1 × 6</text>
+<text x="36" y="44" font-size="24" font-weight="bold">Dialume  /  RGB  •     J3    /    6604P-40G-121 + 6604S-40    /    1 × 6</text>
 <text x="36" y="74" font-size="16">Rear / USB edge up. View from the screen side through the board. Pin map only.</text>
 <rect x="35" y="104" width="238" height="300" rx="14" fill="#182e3f"/>
 <rect x="590" y="104" width="275" height="300" rx="14" fill="#19423f"/>
@@ -94,4 +94,5 @@ for i,(pad,net,desc,direction,color) in enumerate([
     if direction!='B':
         svg.append(f'<path d="M{x} {y} l{-11*s} -7 v14 Z" fill="{color}"/>')
 svg.append('''<text x="36" y="447" font-size="17" font-weight="bold" fill="#9a382f">Do not bridge 3V3 rails. Remove display from J3 before using its USB.</text></g></svg>''')
+(base/'images').mkdir(exist_ok=True)
 (base/'images/j3.svg').write_text('\n'.join(svg)+'\n')

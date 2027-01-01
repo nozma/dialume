@@ -1,10 +1,10 @@
-# Dialume ｜ 一体型カバー Rev.1G・右基板 Rev.1G
+# Dialume ｜ 一体型カバー Rev.1G・右基板 RGB
 
 **設計確認用。発注・実機通電は保留。** [Seeed Studio XIAO 1.47″ IPS Display（nRF52840 Plus）](https://wiki.seeedstudio.com/getting_started_1.47_inch_touch_display_nrf52840/) を仮採用。候補は [100004242](https://www.switch-science.com/products/11439)。XIAO は画面専用で、左右の RP2040、TRRS と PIO 半二重通信、PMW3610 と FFC、キー位置、球の位置・径、ベアリング、親指の Gateron LP 3.0 を維持する。無線・電池・SD カードは使わない。
 
 ![組み上がりの検討図](../images/angle-small.png)
 
-右主基板は Rev.1G。配線と表示の試験は [試作前レビュー](review.md) と [電圧予算](power.md) を参照。
+右主基板は RGB 版。配線と表示の試験は [試作前レビュー](review.md) と [電圧予算](power.md) を参照。
 
 <a id="3d-preview"></a>
 
@@ -20,9 +20,9 @@ HTML をダウンロードして WebGL 2 対応ブラウザで開く。右の液
 
 | 部分 | 使うデータ |
 | --- | --- |
-| 右主基板 | [Rev.1G KiCad](../hardware/right/dialume.kicad_pro)・[部品とピン](../hardware/right/parts.csv)・[表裏の原寸図](../hardware/right/fit.svg) |
+| 右主基板 | [RGB KiCad](../hardware/right/dialume.kicad_pro)・[部品とピン](../hardware/right/parts.csv)・[表裏の原寸図](../hardware/right/fit.svg) |
 | 右ケース | [機構一式](../mechanical/README.md)。right-cover Rev.1G と right-plate Rev.1E.6 を組み合わせる。試験片は right-display-test と right-display-plate-test。 |
-| 左主基板・ケース、左右のセンサー基板 | [左基板 Rev.1G](../hardware/left/)・[センサー子基板 Rev.1D](../hardware/sensor/) と [左ケース](../mechanical/README.md)。両側とも J2 の 1 番は **1.8 V 専用** |
+| 左主基板・ケース、左右のセンサー基板 | [左基板 RGB](../hardware/left/)・[センサー子基板 Rev.1D](../hardware/sensor/) と [左ケース](../mechanical/README.md)。両側とも J2 の 1 番は **1.8 V 専用** |
 | ファーム | [Vial-QMK](../firmware/dialume) を左右共通で使用。[表示用スケッチ](../firmware/touch/touch.ino) は XIAO 専用 |
 | 設計値 | [配置](../layout/dialume.json)・[配線と機構](../hardware/design.json) |
 
@@ -75,7 +75,7 @@ HTML をダウンロードして WebGL 2 対応ブラウザで開く。右の液
 
 ![液晶周辺の上面](../images/touch-small.png)
 
-- **左右の J1 は裏面に実装し、奥向きを維持する。** Rev.1D の表面実装基板と今回のケースは混用不可。位置は左 X=100、右 X=22.2、両方とも Y=6.4 mm。接点の左右を反転し、穴の前後と信号順を維持した。中央向きで画面と親指列の間に出す案は Y=62 mm のねじ座とプラグが重なるため採用しなかった。背面スロットは組立時に上から基板を落とし込める形。上部はカバー側の突起で閉じる。10 mm 角の直線プラグを 30 mm 奥から差す想定で、口元の中立時余裕は最小 1.0 mm。実物で先端長・絶縁部の径・挿し切り・電極順を無通電で確認する。
+- **左右の J1 は裏面に実装し、奥向きを維持する。**位置は左 X=100、右 X=22.2、両方とも Y=6.4 mm。接点の左右を反転し、穴の前後と信号順を維持した。中央向きで画面と親指列の間に出す案は Y=62 mm のねじ座とプラグが重なるため採用しなかった。背面スロットは組立時に上から基板を落とし込める形。上部はカバー側の突起で閉じる。10 mm 角の直線プラグを 30 mm 奥から差す想定で、口元の中立時余裕は最小 1.0 mm。実物で先端長・絶縁部の径・挿し切り・電極順を無通電で確認する。
 
 ![背面から見た右ユニット、左がUSB、右がTRRS](../images/jack-small.png)
 
@@ -87,7 +87,7 @@ HTML をダウンロードして WebGL 2 対応ブラウザで開く。右の液
 
 ![J3 の端子対応](../images/j3.svg)
 
-**右主基板 Rev.1G、右プレート Rev.1E.6・右上カバー Rev.1G を組み合わせる。** J3 は 2.54 mm ピッチの丸ピン 6 極。主基板上面にメス、表示基板裏にオスをはんだ付けする。奥（USB 側）が 1 番。裏面から見ると左右が反転する。
+**右主基板 RGB、右プレート Rev.1E.6・右上カバー Rev.1G を組み合わせる。** J3 は 2.54 mm ピッチの丸ピン 6 極。主基板上面にメス、表示基板裏にオスをはんだ付けする。奥（USB 側）が 1 番。裏面から見ると左右が反転する。
 
 | J3 | 表示基板 | 右主基板 |
 | --- | --- | --- |

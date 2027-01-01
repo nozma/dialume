@@ -49,9 +49,9 @@ def render(side,closed):
     box('f4f2e2',[s['j2_x'][side],-(s['j2_y'][side])+.95,-2.75],[8.6,5.9,2.3])
     box('303746',[s['j2_x'][side],-s['j2_y'][side]+4.15,-2.75],[5.9,.5,2.3])
     def stl(name):return tm.load(root/'mechanical'/(side+'-'+name+'.stl'))
-    tray=stl('tray').apply_translation([0,78,0])
-    tray.apply_transform(tm.transformations.rotation_matrix(radians(-2),[1,0,0]))
-    add('384b61',tray.apply_translation([0,-78,-12.8]))
+    tray=stl('tray').apply_translation([0,cfg["seat_y"],0])
+    tray.apply_transform(tm.transformations.rotation_matrix(radians(-cfg["tilt_deg"]),[1,0,0]))
+    add('384b61',tray.apply_translation([0,-cfg["seat_y"],cfg["floor"]-cfg["seat_thickness"]]))
     if closed:
         for a,t in zip(s['az'][side][:2],s['bearing_deg'][side][:2]):
             a=radians(a)
@@ -70,6 +70,9 @@ def render(side,closed):
         tm.util.concatenate(items).export(path)
         scene[k]={'type':'ply','filename':str(path),'face_normals':True,'bsdf':{'type':'diffuse','reflectance':{'type':'rgb','value':[(b/255)**2.2 for b in bytes.fromhex(k)]}}}
     pic=np.array(mi.render(mi.load_dict(scene),spp=20))
-    Image.fromarray(np.uint8(np.clip(pic,0,1)**(1/2.2)*255)).save(out/f'{side}-{closed}.png')
+    image=Image.fromarray(np.uint8(np.clip(pic,0,1)**(1/2.2)*255))
+    image.save(out/f'{side}-{closed}.png')
+    if not closed:
+        image.save(root/'images'/'rev1'/f'{side}-ffc.png')
 for closed in (False,True):
     for side in ('left','right'):render(side,closed)

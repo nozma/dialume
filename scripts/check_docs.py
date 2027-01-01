@@ -12,7 +12,7 @@ def anchors(text):
     return ids
 
 
-files = [Path("README.md"), *Path("docs").glob("*.md"), Path("mechanical/README.md"), Path("docs/checklist.html")]
+files = [Path("README.md"), *Path("docs").glob("*.md"), Path("manufacturing/README.md"), Path("mechanical/README.md"), Path("docs/checklist.html")]
 links = sections = 0
 errors = []
 for source in files:

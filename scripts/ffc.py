@@ -8,6 +8,13 @@ from manifold3d import Manifold as M, OpType
 from math import sin,cos,radians
 from electronics import cfg,point,layout
 
+def exit_limit(side,rule,length_delta):
+    # The left socket shortens the straight near the sensor. A 7.5 mm
+    # stiffener extends 3.1 mm beyond the 4.4 mm insertion.
+    if side=='left':
+        return rule['short_exit_sensor'] if length_delta<0 else 4.8
+    return rule['min_exit_sensor']
+
 def sweep(side,a,steps=24):
     s=cfg['sensor']
     bx,by=point(layout[side]['trackball'])
@@ -65,8 +72,8 @@ def cable(side,cfg,profile=None,shift=(0,0,0),length_delta=0.):
     rule=cfg['sensor']['ribbon']
     assert max(abs(e))<.002 and abs(l-cfg['sensor']['free_length'][side]-length_delta)<.01
     assert min(a[2::4])>=rule['min_radius'] and min(a[3::4])>=0
-    exit_key='short_exit_sensor' if side=='left' and length_delta<0 else 'min_exit_sensor'
-    assert a[3]>=rule[exit_key] and a[-1]>=rule['min_exit_main']
+    limit=exit_limit(side,rule,length_delta)
+    assert a[3]>=limit and a[-1]>=rule['min_exit_main']
     # Both edges of this developable strip must have the specified length.
     # Chordal approximation slightly underestimates curved intervals.
     lengths=np.linalg.norm(np.diff(pts,axis=0),axis=2).sum(axis=0)

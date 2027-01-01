@@ -61,7 +61,7 @@ def verify_mx(poly,side):
     """Every main switch needs its own closed cutout, including left SW13."""
     holes = [sh.Polygon(ring) for ring in poly.interiors]
     for switch in components(side):
-        if switch.value != 'MX-1U':
+        if not switch.value.startswith('MX-'):
             continue
         x,y = switch.x,-switch.y
         opening = sh.box(x-7.05,y-7.05,x+7.05,y+7.05)

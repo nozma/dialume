@@ -11,25 +11,26 @@ def draw(side):
     root=e.uid(side,'root')
     folder=e.root/'hardware'/side
     parts=[p for p in e.components(side) if not p.ref.startswith('H')]
-    revision='1G - DEV-18288' if side!='sensor' else '1D - PROTOTYPE'
+    revision='RGB - DEV-18288' if side!='sensor' else '1D - PROTOTYPE'
     prefix=f'(kicad_sch(version 20231120)(generator "dialume")(uuid "{root}")(paper "A2")(title_block(title "Dialume / {side}")(rev "{revision}"))'
-    if side!="sensor":prefix=prefix.replace('(paper "A2")','(paper "A1")')
+    if side!="sensor":prefix=prefix.replace('(paper "A2")','(paper "A0")')
     symbols={}
     sheet=[]
     def note(x,y,s,h=2):
         sheet.append(f'(text "{s}" (exclude_from_sim no)(at {x} {y} 0){fx(h,"(justify left)")}(uuid "{e.uid(side,s)}"))')
-    note(18,17,'DIALUME   /   '+side.upper()+'   /   REV '+revision[:2],3)
+    note(18,17,'DIALUME   /   '+side.upper()+'   /   REV '+revision.split()[0],3)
     if side=='sensor':
-        note(18,26,'PMW3610 / LM18-LSI  |  1V8 ONLY / left 1G / right 1G  |  verify supply timing and cable orientation before power')
+        note(18,26,'PMW3610 / LM18-LSI  |  1V8 ONLY / left RGB / right RGB  |  verify supply timing and cable orientation before power')
     else:
         note(18,26,'ONE USB ONLY. TRRS: T=DATA, R1=R to L, R2=L to R, S=GND. Power off to connect. JP1/JP2 open for test.',1.6)
         note(18,36,'01    RP2040  /  LINK  /  SENSOR')
-        note(18,147,'DEV-18288    U1 pads 2-13: J3.12-1   /   15-26: J4.1-12.   Dialume J4: Qwiic GND / GP16 / GP17, insulate 3V3.',1.6)
+        note(18,147,'DEV-18288    U1 pads 2-13: J3.12-1   /   15-26: J4.1-12.   Evaluation only. U12 drives R0 through R7.',1.6)
         note(18,159,'02    SWITCH MATRIX   /   COL2ROW   /   DIODE K TO ROW')
         note(18,380,'03    J1 BACK / ENCODER PUSH SWITCHES' if side=='left' else '03    J1 BACK / XIAO / R20 OPEN - NO USB ON DISPLAY / J3: TP7 TP8 TP13 TP14 TP15 TP16')
         note(18,434,'04    SENSOR POWER AND LEVEL SHIFT  /  BOTTOM  /  1V8 ONLY')
         note(18,551,'J2 PIN 1 = 1V8 ONLY. NEVER CONNECT A 3V3 SENSOR HARNESS OR A PREVIOUS BOARD REVISION.',1.8)
         note(18,562,'C14: LEFT 220 nF / RIGHT 2.2 uF. U6: 1DIR HIGH, 2DIR SELECTS SDIO. BOTH OUTPUT ENABLES ACTIVE LOW.',1.8)
+    rgb=0
     astro=0
     extra=0
     supply=0
@@ -43,6 +44,9 @@ def draw(side):
             else:
                 x,y=370+85*(supply%5),465+34*(supply//5)
                 supply+=1
+        elif ref.startswith('L') or ref in ('U12','U13','U14') or (ref[0] in 'RC' and int(ref[1:])>=30):
+            x,y=80+96*(rgb%11),600+41*(rgb//11)
+            rgb+=1
         elif ref.startswith('EC'):x,y=55+(int(ref[-1])-1)*110,400
         elif ref in ('U7','U8','U9','U10','U11') or (ref[0] in 'RC' and 20<=int(ref[1:])<=29):
             k=astro
@@ -56,6 +60,7 @@ def draw(side):
             pair=[k for k in parts if k.ref in ['SW'+str(idx),'D'+str(idx)]]
             r=int(next(k.pins[0][1][1:] for k in pair if k.ref[0]=='D'))
             c=int(next(a[1][1:] for k in pair for a in k.pins if a[1] and a[1].startswith('C'))) if len(pair)>1 else 5
+            c=c%3+3*(r%2);r//=2
             x,y=48+94*c,176+50*r+int(diode)*20
         else:
             x,y=(133+87*(extra%5),59+33*(extra//5)) if side=='sensor' else (117+73*(extra%7),54+27*(extra//7))
@@ -76,8 +81,8 @@ def draw(side):
             dx=(width+5.08)*sign
             dy=(half-1-2*(j%half))*2.54
             kind='passive'
-            if ref in ('U1','J4') and n and side!='sensor':
-                if n in ['R0','R1','R2','R3','SCLK','CS','DIR','OE_N','DTX','XREQ','XARM']:kind='output'
+            if ref in ('U1','U12') and n and side!='sensor':
+                if (ref=='U1' and n in ('RA','RB','RC','LED_DATA','LED_EN')) or n in ['R0','R1','R2','R3','R4','R5','R6','R7','SCLK','CS','DIR','OE_N','DTX','XREQ','XARM']:kind='output'
                 elif n in ('SDIO','LINK'):kind='bidirectional'
                 elif n not in ('GND','RAW','3V3'):kind='input'
             pins.append(f'(pin {kind} line (at {dx} {dy} {0 if sign<0 else 180})(length 5.08)(name "{label}"{fx()})(number "{num}"{fx()}))')

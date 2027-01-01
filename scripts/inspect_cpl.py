@@ -1,0 +1,287 @@
+"""Independent Dialume trial BOM/CPL audit. No file generation, upload, or vendor rotation approval."""
+import csv
+from math import isclose
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+CATALOG = ROOT / 'hardware/catalog.csv'
+SIDES = ('left','right','sensor')
+BOM_FIELDS = ['Comment','Designator','Footprint','LCSC Part #']
+CPL_FIELDS = ['Designator','Mid X','Mid Y','Layer','Rotation']
+
+def require(condition,*detail):
+    if not condition:
+        raise ValueError(detail)
+
+def rows(path, header=None):
+    with path.open(encoding='utf-8-sig',newline='') as stream:
+        reader=csv.DictReader(stream)
+        if header:
+            require(reader.fieldnames==header,path.name,'columns',reader.fieldnames)
+        return list(reader)
+
+def table(path,header=None):
+    result={}
+    for row in rows(path,header):
+        require(None not in row and all(v is not None for v in row.values()),path.name,'invalid fields')
+        refs=row['Designator'].split(',')
+        require(header!=CPL_FIELDS or len(refs)==1,path.name,'multiple placements')
+        for ref in refs:
+            ref=ref.strip()
+            require(re.fullmatch(r'[A-Z]+[1-9]\d*',ref) and ref not in result,path.name,'duplicate or invalid reference',ref)
+            result[ref]=row
+    return result
+
+def pads(block):
+    data={}
+    for line in block.splitlines():
+        if not line.startswith('(pad ') or ' smd ' not in line: continue
+        match=re.match(r'\(pad "([^"]+)" smd rect\(at (\S+) ([^)]+)\)\(size (\S+) ([^)]+)\)\(layers "([FB])\.Cu"(?: "\6\.Paste")? "\6\.Mask"\)',line)
+        require(match,'SMD pad format/stackup mismatch',line)
+        key,x,y,w,h,face=match.groups()
+        require(key not in data,'duplicate pad',key)
+        net=re.search(r'\(net \d+ "([^"]+)"\)',line)
+        data[key]=(float(x),float(y),float(w),float(h),face,net[1] if net else '')
+    return data
+
+def led_order(side):
+    # Read the firmware's actual lookup table rather than duplicating the routed chain.
+    text=(ROOT/'firmware/dialume/dial_led_map.h').read_text()
+    matrix=re.findall(r'\{([\d,\sNO_LED]+)\}',text)[:8]
+    offset=0 if side=='left' else 20
+    rows=matrix[:4] if side=='left' else matrix[4:]
+    require(len(rows)==4 and all(len(r.split(','))==6 for r in rows),side,'firmware LED matrix')
+    wired=[(int(v)-offset,2*r+c//3,c%3) for r,row in enumerate(rows)
+           for c,v in enumerate(row.split(',')) if v.strip()!='NO_LED']
+    count=20 if side=='left' else 18
+    require(sorted(i for i,_,_ in wired)==list(range(count)),side,'firmware LED coverage')
+    return wired
+
+# Public EasyEDA component-face CAD, dimensions in mm, X right and Y down.
+# https://easyeda.com/api/products/C5242955/components?version=6.4.19.5
+# Query by the corresponding LCSC code. These are library pin-1 vectors
+# from package center, independent of the generator and its angle table.
+# Confirm JLC's machine-specific zero and cathode marks in placement review.
+LIBRARY_PIN1={
+    'C5242955':(-2.800,.750), 'C41430893':(-6.725,-1.270),
+    'C81598':(-1.735,0), 'C75547':(1.235,.950),
+    'C111738':(-.950,1.149), 'C2869734':(-.650,1.100),
+    'C2877863':(1.100,.950), 'C131941':(1.350,.950),
+    'C2867798':(-2.275,2.866), 'C485077':(-2.275,2.866),
+    'C7666':(1.300,.950), 'C7136368':(-.950,1.200),
+    'C7843':(1.350,.950),
+}
+
+def bottom_angles(side,ref,code,lands,mid=(0.,0.)):
+    # Mirror left/right once to see the mounted underside with USB edge up.
+    x,y=lands['1'][:2]
+    target=(mid[0]-x, y-mid[1])
+    u,v=LIBRARY_PIN1[code]
+    allowed=[]
+    for angle in range(0,360,90):
+        # Pad lengths differ from the library, e.g. the custom SOT-23 toe.
+        # The board geometry itself is checked exactly by verify_pattern.
+        if max(abs(u-target[0]),abs(v-target[1]))<.21:
+            allowed.append(angle)
+        u,v=v,-u
+    require(len(allowed)==1,side,ref,'unknown component-face pin 1',code,target)
+    return tuple(allowed)
+
+def verify_pattern(side,ref,val,lands):
+    # Bottom placement, viewed from the board top, as drawn in KiCad (+Y down).
+    # Compare positive-Y-down pad geometry against reference package orientations.
+    # Sensor RC bodies are unpolarized and stand vertically on the board.
+    def pin(k,x,y,w,h,net=None):
+        actual=lands[str(k)]
+        require(all(isclose(a,b,abs_tol=1e-5) for a,b in zip(actual[:4],(x,y,w,h))),side,ref,k,'pad geometry',actual)
+        if net is not None: require(actual[5]==net,side,ref,k,'net',net,actual[5])
+    def count(n):
+        require(len(lands)==n,side,ref,'pad count',len(lands),n)
+    if ref[0] in 'RC':
+        count(2)
+        sep,w,h={'0402':(.5,.55,.55),'0603':(.8,.85,.95),'0805':(.95,1.1,1.4)}[val[-4:]]
+        if side!='sensor' and val=='100nF-0402': sep,w,h=.50,.56,.62
+        if side!='sensor':
+            power={
+                'R30':('47k-0603','RA','GND'), 'R31':('47k-0603','RB','GND'),
+                'R32':('47k-0603','RC','GND'), 'R33':('47k-0603','LED_EN','GND'),
+                'R34':('470R-0603','LED_BUF','LED0'),
+                'C30':('100nF-0603','3V3','GND'), 'C31':('1uF-0603','RAW','GND'),
+                'C32':('4n7-0603','LED_CT','GND'), 'C33':('100nF-0603','3V3','GND'),
+                'C34':('100nF-0603','VLED','GND'),
+            }.get(ref)
+            if ref.startswith('C') and int(ref[1:])>100:power=('100nF-0402','VLED','GND')
+            if power:require((val,lands['1'][5],lands['2'][5])==power,side,ref,'RGB passive',power)
+        for k,dx in enumerate((-sep,sep),1):
+            if side=='sensor': pin(k,0,dx,h,w)
+            else: pin(k,dx,0,w,h)
+        return (90,270) if side=='sensor' else (0,180)
+    if ref.startswith('L'):
+        count(4)
+        order=led_order(side)
+        i,_,_=order[int(ref[1:])-1]
+        angle={(2.85,.75):0,(.75,-2.85):90,(-2.85,-.75):180}[lands['1'][:2]]
+        require(val==f'SK6803MINI-E-001-{angle}',side,ref,'LED footprint')
+        out=f'LED{i+1}' if i+1<len(order) else None
+        if out is None:require(lands['4'][5].startswith('unconnected-'),side,ref,'DOUT end')
+        for k,(x,y,net) in enumerate(((2.85,.75,'GND'),(2.85,-.75,f'LED{i}'),(-2.85,-.75,'VLED'),(-2.85,.75,out)),1):
+            w,h=1.20,.82
+            if angle==90:x,y,w,h=y,-x,h,w
+            if angle==180:x,y=-x,-y
+            pin(k,x,y,w,h,net)
+        return None
+    if ref=='D91':
+        count(2)
+        pin(1,-1.05,0,.8,.65,'DATA')
+        pin(2,1.05,0,.8,.65,'GND')
+        return (0,180)
+    if ref[0]=='D':
+        count(2)
+        require(val=='1N4148W' and re.fullmatch('R[0-7]',lands['1'][5]),side,ref,'diode cathode')
+        pin(1,-1.55,0,1.5,1.2,'R6' if ref=='D92' else None)
+        pin(2,1.55,0,1.5,1.2,'C2' if ref=='D92' else 'K'+ref[1:])
+        return None
+    if ref=='Q1':
+        count(3)
+        pin(1,-.95,-1.05,.7,1.1,'3V3')
+        pin(2,.95,-1.05,.7,1.1,'TEST')
+        pin(3,0,1.05,.7,1.1,'BUS')
+        return None
+    if ref=='J2':
+        count(8)
+        nets=('1V8','SCK_L','SD_L',None,'CS_L','GND')
+        for k,net in enumerate(nets,1):pin(k,(k-3.5)*.5,1.85,.3,1.3,net)
+        pin('MP1',-3.15,-1.4,1.8,2.2)
+        pin('MP2',3.15,-1.4,1.8,2.2)
+        return (0,)
+    pin_nets={
+        'U2': 'VIN GND VIN - ILIM TX5',
+        'U3': 'RX5 GND VIN - GND VIN',
+        'U4': '3V3 GND 3V3 - RAW1V8',
+        'U5': 'RAW1V8 GND ON_DELAY CT 1V8 1V8',
+        'U6': '3V3 3V3 DIR SCLK CS SDIO UNUSE_A GND GND UNUSE_B SD_L CS_L SCK_L OE_N OE_N 1V8',
+        'U7': 'XF GND XON - XIL XD',
+        'U8': 'XD GND X5 - GND X5',
+        'U9': '3V3 GND DTX XRX X3 X3',
+        'U10': 'X3 GND XTX DRX 3V3 3V3',
+        'U11': 'XREQ XARM GND XON 3V3',
+        'U12': 'RA RB RC GND GND 3V3 R7 GND R6 R5 R4 R3 R2 R1 R0 3V3',
+        'U13': 'RAW GND LED_EN LED_CT VLED VLED',
+        'U14': '3V3 GND LED_DATA LED_BUF 3V3 VLED',
+    }[ref].split()
+    count(len(pin_nets))
+    if ref=='U6': dx,pitch,w,h=2.9,.65,1.5,.4
+    elif ref=='U12': dx,pitch,w,h=2.85,.65,1.5,.4
+    elif ref in ('U3','U8'): dx,pitch,w,h=1.1,.65,.9,.4
+    else: dx,pitch,w,h=1.3,.95,(1.15 if ref in ('U4','U5','U13','U14') else 1.1),.6
+    half=(len(pin_nets)+1)//2
+    flip=-1 if side=='left' and ref=='U6' else 1
+    for k,net in enumerate(pin_nets,1):
+        j=k-1 if k<=half else len(pin_nets)-k
+        if len(pin_nets)==5 and k==4:j=2  # empty center pad on the two-pin edge
+        pos=(-dx if k<=half else dx)*flip,((half-1)/2-j)*pitch*flip
+        if net=='-':require(lands[str(k)][5].startswith('unconnected-'),side,ref,k,'unexpected net')
+        pin(k,*pos,w,h,net if net!='-' else None)
+    return None
+
+def board(side):
+    catalog={r['value']:r['code'] for r in rows(CATALOG)}
+    design=ROOT/'hardware'/side
+    pcb=(design/'dialume.kicad_pcb').read_text()
+    active={}
+    nets={}
+    for block in pcb.split('\n(footprint ')[1:]:
+        block=block.split('\n)\n',1)[0]
+        ref=re.search(r'\(property "Reference" "([^"]+)"',block)[1]
+        val=re.search(r'\(property "Value" "([^"]+)"',block)[1]
+        lands=pads(block)
+        nets[ref]={num:net for num,net in re.findall(r'^\(pad "([^"]+)" .*?\(net \d+ "([^"]+)"\)',block,re.M)}
+        for line in block.splitlines():
+            if line.startswith('(pad ') and ' smd ' in line:
+                require(('.Paste"' in line)==(ref not in ('D91','R20','J1','J2')),side,ref,'solder paste mismatch')
+        if ref=='R20':
+            require(' dnp exclude_from_pos_files' in block,side,'R20 DNP flag')
+            continue
+        if not lands or ref=='J1' or (ref=='J2' and side=='sensor'):continue
+        head=block.splitlines()[0]
+        require('(layer "B.Cu")' in head and all(p[4]=='B' for p in lands.values()),side,ref,'not bottom')
+        require(' dnp ' not in block and 'exclude_from_pos_files' not in block,side,ref,'DNP')
+        x,y=map(float,re.search(r'\(at (\S+) ([^)]+)\)$',head).groups())
+        model=pads((design/'Dialume.pretty'/(val+'.kicad_mod')).read_text())
+        require(model.keys()==lands.keys(),side,ref,'footprint pin map')
+        for k,(u,v,w,h,face,_) in model.items():
+            require(face=='F' and lands[k][:4]==(u,-v,w,h),side,ref,k,'backside mirror mismatch')
+        if val.startswith(('MX-HS-','GLP3-HS')):
+            pat=[(6.09,-5.08),(-5.08,-6.09),(-6.09,5.08)]
+            rot=pat.index(lands['1'][:2])*90
+            require((val==f'MX-HS-{rot}' or (val=='GLP3-HS' and rot==0)),side,ref,'socket angle')
+            mid=[(a+b)/2 for a,b in zip(lands['1'][:2],lands['2'][:2])]
+            angles=bottom_angles(side,ref,catalog[val],lands,mid)
+            active[ref]=(val,x+mid[0],-y-mid[1],angles)
+        else:
+            angles=verify_pattern(side,ref,val,lands)
+            if angles is None:angles=bottom_angles(side,ref,catalog[val],lands)
+            active[ref]=(val,x,-y,angles)
+    if side!='sensor':
+        for i,(_,r,c) in enumerate(led_order(side),1):
+            require(nets[f'D{i}']['1']==f'R{r}' and nets[f'SW{i}']['1']==f'C{c}' and
+                    nets[f'SW{i}']['2']==f'K{i}',side,i,'firmware matrix mismatch')
+            require(f'L{i}' in active and f'C{100+i}' in active,side,i,'missing LED or bypass')
+        for num,net in [(8,'RA'),(9,'RB'),(23,'RC'),(19,'LED_EN'),(24,'LED_DATA'),(20,'C2'),(21,'C1'),(22,'C0')]:
+            require(nets['U1'][str(num)]==net,side,num,'RP2040 signal mismatch')
+        require(('D92' in active)==(side=='right'),side,'identification diode mismatch')
+    require(len(active)=={'left':124,'right':138,'sensor':12}[side],side,'unexpected number of SMD footprints',len(active))
+    return active
+
+def inspect(side,active,catalog,pcba):
+    require({f.name for f in pcba.iterdir()}=={'BOM.csv','CPL.csv','manual.csv'},side,'unexpected output files')
+    bom=table(pcba/'BOM.csv',BOM_FIELDS)
+    codes=[b['LCSC Part #'] for b in rows(pcba/'BOM.csv')]
+    require(len(set(codes))==len(codes),side,'split purchasing row for one part number')
+    cpl=table(pcba/'CPL.csv',CPL_FIELDS)
+    require(bom.keys()==cpl.keys(),side,'BOM/CPL mismatch',sorted(bom.keys()^cpl.keys()))
+    require(not (cpl.keys()-active.keys()),side,'DNP/manual or unknown refs',sorted(cpl.keys()-active.keys()))
+    manual=rows(pcba/'manual.csv',['Ref','Value','Disposition'])
+    manual_map={entry['Ref']:entry for entry in manual}
+    require(len(manual_map)==len(manual) and not manual_map.keys()&cpl.keys(),side,'duplicate manual or outsourced placement')
+    board_refs={entry['Reference']:entry['Value'] for entry in rows(ROOT/'hardware'/side/'parts.csv') if not entry['Reference'].startswith(('TP','H'))}
+    require(board_refs.keys()==cpl.keys()|manual_map.keys(),side,'parts outside placement + manual lists',sorted(board_refs.keys()^(cpl.keys()|manual_map.keys())))
+    for ref,entry in manual_map.items():
+        require(board_refs[ref]==entry['Value'],side,ref,'manual value mismatch')
+        if ref=='R20':require('DNP' in entry['Disposition'],side,ref,'R20 must remain unpopulated')
+    omitted=sorted(active.keys()-cpl.keys())
+    require(omitted==([] if side=='sensor' else ['D91','J2']),side,'unexpected PCBA omissions',omitted)
+    warnings=set()
+    for ref in omitted:
+        val=active[ref][0]
+        require(ref in ('J2','D91') or catalog[val]['category']=='Unverified' or not catalog[val]['code'] or catalog[val]['stock']=='0',side,ref,'missing SMD',val)
+    for ref,b in bom.items():
+        val,x,y,angles=active[ref]
+        cat=catalog[val]
+        code=b['LCSC Part #']
+        require(code==cat['code'] and re.fullmatch(r'C[1-9]\d*',code),side,ref,'bad LCSC number',code,val)
+        require(b['Comment']==cat['mpn'],side,ref,'part comment',b['Comment'],val)
+        package=val
+        if val.startswith('SK6803MINI-E-001-'):package='SK6803MINI-E-001'
+        if val.startswith(('MX-HS-','GLP3-HS')):package='CPG151101S11-16'
+        require(b['Footprint']==package and val==board_refs[ref],side,ref,'footprint mismatch')
+        require(cat['category'] in ('Basic','Extended') and cat['stock']!='0',side,ref,'unavailable/unconfirmed outsourced part',val)
+        if not cat['stock']:warnings.add(val)
+        c=cpl[ref]
+        require(c['Layer'].strip().lower()=='bottom',side,ref,'wrong layer')
+        for field,target in [('Mid X',x),('Mid Y',y)]:
+            actual=float(c[field].strip().removesuffix('mm'))
+            require(isclose(actual,target,abs_tol=.00051),side,ref,field,target,actual)
+        angle=float(c['Rotation'])%360
+        require(angle in angles,side,ref,'rotation',angle,'expected',angles)
+    print(side,len(cpl),'placements checked, manual exceptions',omitted,'no stock estimate',sorted(warnings))
+
+if __name__=='__main__':
+    cat={r['value']:r for r in rows(CATALOG)}
+    for s in SIDES:
+        active=board(s)
+        print(s,'KiCad geometry + mirrored library + nets OK',len(active))
+        if '--geometry-only' not in sys.argv:inspect(s,active,cat,ROOT/'manufacturing/pcba'/s)
+    print('Checked relative to EasyEDA component-face pin 1. JLCPCB machine offsets and final placement preview remain unverified.')

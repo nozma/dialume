@@ -12,7 +12,7 @@
 | 平板 左 1E.4／右 1E.6 | [STL](left-plate.stl)・[DXF](left-plate.dxf) | [STL](right-plate.stl)・[DXF](right-plate.dxf) |
 | [画面下のねじ固定](../docs/spacers.md) | — | 黄銅 M2 × 3.5 mm 2 個とねじ 4 本。[低頭ねじの試験片](right-M2-test.stl) は確認用。 |
 | 親指の前縁カバー | [trim](left-trim.stl) | [trim](right-trim.stl) |
-| 任意の絶縁フィルム型紙 | [film](left-film.svg) | [film](right-film.svg) |
+| 親指用ガイド（[爪の試験片](glp3-guide-test.stl)） | [左](left-glp-guide.stl) | [右](right-glp-guide.stl) |
 | [液晶の固定](../docs/display.md#プレートへの固定) | — | [プレート試験片](right-display-plate-test.stl)・[窓試験片 Rev.1G](right-display-test.stl) |
 
 ケース固定は片側 M2.5×16 を 6 本。液晶の手前はプレート上の M2 黄銅 3.5 mm 柱 2 本、中央は[別体樹脂座](right-display-seat.stl) 2 個。画面の表側の枠はカバーと一体。球受けは上下のケースに一体化している。
@@ -38,11 +38,11 @@
 
 ### 左 SW13 の手前側
 
-左 SW13 の中心は X=28.75、Y=47.00 mm。開口の手前端 Y=54.05 と外周 Y=56.00 の間に、幅 1.95 mm の縁を残す。基板側は FFC 用の切り欠きを維持する。左プレートは DXF の内周が 25 個（MX 17、エンコーダ 2、Tadpole 6）あることを確認する。実物では左 SW13 の爪の掛かり、浮き、はんだ付け前の傾きを隣のキーと比較する。
+左 SW13 の中心は X=28.75、Y=47.00 mm。開口の手前端 Y=54.05 と外周 Y=56.00 の間に、幅 1.95 mm の縁を残す。基板側は FFC 用の切り欠きを維持する。左プレートは DXF の内周が 25 個（MX 17、エンコーダ 2、Tadpole 6）あることを確認する。実物では左 SW13 の爪の掛かり、浮き、挿入後の傾きを隣のキーと比較する。
 
 ## 左右の TRRS
 
-左右とも Rev.1G の主基板の裏に J1 を取り付ける。[マイコンと J4](../docs/mcu-fit.md) の位置と USB の開口、JP14 の絶縁を確認する。左は [上カバー](left-cover.stl)・[底ケース](left-tray.stl)・[プレート](left-plate.stl) をセットで使う。基板を上から下ろして背面の溝にジャックを通し、カバー側の突起で溝の上部を閉じる。USB・TRRS の外部ケーブルを差したままケースを組まない。
+左右とも RGB 版の主基板の裏に J1 を取り付ける。[マイコン](../docs/mcu-fit.md) の位置と USB の開口、JP14 の絶縁を確認する。左は [上カバー](left-cover.stl)・[底ケース](left-tray.stl)・[プレート](left-plate.stl) をセットで使う。基板を上から下ろして背面の溝にジャックを通し、カバー側の突起で溝の上部を閉じる。USB・TRRS の外部ケーブルを差したままケースを組まない。
 
 [3D プレビュー](../preview/Dialume-Rev1E2.html) の「左右TRRS」で開口位置を確認する。左右とも差し込み口の中心は基板上面から下へ約 4.4 mm。10 mm 角のプラグ外形で 30 mm の直線経路を検査した。実物は無給電で奥まで挿せること、引っ掛かりなく抜けること、押下時に外壁に当たらないことを確認する。
 
@@ -74,7 +74,7 @@ XIAO 横の奥と中央の取付部は反対端と左右対称で、それぞれ
 
 ## 全体を印刷する前の確認
 
-1. [共通試験片](fit-test.stl) と低背スイッチ用の [基板側](glp3-pcb-test.stl)・[プレート側](glp3-plate-test.stl) で爪、穴、押下時の戻りを確認する。
+1. [共通試験片](fit-test.stl) と低背スイッチ用の [基板側](glp3-pcb-test.stl)・[プレート側](glp3-plate-test.stl)・[ガイド](glp3-guide-test.stl) と厚み 0.10 mm の絶縁両面テープで爪、穴、押下時の戻りを確認する。
 2. [左](left-seat-test.stl) と [右](right-seat-test.stl) の球受けで、子基板の着座と軸の保持を確認する。下段だけの試験片では上段を含む球の保持と抜き差しは判定できない。
 3. [28 上](mount-28-cover.stl) と [28 下](mount-28-tray.stl)、[62 上](mount-62-cover.stl) と [62 下](mount-62-tray.stl) を組にしてインサートの圧入と締結を試す。
 4. [窓](right-display-test.stl) と [プレート](right-display-plate-test.stl) の試験片と別体樹脂座 2 個で位置決め・ねじ・ボタンと窓の隙間を確認する。細いピンとボタン上の薄肉部はスライサーで欠落がないか確認する。

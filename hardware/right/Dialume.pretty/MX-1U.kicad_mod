@@ -1,6 +1,0 @@
-(footprint "MX-1U" (version 20240108)(generator "dialume")(layer "F.Cu")
-(pad "" np_thru_hole circle(at 0 0)(size 4.1 4.1)(drill 4.1)(layers "*.Cu" "*.Mask"))
-(pad "" np_thru_hole circle(at -5.08 0)(size 1.75 1.75)(drill 1.75)(layers "*.Cu" "*.Mask"))
-(pad "" np_thru_hole circle(at 5.08 0)(size 1.75 1.75)(drill 1.75)(layers "*.Cu" "*.Mask"))
-(pad "1" thru_hole circle(at 2.54 -5.08)(size 2.3 2.3)(drill 1.5)(layers "*.Cu" "*.Mask"))
-(pad "2" thru_hole circle(at -3.81 -2.54)(size 2.3 2.3)(drill 1.5)(layers "*.Cu" "*.Mask")))

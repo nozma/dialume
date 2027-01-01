@@ -6,6 +6,7 @@ from mechanics import (sensor_cfg as s, cfg, layout, point, optics, check,
                        components, edge, M, CS, box, disk, outlet_zone)
 from closure import cases
 from ffc import cable
+from pcba_fit import socket, dims
 
 def evaluate(side,length_delta=0.):
     x,y=point(layout[side]['trackball'])
@@ -15,12 +16,16 @@ def evaluate(side,length_delta=0.):
     pins=M()
     for part in components(side):
         if part.ref.startswith('SW'):
+            hs=part.value.startswith(('MX-HS-','GLP3-HS'))
+            if hs:pins+=socket(part,cfg['socket_rot'][side].get(part.ref,0))
             for num,_,u,v,w,*_ in part.pins:
+                if hs and (num or w==3.):continue
                 if not num and abs(u)==5.08 and part.ref==cfg['three_pin_mx'][side]:
                     continue
                 pins+=disk(part.x+u,part.y+v,-3.8,w/2,2.2)
-        elif part.ref.startswith('D') and int(part.ref[1:])<90:
-            pins+=box(part.x,part.y,-3.6,9.5,2,2)
+        elif dims(part):
+            w,d,h=dims(part)
+            pins+=box(part.x,part.y,-1.6-h,w,d,h)
     lower=desk(read(side,'tray'),True)
     upper=read(side,'cover')
     plate=read(side,'plate')

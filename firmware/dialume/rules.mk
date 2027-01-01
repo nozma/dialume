@@ -15,3 +15,12 @@ endif
 ifeq ($(DIALUME_SPLIT_BENCH),yes)
     OPT_DEFS += -DDIALUME_SPLIT_BENCH
 endif
+
+CUSTOM_MATRIX = lite
+SRC += row_decoder.c
+
+RGB_MATRIX_ENABLE = yes
+RGB_MATRIX_DRIVER = custom
+WS2812_DRIVER_REQUIRED = yes
+WS2812_DRIVER = vendor
+SRC += dial_rgb.c

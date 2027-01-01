@@ -1,5 +1,0 @@
-(footprint "Choc-V2" (version 20240108)(generator "dialume")(layer "F.Cu")
-(pad "" np_thru_hole circle(at 0 0)(size 5 5)(drill 5)(layers "*.Cu" "*.Mask"))
-(pad "" np_thru_hole circle(at -5 5.15)(size 1.6 1.6)(drill 1.6)(layers "*.Cu" "*.Mask"))
-(pad "1" thru_hole circle(at 0 -5.9)(size 2.1 2.1)(drill 1.2)(layers "*.Cu" "*.Mask"))
-(pad "2" thru_hole circle(at 5 -3.8)(size 2.1 2.1)(drill 1.2)(layers "*.Cu" "*.Mask")))

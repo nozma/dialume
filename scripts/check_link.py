@@ -29,7 +29,9 @@ for side in (*sides,'sensor'):
                                11:'SD_L',12:'CS_L',13:'SCK_L',14:'OE_N',15:'OE_N',16:'1V8'},
                          'J2':{1:'1V8',2:'SCK_L',3:'SD_L',5:'CS_L',6:'GND'},
                          'Q1':{1:'3V3',2:'TEST',3:'BUS'},'R1':{1:'BUS',2:'DATA'},
-                         'JP2':{1:'LINK',2:'TEST'},'J4':{1:'GND',2:'R0',3:'R1'},'U1':{2:'SCLK',3:'SDIO',15:'RAW',25:'LINK'}}.items():
+                         'JP2':{1:'LINK',2:'TEST'},'U12':{1:'RA',2:'RB',3:'RC',4:'GND',5:'GND',6:'3V3',7:'R7',8:'GND',**{15-i:'R'+str(i) for i in range(7)},16:'3V3'},'U13':{1:'RAW',2:'GND',3:'LED_EN',4:'LED_CT',5:'VLED',6:'VLED'},
+                         'U14':{1:'3V3',2:'GND',3:'LED_DATA',4:'LED_BUF',5:'3V3',6:'VLED'},
+                         'U1':{19:'LED_EN',20:'C2',21:'C1',22:'C0',23:'RC',24:'LED_DATA',2:'SCLK',3:'SDIO',8:'RA',9:'RB',15:'RAW',25:'LINK'}}.items():
         for num,name in expected.items():
             assert pins[side,ref,str(num)]==(side,name)
     # Check generated board coordinates as viewed through from the top. The two
@@ -38,7 +40,7 @@ for side in (*sides,'sensor'):
     assert jack.startswith('(layer "B.Cu")')
     pads={key:(float(x),float(y)) for key,x,y in re.findall(r'\(pad "([^"]+)" smd rect\(at ([-.0-9]+) ([-.0-9]+)\)',jack)}
     assert pads=={'T':(-3.25,3.825),'R1':(-3.25,-.175),'R2':(-3.25,-3.175),'S':(3.25,4.925)}
-    assert jack.count('(layers "B.Cu" "B.Paste" "B.Mask")')==4
+    assert jack.count('(layers "B.Cu" "B.Mask")')==4 and ".Paste" not in jack
     for y in (-4.775,2.225):
         assert f'np_thru_hole circle(at 0 {y})' in jack
     for pin,n in zip(('T','R1','R2','S'),('DATA','RX5','TX5','GND') if side=='left' else ('DATA','TX5','RX5','GND')):

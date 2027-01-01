@@ -16,21 +16,9 @@
     "mousekey": true,
     "nkro": true
   },
-  "matrix_pins": {
-    "rows": [
-      "GP16",
-      "GP17",
-      "GP4",
-      "GP5"
-    ],
-    "cols": [
-      "GP26",
-      "GP27",
-      "GP28",
-      "GP29",
-      "GP22",
-      "GP20"
-    ]
+  "matrix_size": {
+    "rows": 8,
+    "cols": 6
   },
   "split": {
     "enabled": true,

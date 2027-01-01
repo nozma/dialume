@@ -1,4 +1,4 @@
-"""Rev.1G DC study. R20 stays unpopulated. Never a hardware approval."""
+"""RGB board, LEDs off, DC study. R20 stays unpopulated. Never a hardware approval."""
 from itertools import product
 from math import sqrt
 from typing import NamedTuple

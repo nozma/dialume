@@ -75,8 +75,7 @@ def on_back(side, part):
     """Side of the component body, including hand-fitted through-hole parts."""
     if side == 'sensor':
         return part.ref not in ('U1', 'J2')
-    return (part.ref in ('U1', 'J1', 'J2', 'J4', 'JP1', 'JP2')
-            or part.value == '1N4148' or is_sensor_supply(part.ref))
+    return part.value.startswith(('MX-HS-','GLP3-HS')) or part.ref in ('U1','J1','J2','JP1','JP2') or part.ref.startswith(('U','C','R','D','Q','L'))
 
 
 def supply_body(ref):
@@ -134,6 +133,8 @@ def sensor_power(side):
     return parts
 
 
+def rotate_xy(x,y,rot):
+    return [(x,y),(y,-x),(-x,-y),(-y,x)][int(rot/90)%4]
 def components(side):
     if side=='sensor':return sensor_parts()
     left=side=='left'
@@ -145,7 +146,7 @@ def components(side):
         p=add(ref,value,x,y)
         for i,n in enumerate([a,b]):p.pad(i+1,n,(i-.5)*pitch,0,1.85,drill=1)
     gp={cfg['serial_gp']:'LINK'}
-    for key,prefix in [('row_gp','R'),('col_gp','C')]:
+    for key,prefix in [('col_gp','C')]:
         gp.update({pin:prefix+str(i) for i,pin in enumerate(cfg[key])})
     for name,pin in cfg['pmw_gp'].items(): gp[pin]=name
     if left:
@@ -158,18 +159,15 @@ def components(side):
     for name,pin in cfg['sensor_control_gp'][side].items():
         assert pin not in gp
         gp[pin]=name
+    gp.update(dict(zip(cfg['decoder_gp'],('RA','RB','RC'))))
+    gp.update({20:'LED_DATA',29:'LED_EN'})
     m=add('U1','DEV-18288',cfg['mcu_center_x'][side],16.58+cfg["mcu_y_shift"][side])
     for k,col in enumerate([[0,1,'GND','GND',2,3,4,5,6,7,8,9],['RAW','GND','RST','3V3',29,28,27,26,22,20,23,21]]):
         for i,pin in enumerate(col, start=1):
             n=gp.get(pin) if isinstance(pin,int) else (None if pin=='RST' else pin)
             m.pad(13*k+i+1,n,(1-2*k)*7.62,(i-6)*2.54,1.65,drill=.85,name=f'GP{pin}' if isinstance(pin,int) else pin)
     # Existing U1 pad identifiers 2..13 / 15..26. No pads for the two front positions.
-    # SparkFun J2 pin 2 (3V3) must be insulated, not connected to this harness.
-    assert len(gp)==20
-    harness=add('J4','Qwiic-rows',*cfg['qwiic_pads'][side])
-    for pos,pin in enumerate(('GND',16,17)):
-        harness.pad(pos+1,gp.get(pin,pin),pos*2.54,0,1.65,drill=.85,
-                    name='GND' if not pos else f'GP{pin}')
+    assert len(gp)==18
     x=cfg['trrs_x'][side]
     p=add('J1','PJ320D',x,6.4)
     # Jack opens towards the rear edge (rotate local -X into board -Y).
@@ -209,14 +207,14 @@ def components(side):
     chip('R5','4k7-0805',qx,qy+4,'3V3','TEST')
     chip('R6','10k-0805',qx-4.5 if left else 26.2,qy,'GND','3V3')
     if not left:
-        ident=add('D92','1N4148',10,57)
-        ident.pad(1,'R3',-3.81,0,1.7,drill=.85,name='K')
-        ident.pad(2,'C2',3.81,0,1.7,drill=.85,name='A')
+        ident=add('D92','1N4148W',10,57)
+        ident.pad(1,'R3',-1.55,0,1.50,1.2,0,name='K')
+        ident.pad(2,'C2',1.55,0,1.50,1.2,0,name='A')
     p=add('D91','PESD3V3S1BA',x+.8,14.2)
     p.pad(1,'DATA',-1.05,0,.8,.65,0)
     p.pad(2,'GND',1.05,0,.8,.65,0)
     chip('R1','220R-0805',x+.5,17,'BUS','DATA')
-    chip('C1','100nF-0805',60 if left else 65,18.5,'3V3','GND')
+    chip('C1','100nF-0805',60 if left else 65.8,18.5,'3V3','GND')
     chip('C2','1uF-0805',65 if left else 70,18.5,'RAW','GND')
     for i,n in enumerate(['GND','RAW','3V3','DATA','TX5','RX5']):
         tx=([19,24,36,110,106.5,100] if left else [82,87,91,5,15,10])[i]
@@ -257,33 +255,35 @@ def components(side):
         chip('R25','4k7-0805',15.8,35,'DRX','3V3')
         chip('R26','10k-0805',14.4,27.6,'XRX','X3')
         chip('R27','4k7-0805',6.3,5.85,'XARM','GND')
-        chip('R28','4k7-0805',7.4,1.8,'XREQ','GND')
+        chip('R28','4k7-0805',5.2,7.6,'XREQ','GND')
         chip('R29','4k7-0805',15,37.5,'X3','GND')
     def diode(i,x,y,r,c):
         n='K'+str(i)
-        p=add('D'+str(i),'1N4148',x+({12:3.5,13:cfg["left_d13_x"]-x}.get(i,0) if left else 0),y+(4.0 if left and i==12 else 6.6))
-        p.pad(1,'R'+str(r),-3.81,0,1.7,drill=.85,name='K')
-        p.pad(2,n,3.81,0,1.7,drill=.85,name='A')
+        p=add('D'+str(i),'1N4148W',x+({12:3.5,13:cfg["left_d13_x"]-x}.get(i,0) if left else 0),y+(4.0 if left and i==12 else 6.6))
+        if i in (13,14): p.y=52.3
+        p.pad(1,'R'+str(r),-1.55,0,1.50,1.2,0,name='K')
+        p.pad(2,n,1.55,0,1.50,1.2,0,name='A')
         return n,'C'+str(c)
     i=0
     for r,row in enumerate(board['key_rows']):
         for c,pt in zip(cfg['columns'][side][r],row):
             i+=1;x,y=point(pt)
-            if pt in board['thumb_keys']:
-                a,b=diode(i,x,y,r,c)
-                p=add('SW'+str(i),'GLP3',x,y)
-                # KS-33BHB10B050NW-G13 PCB layout rotated 180 degrees.
-                p.hole(0,0,5)
-                for dx in (-5.08,5.08):p.hole(dx,0,1.7)
-                p.pad(1,b,2.54,-5.08,2.3,drill=1.5)
-                p.pad(2,a,-3.81,-2.54,2.3,drill=1.5)
-                continue
             a,b=diode(i,x,y,r,c)
-            p=add('SW'+str(i),'MX-1U',x,y)
-            p.hole(0,0,4.1)
-            for dx in [-5.08,5.08]:p.hole(dx,0,1.75)
-            p.pad(1,b,2.54,-5.08,2.3,drill=1.5)
-            p.pad(2,a,-3.81,-2.54,2.3,drill=1.5)
+            ref='SW'+str(i)
+            low=pt in board['thumb_keys']
+            angle=cfg['socket_rot'][side].get(ref,0)
+            mm=ref in cfg['pin_sockets'][side]
+            p=add(ref,'MX-3305' if mm else 'GLP3-HS' if low else 'MX-HS-'+str(angle),x,y)
+            p.hole(0,0,5 if low else 4.1)
+            for dx in [-5.08,5.08]:p.hole(*rotate_xy(dx,0,angle),1.7 if low else 1.75)
+            if mm:
+                p.pad(1,b,2.54,-5.08,2.4,drill=1.65)
+                p.pad(2,a,-3.81,-2.54,2.4,drill=1.65)
+                continue
+            for dx,dy in ((-3.81,-2.54),(2.54,-5.08)):p.hole(*rotate_xy(dx,dy,angle),3.0)
+            for pin,net,dx,dy in [(1,b,6.09,-5.08),(2,a,-7.36,-2.54)]:
+                w,h=(2.55,2.50) if angle%180==0 else (2.50,2.55)
+                p.pad(pin,net,*rotate_xy(dx,dy,angle),w,h,0)
     for k,pt in enumerate(board.get('encoders',[]),1):
         i+=1;x,y=point(pt);r,c=cfg['push'][k-1]
         a,b=diode(i,x-14,y-6.6,r,c)
@@ -296,6 +296,12 @@ def components(side):
         mount=cfg['right_spacers']
         for i,(x,y) in enumerate(mount['xy_mm'].values(),1):
             add('H'+str(i),'M2-NPTH',x,y).hole(0,0,mount['bore_mm'])
+    for p in parts:
+        if p.ref in cfg['socket_moves'][side]:p.x,p.y=cfg['socket_moves'][side][p.ref]
+        if p.ref in ('Q1','U2','U3','U7','U8','U9','U10','U11'):
+            p.pins=[(num,n,x,-y,w,h,d,label) for num,n,x,y,w,h,d,label in p.pins]
+    import rgb_board
+    rgb_board.install(side,parts,add,cfg)
     return parts
 
 def generate(side,parts,folder):
@@ -306,6 +312,7 @@ def generate(side,parts,folder):
     assert all(len(v)>1 for v in nets.values()),[k for k,v in nets.items() if len(v)<2]
     # Congestion-aware order for this compact board.
     order=cfg.get('routing',{}).get(side,[])
+    if side!='sensor' and 'RA' not in order:order=['RA','RB']+order
     if side=='sensor':order=cfg['sensor'].get('order',list(nets))
     assert set(order)==set(nets)
     ids={key:i+1 for i,key in enumerate(order)}
@@ -335,7 +342,7 @@ def generate(side,parts,folder):
     for (x,y),(a,b) in zip(outline,outline[1:]):
         pcb.append(f'(gr_line(start {25+x} {25+y})(end {25+a} {25+b})(stroke(width 0.05)(type default))(layer "Edge.Cuts"))')
     if side!='sensor':
-        txt(('REV1G' if side=='left' else 'REV'+cfg['right_spacers']['board_mark'])+' '+side.upper(),9 if side=='left' else 100.5,61 if side=='left' else 66.5)
+        txt('RGB'+' '+side.upper(),6 if side=='left' else 100.5,56.8 if side=='left' else 66.5)
         txt('ONE USB ONLY',cfg['mcu_center_x'][side]-1.0,1.25)
         txt('TRRS OFF',9 if side=='left' else 98,65 if side=='left' else 69.5)
         txt('1 J2 1V8',cfg['sensor']['j2_x'][side] if side!='left' else 8,63 if side=='left' else 78)
@@ -344,9 +351,12 @@ def generate(side,parts,folder):
     lib.mkdir(exist_ok=True)
     (folder/'fp-lib-table').write_text('(fp_lib_table (version 7)(lib (name "Dialume")(type "KiCad")(uri "${KIPRJMOD}/Dialume.pretty")(options "")(descr "Dialume Rev.1")))'+chr(10))
     if side=='sensor' or not (folder/'dialume.kicad_pro').exists():
-        (folder/'dialume.kicad_pro').write_text(json.dumps({'board':{'design_settings':{'rules':{'min_clearance':0.18,'min_copper_edge_clearance':0.5,'min_track_width':0.2}}},'net_settings':{'classes':[{'name':'Default','clearance':0.18,'track_width':0.2,'via_diameter':0.7,'via_drill':0.35}],'meta':{'version':3}}},indent=2)+chr(10))
+        (folder/'dialume.kicad_pro').write_text(json.dumps({'board':{'design_settings':{'rules':{'min_clearance':0.18,'min_copper_edge_clearance':0.30,'min_track_width':0.2}}},'net_settings':{'classes':[{'name':'Default','clearance':0.18,'track_width':0.2,'via_diameter':0.7,'via_drill':0.35}],'meta':{'version':3}}},indent=2)+chr(10))
     for p in parts:
         pads=[];fanout=[]
+        if p.ref.startswith('L'):
+            from rgb_board import window
+            window(p,pcb,route)
         back=on_back(side,p)
         layer='B' if back else 'F'
         pcb.append(f'(footprint "Dialume:{p.value}" (layer "{layer}.Cu")(uuid "{uid(side,p.ref)}")(at {25+p.x} {25+p.y})')
@@ -383,7 +393,7 @@ def generate(side,parts,folder):
                 if k==0:pts[2:]=[(lane,ey-.6),(2.2,ey)]
                 for (a,b),(c,e) in zip(pts,pts[1:]):
                     if abs(a-c)+abs(b-e)<1e-6:continue
-                    fanout.append(f'(segment(start {25+a:.4f} {25+b:.4f})(end {25+c:.4f} {25+e:.4f})(width 0.25)(layer "F.Cu")(net {ids[n]}))')
+                    fanout.append(f'(segment(start {25+a:.4f} {25+b:.4f})(end {25+c:.4f} {25+e:.4f})(width {0.20 if k==0 else 0.25})(layer "F.Cu")(net {ids[n]}))')
                 j3_escape.append((ids[n],ey))
             elif back and p.ref=='J2' and w==.3:
                 # Escape to 0.8 mm pitch before joining the coarse router grid.
@@ -392,13 +402,15 @@ def generate(side,parts,folder):
                 ey=p.y+4.4
                 if n:
                     route.append(f'{ids[n]} {ex} {ey} 0.2 0.2 1')
-                    fanout.append(f'(segment(start {25+p.x+x} {25+p.y+2.3})(end {25+ex} {25+ey})(width 0.2)(layer "B.Cu")(net {ids[n]}))')
-                if num=='1':route.append(f'-1 {p.x} {p.y+2.4} 4 2.8 1')
+                    fanout.append(f'(segment(start {25+p.x+x} {25+p.y+2.45})(end {25+ex} {25+ey})(width 0.2)(layer "B.Cu")(net {ids[n]}))')
+                if num=='1':route.append(f'-1 {p.x+(-.3 if side=="left" else 0)} {p.y+2.4} 4 2.8 1')
             else:
                 route.append(f'{ids.get(n,-1)} {x+p.x} {y+p.y} {w} {h} {2 if d else int(back)}')
             kind='smd rect' if not d else 'thru_hole circle' if num else 'np_thru_hole circle'
             drill=f'(drill {d})' if d else ''
             layers='"*.Cu" "*.Mask"' if d else '"F.Cu" "F.Paste" "F.Mask"'
+            if p.ref in ('J1','J2','R20','D91'):
+                layers=layers.replace(' "F.Paste"','')
             if back:layers=layers.replace('F.', 'B.')
             net=f'(net {ids[n]} "{n}")' if n else ''
             if num and not n:
@@ -428,30 +440,32 @@ def generate(side,parts,folder):
         if side=='sensor':
             if p.ref=='U1':txt('1',2.65,1.05);txt('1V8',9.2,17.96);txt(layout['trackball_sensor']['pcb_revision'],12.6,22.3)
             continue
-        if is_sensor_supply(p.ref):
-            if p.ref.startswith('U'):
-                a,b=p.pins[0][2:4]
-                xx=25+p.x+a*(.46 if p.ref=="U6" else .14); yy=25+p.y+b
-                pcb.append(f'(gr_circle(center {xx} {yy})(end {xx+.16} {yy})(stroke(width .12)(type default))(fill yes)(layer "B.SilkS"))')
+        if p.value=='1N4148W':
+            if side=='left' and p.ref=='D12':
+                pcb.append('(gr_line(start 39.0 82.23)(end 39.9 82.23)(stroke(width .17)(type default))(layer "B.SilkS"))')
+                continue
+            xx=25+p.x-2.62; yy=25+p.y
+            pcb.append(f'(gr_line(start {xx} {yy-.55})(end {xx} {yy+.55})(stroke(width .17)(type default))(layer "B.SilkS"))')
             continue
-        if side=='left' and p.ref in ('U3','C5','C6'):
-            if p.ref=='U3':txt('1 U3',p.x-.5,33.5)
-            else:txt(p.ref,p.x,33.3)
+        if p.ref.startswith('L'):
+            # A short pin-1-side bar between the two ground / input lands.
+            from rgb_board import rot
+            a=int(p.value.split('-')[-1])
+            x,y=rot(2.45,0,a)
+            u,v=rot(3.22,0,a)
+            pcb.append(f'(gr_line(start {25+p.x+x} {25+p.y+y})(end {25+p.x+u} {25+p.y+v})(stroke(width .16)(type default))(layer "B.SilkS"))')
+        if p.ref.startswith('U') and p.ref!='U1':
+            a,b=p.pins[0][2:4]
+            xx=25+p.x+a*(.46 if p.ref in ('U6','U12') else .14); yy=25+p.y+b
+            pcb.append(f'(gr_circle(center {xx} {yy})(end {xx+.16} {yy})(stroke(width .12)(type default))(fill yes)(layer "B.SilkS"))')
             continue
-        if p.ref in ('U7','U8','U9','U10','U11'):
-            pcb.append(f'(gr_circle(center {25+p.x-2.4} {25+p.y-.95})(end {25+p.x-2.2} {25+p.y-.95})(stroke(width .15)(type default))(fill yes)(layer "F.SilkS"))')
-            continue
-        if p.ref in ('U2','U3'):
-            y=p.y-(2.1 if side=='right' and p.ref=='U2' else 2.35)
-            txt(p.ref,p.x,y)
-            txt('1',p.x-1.55,y)
-        if p.ref=='Q1':txt('1 Q1',p.x-1,p.y-2.4)
-        if p.ref=='U1':txt('2',p.x+5.4,3.85+cfg['mcu_y_shift'][side])
-        elif p.ref=='J4':txt('G 16 17',p.x+2.54,p.y-1.8)
+        if p.ref.startswith(('R','C','Q','D','L')) or p.ref.startswith('SW'):continue
+
         elif p.ref=='D91':txt(p.ref,p.x,p.y+1.4)
         elif p.ref.startswith('D'):txt('K '+p.ref,p.x,p.y)
         elif side=='left' and p.ref=='TP6':txt(p.value,p.x-2.7,p.y)
-        elif p.ref.startswith('TP'):txt(p.value,p.x,p.y-2)
+        elif side=='right' and p.ref in ('TP1','TP3'):txt(p.value,p.x-2.5,p.y)
+        elif p.ref.startswith('TP'):txt(p.value,p.x,p.y-2 if p.y>=2.8 else p.y+2)
         elif p.ref=='R1':txt(p.ref,p.x+3 if side=='left' else p.x,p.y if side=='left' else p.y+1.5)
         elif p.ref=='R5':txt(p.ref,p.x+2.85,p.y)
         elif p.ref=='R4':txt(p.ref,p.x,p.y+2)
@@ -467,7 +481,7 @@ def generate(side,parts,folder):
         elif p.ref in ('C20','C21'):txt(p.ref,p.x+1.8,p.y+1.48)
         elif p.ref in ('C1','C2'):txt(p.ref,p.x,p.y+1.6)
         elif p.ref=='JP2' and side=='left':txt('JP2',100,37.15)
-        elif p.ref=='JP1' and side=='left':txt('JP1',76,4.1)
+        elif p.ref=='JP1' and side=='left':txt('JP1',p.x,p.y+2.0)
         elif p.ref.startswith(('R','JP','C')):txt(p.ref,p.x,p.y-1.75)
         elif side=='left' and p.ref=='SW12':txt(p.ref,2.5,57)
         elif p.ref.startswith('SW'):txt(p.ref,p.x,p.y+3.8)
@@ -483,7 +497,14 @@ def generate(side,parts,folder):
         route=fine
     data='\n'.join(route)+'\n'
     (root/'work'/(side+'.grid')).write_text(data)
-    run=subprocess.run([root/('work/fine' if side=='sensor' else 'work/route')],input=data,capture_output=True,text=True)
+    import hashlib
+    cache=folder/'routing.txt'
+    tag=hashlib.sha256(data.encode()).hexdigest()
+    if side!='sensor' and cache.exists() and cache.read_text().splitlines()[0]==tag:
+        run=subprocess.CompletedProcess([],0,cache.read_text().split('\n',1)[1],'')
+    else:
+        run=subprocess.run([root/('work/fine' if side=='sensor' else 'work/negotiate'),'33'],input=data,capture_output=True,text=True)
+        if not run.returncode and side!='sensor':cache.write_text(tag+'\n'+run.stdout)
     if run.returncode:
         print(side,run.stderr.strip())
         (root/'work'/(side+'.order')).write_text(json.dumps(order))
@@ -505,13 +526,13 @@ def generate(side,parts,folder):
         if z==2:
             pcb.append(f'(via(at {25+x/scale} {25+y/scale})(size 0.7)(drill 0.35)(layers "F.Cu" "B.Cu")(net {i}))')
             continue
-        width=.32 if order[i-1] in ("VIN","TX5","RX5","RAW","XF","XD","X5") and max(abs(u-x),abs(v-y))>=4*scale else .2
-        if side=='sensor':width=.15
+        width=.15 if side=='sensor' else .2
         points=sorted((a,b) for a,b in nodes[i,z] if (a-x)*(v-y)==(b-y)*(u-x)
                       and min(x,u)<=a<=max(x,u) and min(y,v)<=b<=max(y,v))
         for (a,b),(c,d) in zip(points,points[1:]):
             pcb.append(f'(segment(start {25+a/scale} {25+b/scale})(end {25+c/scale} {25+d/scale})(width {width})(layer "{"FB"[z]}.Cu")(net {i}))')
     if side != "sensor":
+        pcb=[t.replace('(size 0.7)(drill 0.35)','(size 0.6)(drill 0.30)') for t in pcb]
         from power_tracks import widen
         pcb = widen(pcb,parts,ids,outline)
     for layer in ['F.Cu','B.Cu']:

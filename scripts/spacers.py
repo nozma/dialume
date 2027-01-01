@@ -73,7 +73,7 @@ def clearances():
         line = sh.LineString([(float(x)-25,float(y)-25),(float(a)-25,float(b)-25)])
         copper.append(('track',line.buffer(float(w)/2,quad_segs=64)))
     labels = re.findall(r'\(gr_text "([^"]+)" \(at (\S+) ([^)]+)\) \(layer "F.SilkS"',text)
-    assert any(t=='R28' for t,_,_ in labels)
+    assert len(labels)>0 and any(t=='GND' for t,_,_ in labels)
     for t,x,y in labels:
         items.append(('silk '+t,rectangle(float(x)-25,float(y)-25,len(t)*.93+.22,1.25)))
     for x,y in re.findall(r'\(gr_circle\(center (\S+) ([^)]+)',text):

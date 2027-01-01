@@ -175,6 +175,7 @@ int main(void) {
 #include <assert.h>
 #include <string.h>
 #define MATRIX_ROWS 8
+#define RGB_MATRIX_ENABLE
 typedef uint8_t matrix_row_t;
 static bool left, master, healthy, init, pull, levels[4], driven[4];
 static int strap;
@@ -212,6 +213,14 @@ typedef struct {bool caps_lock;} led_t;
 #include "guard.c"
 void dial_boot_cancel(void) {}
 void dial_probe_init(void) {}
+// Verify the actual display/suspend hooks also service the RGB power driver.
+// Its timing and current limits are checked separately by rgbfw_test.py.
+static unsigned rgb_started, rgb_tasks, rgb_resumed;
+static bool rgb_paused;
+void dial_rgb_start(void) {++rgb_started;}
+void dial_rgb_task(void) {assert(rgb_started); ++rgb_tasks;}
+void dial_rgb_pause(void) {rgb_paused=true;}
+void dial_rgb_resume(void) {rgb_paused=false; ++rgb_resumed;}
 #include "dial_link.h"
 #include "gesture.h"
 static void send_frame(int mode, int gain, bool corrupt) {
@@ -230,6 +239,7 @@ int main(void) {
     }
     left=false; strap=0; sampled=false; usb=1;
     keyboard_post_init_user(); housekeeping_task_user();
+    assert(rgb_started==6 && rgb_tasks==6);
     assert(!powered && !init && driven[2] && driven[3]);
     usb=2; healthy=false; housekeeping_task_user();
     assert(!powered && !init);
@@ -269,9 +279,11 @@ int main(void) {
     now=910; housekeeping_task_user(); send_frame(1,5,false);
     assert(dial_motion.scroll && dial_motion.gain==5);
     suspend_power_down_user(); housekeeping_task_user();
+    assert(rgb_paused);
     assert(!levels[2] && !levels[3] && !dial_motion.scroll && applied_seq==DIAL_NO_ACK);
     pos=0;
     suspend_wakeup_init_user(); housekeeping_task_user();
+    assert(!rgb_paused && rgb_resumed==1);
     assert(powered && pos==DIAL_SIZE && !dial_motion.scroll);
     now=1010; housekeeping_task_user();
     assert(sent[3]==DIAL_NO_ACK && sent[6]==DIAL_NEUTRAL);
@@ -288,6 +300,7 @@ int main(void) {
     send_frame(1,4,false);
     assert(!init && !levels[2] && !levels[3] && !dial_motion.scroll && pos==0);
 #endif
+    assert(shutdown_user(true) && rgb_paused && !powered);
     for(int gain=1;gain<=5;gain++) {
         dial_set(&dial_motion,0,gain);
         assert(dial_axis(4,&dial_motion.dx,&dial_motion)==gain+1);
@@ -309,7 +322,7 @@ int main(void) {
         subprocess.run(['cc','-std=c11',*flags,'-I',d,'-I',root/'firmware/dialume',
                         '-I',root/'firmware/touch',d/'touch.c','-o',d/'touch'],check=True)
         subprocess.run([d/'touch'],check=True)
-    print('UART status, control, rejection, timeout, gesture, gain and power gating tests passed')
+    print('UART status, control, rejection, timeout, gesture, gain, RGB hooks and power gating tests passed')
 
     # Match QMK's report lifetime. Successful split reads overwrite the remote
     # slot. A failed read or a skipped transaction leaves it unchanged.

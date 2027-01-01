@@ -5,7 +5,7 @@ import trimesh as tm
 from shapely.geometry import Polygon
 import mitsuba as mi
 from PIL import Image
-from electronics import is_sensor_supply,supply_body,root,cfg,layout,components,edge,point
+from electronics import rotate_xy,is_sensor_supply,supply_body,root,cfg,layout,components,edge,point
 
 mi.set_variant('llvm_ad_rgb')
 T=mi.ScalarTransform4f
@@ -115,16 +115,20 @@ def make(side,offset,explode=False):
             for part,color in ((spacer,'spacer'),(top+base,'fastener')):
                 mesh=part.to_mesh()
                 put(tm.Trimesh(mesh.vert_properties[:,:3],mesh.tri_verts),color)
+    from shapely.geometry import Point
+    for p in parts:
+        if p.ref.startswith('L'):
+            from shapely.geometry import box as aperture
+            a,b=(1.75,1.95) if p.value.endswith('-90') else (1.95,1.75)
+            pcb_outline-=aperture(p.x-a+.4,-p.y-b+.4,p.x+a-.4,-p.y+b-.4).buffer(.4)
+        if p.ref=='J3' or p.ref.startswith('H'):continue
+        for _,_,dx,dy,w,h,d,_ in p.pins:
+            if d:pcb_outline-=Point(p.x+dx,-p.y-dy).buffer(d/2,quad_segs=12)
     group='Electronics'
     put(tm.creation.extrude_polygon(pcb_outline,1.6,engine='earcut'),'pcb',0,0,-1.6)
-    # Matte face film cut around the three/two thumb switches.
-    from shapely.geometry import box as rect
-    xs=[pt(k)[0] for k in data['thumb_keys']]
-    ext=.75 if side=='left' else 3.2
-    cover=rect(min(xs)-9.3-(ext if side=='left' else 0),-83.375,max(xs)+9.3+(ext if side=='right' else 0),-63.875)
-    for x in xs:cover=cover.difference(rect(x-7.8,-80.925,x+7.8,-65.325))
-    group='Cover'
-    put(tm.creation.extrude_polygon(cover,.15,engine='earcut'),'rail',0,0,0)
+    group='Guide'
+    guide=tm.load(root/'mechanical'/f'{side}-glp-guide.stl')
+    put(guide,'rail',0,0,15 if explode else 0)
     for p in parts:
         group='Electronics'
         x,y=p.x,p.y
@@ -134,40 +138,59 @@ def make(side,offset,explode=False):
                     for z in (0,-1.6):
                         put(tm.creation.annulus(d/2,w/2,.04),'gold',x+a,y+b,z)
                 elif d:cyl('gold',x+a,y+b,0,w/2,.08)
-                else:box('metal',x+a,y+b,-1.7 if p.ref in ('J1','J2') or is_sensor_supply(p.ref) else .01,w,h,.1)
+                else:box('metal',x+a,y+b,-1.7,w,h,.1)
+        if p.ref.startswith('L'):
+            group='RGB'
+            u,v=(2.8,3.2) if p.value.endswith('-90') else (3.2,2.8)
+            box('cap',x,y,-2.54,u,v,1.68)
+            cyl('pixel',x,y,-.86,1,.1)
+            for num,n,a,b,w,h,d,label in p.pins:
+                # OPSCO leads span 5.88 mm across 3.20 mm, 1.50 mm row pitch.
+                tx=a if u<v else math.copysign(2.27,a)
+                ty=math.copysign(2.27,b) if u<v else b
+                box('gold' if num=='1' else 'metal',x+tx,y+ty,-1.87,*((.68,1.34) if u<v else (1.34,.68)),.17)
+            continue
         if p.ref.startswith('SW'):
             group='Pins'
+            if p.value.startswith(('MX-HS-','GLP3-HS')):
+                ang=cfg['socket_rot'][side].get(p.ref,0)
+                contour=[(-6.1,-4.85),(-5.85,-5.8),(-5.2,-6.52),(-4.15,-6.76),(4.25,-6.76),(4.8,-6.25),(4.8,-3.2),(4.3,-2.7),(-.5,-2.7),(-1.25,-2.45),(-2.05,-1.36),(-2.76,-.9),(-5.66,-.9),(-6.1,-1.35)]
+                poly=Polygon([(a,-b) for a,b in [rotate_xy(i,j,ang) for i,j in contour]])
+                palette['purple']='903BB4'
+                for _,_,u,v,w,h,d,_ in p.pins:
+                    if d==3:
+                        poly-=Point(u,-v).buffer(1.05,quad_segs=12)
+                        cyl('gold',x+u,y+v,-3.43,1,1.79)
+                    elif not d:box('metal',x+u,y+v,-3.12,w*.87,h*.75,1.4)
+                put(tm.creation.extrude_polygon(poly,1.85,engine='earcut'),'purple',x,y,-3.55)
             for number,_,u,v,w,h,d,label in p.pins:
+                if not d or (d==3 and p.value.startswith(('MX-HS-','GLP3-HS'))):continue
                 if not number and abs(u)==5.08 and p.ref==cfg['three_pin_mx'][side]:continue
-                cyl('metal' if number else 'black',x+u,y+v,-3.8,d/2,2.2)
-            group='Electronics'
-            low=p.value=='GLP3'
+                if number and p.value=='MX-3305':
+                    put(tm.creation.annulus(.47,.735,2.42),'gold',x+u,y+v,-1.21)
+                    put(tm.creation.annulus(.47,.98,.25),'gold',x+u,y+v,.125)
+                    cyl('metal',x+u,y+v,-3.3,.36,3.65)
+                else:cyl('metal' if number else 'black',x+u,y+v,-3.8,d/2,2.2)
+            group='Switches'
+            low=p.value=='GLP3-HS'
             if low:
-                box('black',x,y,.1,14.6,14.6,5.5)
+                box('black',x,y,0,14,14,2.5)
+                box('black',x,y,2.5,14.6,14.6,3.1)
                 cyl('metal',x,y,5.6,2.85,3.1)
             else:box('black',x,y,.1,13.9,13.9,6)
             group='Caps'
             put((low_key if low else key).copy(),'alt' if low or x==114.25 else 'cap',
                 x,y,(8.7 if low else 9.35)+(71 if explode else 0))
         if p.ref=='U1':
-            from mcu_fit import boxes, wires, j4
+            from mcu_fit import boxes
             from shapely.geometry import Point
             lift=-16 if explode else 0
             for item,c,u,v,z,w,d,h in boxes(side):
-                group={'Film':'Insulation','Plug':'Qwiic'}.get(item,'MCU')
-                if explode and item=='Plug':continue
+                group='Insulation' if item=='Film' else 'MCU'
                 box(c,u,v,z+lift,w,d,h)
             group='MCU'
             for num,n,a,b,w,h,d,label in p.pins:
                 cyl('gold',x+a,y+b,lift-6.08,.76,.38)
-            group='Qwiic'
-            for u,v in j4(side):
-                cyl('gold',u,v,-1.68,.825,.08)
-            if not explode:
-                for c,points,_ in wires(side):
-                    wire=tm.creation.sweep_polygon(Point(0,0).buffer(.4,4),points*[1,-1,1],engine='earcut')
-                    assert wire.is_volume
-                    put(wire,c)
         if p.ref=='J1':
             box('black',x,6,-6.88,6.3,12,5.2)
             cyl('board',x,-.95,-4.35,2.6,2.1,1)
@@ -189,13 +212,13 @@ def make(side,offset,explode=False):
             w,d,h=supply_body(p.ref)
             box('gold' if p.ref.startswith('C') else 'black',x,y,-1.6-h,w,d,h)
             continue
-        if p.ref=='R1':box('black',x,y,.1,2,1.25,1)
-        if p.ref.startswith('C') and int(p.ref[1:])<20:box('gold',x,y,.1,2,1.25,1.4)
-        if p.ref in ['U2','U3','Q1','R4','R5','R6','D91']:box('black',x,y,.12,1.6,2.6 if p.ref in ('U2','U3','Q1') else 1.1,1)
-        if p.ref.startswith('D') and p.ref!='D91':
-            group='Pins'
-            box('metal',x,y,-2.85,7.62,.4,.4)
-            box('rail',x,y,-3.5,4,1.75,1.75)
+        from pcba_fit import dims
+        if dims(p) and p.ref!='R20':
+            w,d,h=dims(p)
+            if p.ref.startswith('D'):group='Pins'
+            box('gold' if p.ref.startswith('C') else 'black',x,y,-1.60-h,w,d,h)
+            if p.value=='1N4148W':
+                box('metal',x+p.pins[0][2]*.70,y,-1.68-h,.36,d,.08)
     for position in data.get('encoders',[]):
         x,y=pt(position)
         group='Electronics'
@@ -289,9 +312,6 @@ def make(side,offset,explode=False):
         text('CPI',31.7,19,'alt')
         for n in range(5):box('gold' if n<3 else 'rail',4+2.72*(n-2),35.5,15.5,2.36,.76,.045)
         group='Electronics'
-        for ref in parts:
-            if ref.ref in ['U7','U8','U9','U10','U11']:box('black',ref.x,ref.y,0,1.75,2.9,1.5)
-            elif ref.ref.startswith(('R','C')) and int(ref.ref[1:])>=20 and ref.ref!='R20':box('board',ref.x,ref.y,.1,2,1.25,.9)
     x,y=pt(data['trackball'])
     r=cfg['ball_diameter'][side]/2
     z=cfg['sensor']['centre_z'][side]
@@ -378,7 +398,7 @@ for name in sys.argv[1:] or views:
             if 'Leads' in show:show+=('Socket','Seat')
             if name=='battery':show=('Battery','Electronics','Spacer','Retainer')
             if name=='mcu':
-                show=('MCU','Insulation','Qwiic')
+                show=('MCU','Insulation')
             if g in show or (g=='Battery' and name!='mcu'):meshes[c].append(m)
     for items in meshes.values():
         for m in items:
@@ -454,4 +474,6 @@ for name in sys.argv[1:] or views:
     img.save(out/(name+'.png'))
     img.thumbnail((800,500))
     img.save(out/(name+'-small.png'))
+    if name in ('ramp','mount','wiring','touch','angle','jack','ports','battery','mcu'):
+        img.save(root/'images'/(name+'-small.png'))
     print(name,flush=True)

@@ -9,15 +9,17 @@ def main_template(side):
            '<g font-family="sans-serif" text-anchor="middle">']
     def label(x, y, name, size=3, color=ink):
         svg.append(f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}">{name}</text>')
-    version=cfg['right_spacers']['board_mark'] if side=='right' else '1G'
-    label(105, 13, f'DIALUME    /    {side.upper()}    /    REV {version}', 5)
+    version=cfg['right_spacers']['board_mark']
+    label(105, 13, f'DIALUME    /    {side.upper()}    /    {version}', 5)
     label(105, 21, 'A4   •   100%   •   USB edge up   •   fit check only   •   vias omitted')
     for back, top in [(False, 34), (True, 154)]:
         def xx(x):
             return 105 + (width/2-x if back else x-width/2)
         def box(x, y, w, h, fill, stroke='none'):
             svg.append(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" fill="{fill}" stroke="{stroke}" stroke-width=".14"/>')
-        label(105, top-4, 'B.Cu    /    UNDERSIDE    /    U1, J1, J2, J4, JP1, JP2, 1N4148' if back else 'F.Cu    /    KEY SIDE    /    '+('R20 UNPOPULATED' if side=='right' else 'EC1, EC2'), 3.5)
+        title='B.Cu    /    UNDERSIDE    /    PCBA + U1, J1, J2, D91' if back else (
+              'F.Cu    /    SWITCHES + '+('J3' if side=='right' else 'EC1, EC2'))
+        label(105,top-4,title,3.5)
         points=' '.join(f'{xx(x)},{top+y}' for x,y in edge(side))
         svg.append(f'<polygon points="{points}" fill="#f3f8f8" stroke="{ink}" stroke-width=".16"/>')
         if side=='left':
@@ -31,13 +33,13 @@ def main_template(side):
                     box(x,y,12.4,13.4,'none','#8297a7')
                     svg.append(f'<circle cx="{x}" cy="{y}" r="7.6" fill="none" stroke="{ink}" stroke-width=".14"/>')
                     label(x,y+.65,p.ref,2)
-                if back and p.ref=='J2':box(x,y-.95,8.6,5.9,'none','#8297a7')
-                if not back and not rear and p.ref.startswith(('U','R','C','Q','JP','D91')):
-                    label(x,y+(2.2 if p.ref=='JP1' else -1.6),p.ref,1.45)
-            if back and p.value=='1N4148':
-                label(x,y+.48,p.ref+' K',1.35)
-            if back and p.ref in ('JP1','JP2','J4'):
-                label(x-2.54 if p.ref=='J4' else x,y+2.65,'17 16 G' if p.ref=='J4' else p.ref,1.4)
+            if back and p.ref=='J2':box(x,y-.95,8.6,5.9,'none','#8297a7')
+            if back and p.ref in ('JP1','JP2'):
+                label(x,y+2.65,p.ref,1.4)
+            if p.ref.startswith('L'):
+                w,h=(3.50,3.90) if p.value.endswith('-90') else (3.90,3.50)
+                svg.append(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx=".4" fill="white" stroke="#816457" stroke-width=".12"/>')
+                if back:label(x,y+.36,p.ref,1.13)
             if p.ref in ('H1','H2'):
                 svg.append(f'<circle cx="{x}" cy="{y}" r="2" fill="none" stroke="{alert}" stroke-width=".15"/>')
             if back and p.ref=='J1':
@@ -47,31 +49,37 @@ def main_template(side):
                 box(x,y,17.78,33.02,'none','#8297a7')
                 label(x,y,'U1',2)
             if not back and p.ref.startswith('SW'):
-                w=layout['thumb_switch']['plate_clearance_mm'] if p.value=='GLP3' else 14.1
+                w=layout['thumb_switch']['plate_clearance_mm'] if p.value=='GLP3-HS' else 14.1
                 box(x,y,w,w,'none','#8297a7')
-                label(x,y+4.4,p.ref+(' 3PIN' if p.ref==cfg['three_pin_mx'][side] else ' LP3' if p.value=='GLP3' else ''),1.6)
+                kind=' 3P' if p.ref==cfg['three_pin_mx'][side] else ' LP' if p.value=='GLP3-HS' else ' MM' if p.value=='MX-3305' else ''
+                # Keep references clear of the two socket holes.
+                turn=cfg['socket_rot'][side].get(p.ref,0)
+                label(x+(3.35 if turn else -3.35),y+(5.8 if turn else -5.1),p.ref+kind,1.30)
             for num,net,a,b,w,h,d,_ in p.pins:
                 px,py=xx(p.x+a),y+b
-                color = alert if ((p.ref in ('J3','D92','J4') and str(num)=='1') or (p.ref=='U1' and str(num)=='2')) or p.ref=='R20' else copper
+                marked = (p.ref=='J3' or p.ref.startswith(('U','L')) or p.value=='1N4148W' or p.ref=='J2') and num=='1'
+                color = alert if marked or (p.ref=='U1' and num=='2') or p.ref=='R20' else copper
                 if d:
                     ring=color if num else '#816457'
-                    svg.append(f'<circle cx="{px}" cy="{py}" r="{d/2}" fill="white" stroke="{ring}" stroke-width=".16"/>')
+                    if num:svg.append(f'<circle cx="{px}" cy="{py}" r="{w/2}" fill="{color}"/>')
+                    svg.append(f'<circle cx="{px}" cy="{py}" r="{d/2}" fill="white" stroke="{ring}" stroke-width=".08"/>')
                 elif back==rear:
                     box(px,py,w,h,color)
             if back and p.ref in ('J1','J2'):
-                label(x,y+ (9 if p.ref=='J1' else 4),p.ref,2.3)
-            if not back and p.ref in ('U7','U8','U9','U10','U11','R20','D92'):
-                label(x,y+.5,'K   D92' if p.ref=='D92' else p.ref,1.45, alert if p.ref in ('R20','D92') else ink)
+                label(x,y+.7 if p.ref=='J1' else y+.24,p.ref,1.8 if p.ref=='J1' else 1.3)
+            if back and p.ref in ('U2','U3','U4','U5','U6','U7','U8','U9','U10','U11','U12','U13','U14'):
+                label(x,y+.29,p.ref,.78)
         if side=='right':
             j3=next(p for p in parts if p.ref=='J3')
             label(xx(-8),top+j3.y,'J3 / 1',2,alert)
     if side=='right':
-        label(105,124,'Orange: J3 pin 1 (X5), U1 pad 2 (GP0), J4 pin 1 (GND), D92 cathode (R3) and R20 pads.',2.9,alert)
+        label(105,124,'Orange = J3 pin 1, GP0, IC and LED pin 1, J2 pin 1, diode cathodes and R20 (DNP).',2.9,alert)
         label(105,131,'J3 from top: X5 / GND / X3 / GND / XRX / XTX.   Leave R20 out and JP1, JP2 open.',3)
     else:
         label(105,124,'J1 underside, opening toward rear.   T = DATA   /   R1 = RX5   /   R2 = TX5   /   S = GND',2.9,alert)
-        label(105,131,'Orange: U1 pad 2 (GP0), J4 pin 1 (GND).   Teal: plated holes and pads.   Leave JP1 and JP2 open.',3)
+        label(105,131,'Orange = GP0, IC and LED pin 1, J2 pin 1 and diode cathodes. Leave JP1 and JP2 open.',3)
     label(105,138,'Turn the board left to right to compare both faces. Check J1 on the underside.')
+    label(105,145,'MM = Mill-Max 3305    /    LP = GLP3 + guide    /    3P = 3-pin MX    /    L = RGB aperture',2.7)
     label(105,247,'J2 pin 1 = 1.8 V only   •   '+('X3 is separate from main 3V3   •   ' if side=='right' else '')+'Do not power up.',3,alert)
     svg.append('<path d="M55 258v6m0 -3h100m0 -3v6M18 35h6m-3 0v100m-3 0h6" fill="none" stroke="#173546" stroke-width=".23"/>')
     label(105,271,'Both bars must measure 100 mm. Disable fit to page.',3.3)
@@ -130,7 +138,7 @@ sensor_template()
 
 def supply_map():
     """Show both backside regions at the same scale with pin one marked."""
-    from electronics import sensor_power, supply_body
+    from electronics import is_sensor_supply, supply_body
     lines=['<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">',
            '<rect width="210" height="297" fill="white"/>',
            '<g text-anchor="middle" font-family="sans-serif" fill="#163a50">']
@@ -138,10 +146,10 @@ def supply_map():
         lines.append(f'<text x="{x}" y="{y}" font-size="{h}" fill="{c}">{t}</text>')
     def rect(x,y,w,h,c):
         lines.append(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" fill="{c}"/>')
-    text(105,16,'DIALUME    /    LEFT 1G  /  RIGHT 1G    /    SENSOR SUPPLY',5.4)
+    text(105,16,'DIALUME    /    LEFT RGB  /  RIGHT RGB    /    SENSOR SUPPLY',5.4)
     text(105,25,'Main PCB    •    B.Cu viewed from below    •    USB edge at top    •    4 : 1 detail',3.2)
     for side,xo in [('left',55),('right',155)]:
-        items=sensor_power(side)
+        items=[p for p in components(side) if is_sensor_supply(p.ref)]
         x0=next(p.x for p in items if p.ref=='U4')
         text(xo,37,side.upper()+'    /    C14 = '+('220 nF' if side=='left' else '2.2 µF'),3.8,'#97401e')
         rect(xo,129,91,176,'#edf3f4')
@@ -174,47 +182,46 @@ supply_map()
 
 
 def display_detail():
-    """Assembly aid, not a dimensioned drawing. Front copper, USB edge up."""
+    """Assembly aid, not a dimensioned drawing. Back copper viewed from the underside, USB edge up."""
     parts={p.ref:p for p in components('right')}
     svg=['<svg xmlns="http://www.w3.org/2000/svg" width="920" height="1140" viewBox="0 0 920 1140">',
          '<rect width="920" height="1140" fill="#f6f8f8"/>',
          '<g font-family="sans-serif" fill="#183646">']
     def label(x,y,t,size=17,color='#183646',anchor='start'):
         svg.append(f'<text x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" fill="{color}">{t}</text>')
-    label(40,56,'DIALUME    /    RIGHT 1G',32)
-    label(40,94,'Display circuit    •    component side    •    USB edge up    •    not to scale',20)
+    label(40,56,'DIALUME    /    RIGHT RGB',32)
+    label(40,94,'Display circuit    •    underside    •    USB edge up    •    not to scale',20)
     svg.append('<rect x="40" y="144" width="423" height="944" rx="12" fill="#113d46"/>')
-    label(62,178,'F.Cu    /    J3 + U7 to U11',18,'#def4f4')
-    scale=17
-    k=layout['right']['display']['battery_keepout']
-    x,y=k['center_mm']
-    w,h=k['size_mm']
-    svg.append(f'<rect x="{101+(x-w/2)*scale}" y="{200+(y-h/2)*scale}" width="{w*scale}" height="{h*scale}" stroke="#ffab7a" fill="none" stroke-width="2" stroke-dasharray="5 4"/>')
-    label(101+x*scale,200+y*scale,'BAT   /   CLEAR',16,'#ffab7a','middle')
+    label(62,178,'B.Cu    /    U7 to U11    •    J3 tails',18,'#def4f4')
+    scale=15
+    def xy(x,y):return 381-x*scale,217+y*scale
     for i,(x,y) in enumerate(cfg['right_spacers']['xy_mm'].values(),1):
-        x,y=101+x*scale,200+y*scale
+        x,y=xy(x,y)
         svg.append(f'<circle cx="{x}" cy="{y}" r="{2*scale}" fill="#d9a343"/><circle cx="{x}" cy="{y}" r="{1.15*scale}" fill="#113d46"/>')
         label(x,y+5,'H'+str(i),15,'white','middle')
     refs=['J3']+[f'{k}{n}' for k,lo,hi in [('U',7,11),('R',20,29),('C',20,28)] for n in range(lo,hi+1)]
     for ref in refs:
         p=parts[ref]
-        x,y=101+p.x*scale,200+p.y*scale
+        x,y=xy(p.x,p.y)
         ic=ref.startswith('U')
         for num,net,a,b,w,h,d,_ in p.pins:
             col='#ffa470' if num=='1' and (ic or ref=='J3') else '#81b4b8'
-            cx,cy=x+a*scale,y+b*scale
+            cx,cy=x-a*scale,y+b*scale
             if d:
                 svg.append(f'<circle cx="{cx}" cy="{cy}" r="{w*scale/2}" fill="{col}"/><circle cx="{cx}" cy="{cy}" r="{d*scale/2}" fill="#113d46"/>')
-                label(cx-27,cy+6,num,15,'white','middle')
+                label(cx+26,cy+6,num,15,'white','middle')
             else:
                 svg.append(f'<rect x="{cx-w*scale/2}" y="{cy-h*scale/2}" width="{w*scale}" height="{h*scale}" fill="{col}"/>')
         if ref=='J3':
             label(x,y-39,'J3',19,'white','middle')
             continue
         fill='#a23321' if ref=='R20' else '#2b7e7a' if ref[0]=='C' else '#16252c'
-        w,h=(36,56) if ic else (44,27)
+        w,h=(24,41) if ic else (40,18)
         svg.append(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx="4" fill="{fill}"/>')
-        label(x,y+5.6,ref,16,'white','middle')
+        label(x,y+4,ref,11 if ic else 12,'white','middle')
+    label(62,986,'J3 socket installs from the front.',18,'#def4f4')
+    label(62,1018,'The pin tails are shown from below.',18,'#def4f4')
+    label(62,1050,'Battery disconnected during testing.',18,'#def4f4')
     label(500,170,'R20   /   LEAVE OPEN',24,'#a23321')
     label(500,204,'Orange marks pin 1 of J3 and each IC.')
     label(500,235,'White numbers show the J3 pin order.')
@@ -241,7 +248,7 @@ def contact_template():
         svg.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}">{t}</text>')
     def rect(x,y,w,h,color):
         svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{color}"/>')
-    text(16,21,'DIALUME    /    RIGHT 1G    /    J3',6)
+    text(16,21,'DIALUME    /    RIGHT RGB    /    J3',6)
     text(16,32,'6604P-40G-121 + 6604S-40   •   USB edge up   •   screen removed   •   mm   •   A4 at 100%')
     text(16,49,'01    /    Top view     1:1',4.4)
     for x,title,d in [(24,'Main PCB',c['drill_mm']),(91,'Display',.90)]:

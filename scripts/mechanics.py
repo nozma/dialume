@@ -240,11 +240,6 @@ def half(side):
             plate-=box(x,y,2,w,w,5)
             if low:
                 thumbs+=box(x,y,0,15.2,15.2,6)
-                thumb_pins+=disk(x,y,-3.6,2.5,2)
-                for dx in [-5.08,5.08]:thumb_pins+=disk(x+dx,y,-3.6,.85,2)
-                for dx,dy in [(2.54,-5.08),(-3.81,-2.54)]:
-                    thumb_pins+=disk(x+dx,y+dy,-3.8,1.15,2.2)
-                thumb_pins+=box(x,y+6.6,-3.6,9.5,2,2)
             # Full skirt travel including 3.4 mm down from Z8.7 on GLP3.
             keycap=box(x,y,5.3 if low else 5,18.3,18.3,
                        3.4+layout['thumb_switch']['preview_cap_height_mm'] if low else 15)
@@ -296,8 +291,7 @@ def half(side):
     if side=='left':
         # Clear the low shunt even with the plate at the rear limit.
         jp = next(p for p in components(side) if p.ref=='JP1')
-        assert (jp.x,jp.y)==(76,1.55)
-        rear_void+=box(jp.x,.3,-10.65,8,2.2,1.65)
+        assert (jp.x,jp.y)==(76.3,10.)
     # Full-depth front and circular walls. Keep the common desk plane.
     tray=outer-(cavity+rear_void+pocket)
     tray+=box(62-extx/2,-1.85,0,142+extx,1.9,5.8)
@@ -459,24 +453,8 @@ def half(side):
     lip=box(tx,86.55,-1.2,lipw,2.9,3.7)
     # Clip along the 1:1 bevel Y+Z=88.4
     lip=lip^box(0,0,-80,220,120,80).rotate((45,0,0)).translate((tx,-88,.4))
-    mask=lip+box(tx,83.45,.9,lipw,4.1,1.6)
-    for a,b in zip(centers,centers[1:]):
-        mask+=box((a+b)/2,74.1,.9,2.2,16.4,1.6)
+    mask=lip+box(tx,83.95,.9,lipw,3.1,1.6)
     mask=soften(mask,tx,78,0,tw+1,27,4,.60)
-    # Optional matte insulating film on the moving PCB, finished thickness incl. adhesive.
-    ext=.75 if side=='left' else 3.2
-    film=box(tx-sign*ext/2,73.625,0,lipw-1+ext,19.5,.15)
-    cuts=[]
-    for x in centers:
-        film-=box(x,73.125,-1,15.6,15.6,3)
-        cuts.append(f'<rect x="{x-tx+35-7.8:.3f}" y="7.45" width="15.6" height="15.6"/>')
-    check(film,thumbs+plate,'film fit')
-    check(film,film-pcb.translate((0,0,.15)),'film inside board')
-    svg=('<svg xmlns="http://www.w3.org/2000/svg" width="70mm" height="32mm" viewBox="0 0 70 32">'
-         '<g fill="none" stroke="black" stroke-width="0.1">'
-         f'<rect x="{35-(lipw-1)/2-(ext if side=="left" else 0):.3f}" y="6" width="{lipw-1+ext:.3f}" height="19.5"/>'
-         +''.join(cuts)+'</g></svg>')
-    (out/(side+'-film.svg')).write_text(svg+'\n')
     tape=box(tx,86.6,-1.4,lipw-1,2,.2)
     check(mask,tray+rails,'insert fit')
     check(tape,mask+tray,'adhesive')
@@ -687,7 +665,7 @@ def half(side):
         assert (tray^pad).volume()>.52 and (tray^stop).volume()>.25,'sensor datum'
     check(tray,hardware,'integrated sockets')
     plug=box(jx,-8.15,-9.4,10,12,10)
-    from mcu_fit import location, fit as mcu_check
+    from mcu_fit import location, boxes
     _,start=location(side)
     plug+=box(mx,start-1.35-15,-10.4,14,30,6)
     check(plug,pcb+caps+plate,'plug vs moving parts')
@@ -695,15 +673,23 @@ def half(side):
     # Board bottom -1.6, 2.5 header, 1.6 module, component envelope 4.5.
     module=box(mx,start+16.51,-10.2,17.78,33.02,6.1)+box(mx,start+2.33,-9.1,8.64,7.36,3.4)
     headers=box(mx-7.62,start+17.78,-4.1,2.54,30.48,2.5)+box(mx+7.62,start+17.78,-4.1,2.54,30.48,2.5)
-    for row in data['key_rows']:
-        for key in row:
-            x,y=point(key)
-            if key in data['thumb_keys']:continue
-            for px,py,radius in [(0,0,2.05),(-5.08,0,.875),(5.08,0,.875),(-3.81,-2.54,1.15),(2.54,-5.08,1.15)]:
-                check(headers,disk(x+px,y+py,-3.8,radius,2.2),'header vs switch pin')
-            check(headers,box(x,y+6.6,-3.6,9.5,2,2),'header vs diode')
-            check(module,box(x,y+6.6,-3.6,5,2,2),'diode underside')
-            check(module,box(x,y,-3.8,13,12,2.2),'clipped switch pins')
+    from pcba_fit import socket as hs_body, dims
+    under=M()
+    for p in components(side):
+        if p.value.startswith(('MX-HS-','GLP3-HS')):
+            body=hs_body(p,cfg['socket_rot'][side].get(p.ref,0))
+            for num,_,u,v,w,*_ in p.pins:
+                if num or w==3. or (p.ref==cfg['three_pin_mx'][side] and abs(u)==5.08):continue
+                body+=disk(p.x+u,p.y+v,-3.8,w/2,2.2)
+            check(body,module+headers,'switch vs MCU')
+            under+=body
+            if p.value=='GLP3-HS':thumb_pins+=body
+        elif p.value=='MX-3305':
+            for num,_,u,v,w,*_ in p.pins:
+                # Include switch pins and solder, 3.60 mm from the PCB face.
+                contact=disk(p.x+u,p.y+v,-3.6,w/2,2)
+                check(contact,headers+module,'pin socket vs MCU')
+                under+=contact
     # Envelopes for rear connectors, low-profile underside shunts and passives.
     jack=box(jx,6.4,-7.2,6.6,13,5.6)+box(jx,-.9,-7.2,5.5,2.5,5.6)
     check(jack,module+headers+pcb,'underside J1')
@@ -734,32 +720,23 @@ def half(side):
     jumpers={}
     for part in components(side):
         x,y=part.x,part.y
-        if is_sensor_supply(part.ref):
-            w,d,h=supply_body(part.ref)
+        if dims(part):
+            w,d,h=dims(part)
             part_body=box(x,y,-1.6-h,w,d,h)
-            check(part_body,module+headers,'supply vs MCU')
-            supply+=part_body
+            check(part_body,module+headers,'SMT vs MCU '+part.ref)
+            check(part_body,under,'SMT vs socket '+part.ref)
+            if is_sensor_supply(part.ref):supply+=part_body
         elif part.ref.startswith('JP'):
             part_body=box(x,y,-9.6,5.4,2.8,8)
             jumpers[part.ref]=part_body
             for _,_,u,v,*_ in part.pins:
                 part_body+=disk(x+u,y+v,0,.925,1)
             check(part_body,module+headers,'jumper vs MCU')
-            for row in data['key_rows']:
-                for key in row:
-                    check(part_body,box(*point(key),-4,14,12,2.4),'jumper vs switch')
-        elif part.ref=='D92':
-            part_body=box(x,y,-3.6,9.5,2,2)
-            check(part_body,module+headers,'ID diode')
+            check(part_body,under,'jumper vs sockets')
         elif part.ref=='J2':
             part_body=box(x,y-.95,-3.9,8.6,5.9,2.3)
             socket_body=part_body
             check(part_body,thumb_pins+headers+module,'J2')
-        elif part.ref in ('U7','U8','U9','U10','U11'):part_body=box(x,y,0,3.8,3.1,1.6)
-        elif part.ref.startswith(('C','R')) and int(part.ref[1:])>=20:part_body=box(x,y,0,2.5,1.5,1.7)
-        elif part.ref in ('U2','U3','Q1'):part_body=box(x,y,0,3.8,3.1,1.6)
-        elif part.ref in ('R1','R2','R3','R4','C1','C2','C3','C4','C5','C6','R5','R6','D91'):
-            part_body=box(x,y,0,2.5,1.5,1.7)
         else:continue
         check(part_body,plate+caps+rear+switch_bodies,'rear components '+part.ref)
         rear+=part_body
@@ -770,13 +747,6 @@ def half(side):
         check(body,switch_bodies+rear+plate,'encoder housing')
         switch_bodies+=body
 
-    # Approximate MX pins and the underside diode row during suspension travel.
-    under=M()
-    for part in components(side):
-        if part.ref.startswith('SW'):
-            under+=box(part.x,part.y,-3.8,13,12,2.2)
-        if part.ref[0]=='D' and part.ref[1:].isdigit() and int(part.ref[1:])<90:
-            under+=box(part.x,part.y,-3.6,9.5,2,2)
     from itertools import product
     assert set(jumpers)=={'JP1','JP2'}
     for ref,jumper in jumpers.items():
@@ -784,7 +754,11 @@ def half(side):
         check(jumper,under,ref+' vs underside')
         print(side,ref,'shunt to case across 27 poses',round(gap,3))
         assert gap>=.59
-    rear+=mcu_check(side,shell,under+rear+headers)
+    from itertools import product
+    usb=box(mx,start-1.35-15,-10.4,14,30,6)
+    assert min(usb.translate(t).min_gap(shell,2) for t in product((-.35,0,.35),repeat=3))>.20
+    film=box(mx,start+2.5,-4.095,10,5,.055)
+    check(film,under+rear,'JP14 film')
     check(jack,under,'J1 vs switch pins and diodes')
     check(M.batch_hull([jack,jack.translate((0,0,15))]),tray,'J1 vertical fit')
     if side=='right':
@@ -825,16 +799,11 @@ def half(side):
         from ffc import cable
         # MX electrical pins, centre post and locator pegs. Use three-pin MX
         # at the two marked sites. Never trim electrical contacts.
-        pins=M()
+        pins=under
         for part in components(side):
-            if part.ref.startswith('SW'):
-                for num,_,u,v,w,*rest in part.pins:
-                    if not num and abs(u)==5.08 and part.ref==cfg['three_pin_mx'][side]:
-                        continue
-                    pins+=disk(part.x+u,part.y+v,-3.8,w/2,2.2)
-            elif part.ref.startswith('D') and int(part.ref[1:])<90:
-                pins+=box(part.x,part.y,-3.6,9.5,2,2)
-                check(socket_body,box(part.x,part.y,-3.6,9.5,2,2),'J2 vs diode')
+            if part.ref.startswith('D'):
+                w,d,h=dims(part)
+                pins+=box(part.x,part.y,-1.6-h,w,d,h)
         check(socket_body,pins,'J2 vs underside')
         check(supply,pins,'sensor supply vs switch pins and diodes')
         assert supply.volume()>0 and supply.min_gap(pins,1.)>=.15
@@ -954,9 +923,7 @@ def half(side):
     check(sweep,rails+mask+tray+mount+envelope+entry,'ball path')
     # Bounding volumes of a 25 mm slide, including 0.25 lift before bonding.
     insertion=box(tx,99.05,-1.2,lipw,27.9,3.95)
-    insertion+=box(tx,95.95,.9,lipw,29.1,1.85)
-    for a,b in zip(centers,centers[1:]):
-        insertion+=box((a+b)/2,86.6,.9,2.2,41.4,1.85)
+    insertion+=box(tx,96.45,.9,lipw,28.1,1.85)
     check(insertion,rails+tray,'insert access')
     for dy in (-.35,.35):
         for dx in (-.35,.35):

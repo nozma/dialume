@@ -47,6 +47,22 @@ int main(){
     int id,z;double x,y,w,h;
     while(cin>>id>>x>>y>>w>>h>>z){
         if(z==3)continue;
+#ifndef SENSOR
+        if(z==2 && w==h && w<=4.1 && w>=1.6) {
+            int p=at(round(x*5),round(y*5),0);
+            plated[p]=true;
+            if(id>0)pads[id].push_back(p);
+            if(id>0 && w==1.65 && y<36)
+            for(int k=-21;k<=21;k++)for(int j=-3;j<=3;j++)escapeZone[p+k+j*W]=escapeZone[p+k+j*W+N]=id;
+            for (int i=max(0,X(p)-16);i<=min(W-1,X(p)+16);++i)
+            for (int j=max(0,Y(p)-16);j<=min(H-1,Y(p)+16);++j){
+                double d=hypot(.2*i-x,.2*j-y)-w*.5;
+                if(d<(id<0?.424:.37)){mark(block[at(i,j,0)],id);mark(block[at(i,j,1)],id);}
+                if(d<.60) mark(via[at(i,j,0)],-1);
+            }
+            continue;
+        }
+#endif
         if(z==5){
             // Circular hardware exclusion, margin for copper width and grid diagonals.
             for(int k=0;k<N;k++){

@@ -20,10 +20,10 @@ for hand,diameter in cfg['ball_diameter'].items():
     assert sensor['incline'][hand]*(-1 if hand=='left' else 1)>0
 for side in ['left','right','sensor']:
     parts={p.ref:p for p in components(side)}
-    low={p.ref for p in parts.values() if p.value=='GLP3'}
+    low={p.ref for p in parts.values() if p.value=='GLP3-HS'}
     assert low==dict(left={'SW18','SW19','SW20'},right={'SW16','SW17'},sensor=set())[side]
     if side!='sensor':
-        assert parts[cfg['three_pin_mx'][side]].value=='MX-1U'
+        assert parts[cfg['three_pin_mx'][side]].value.startswith('MX-HS-')
         assert (parts['J2'].x,parts['J2'].y)==(cfg['sensor']['j2_x'][side],cfg['sensor']['j2_y'][side])
     else:
         assert parts['U1'].value==optics['part']
@@ -31,12 +31,12 @@ for side in ['left','right','sensor']:
         assert parts['J2'].y==20.75
         assert all(d==parts['J2'].x-parts['U1'].x for d in sensor['socket_offset'].values())
     for ref in low:
-        assert [(a,b,d) for _,_,a,b,_,_,d,_ in parts[ref].pins]==[(0,0,5),(-5.08,0,1.7),(5.08,0,1.7),(2.54,-5.08,1.5),(-3.81,-2.54,1.5)]
+        assert [(a,b,d) for _,_,a,b,_,_,d,_ in parts[ref].pins if d]==[(0,0,5),(-5.08,0,1.7),(5.08,0,1.7),(-3.81,-2.54,3),(2.54,-5.08,3)]
     prefix=root/'work/fab-check'/side
-    preview=root/'work/review-only'/side
+    preview=root/'manufacturing/gerber'/side
     preview.mkdir(exist_ok=True,parents=True)
     real={True:Counter(),False:Counter()}
-    for ext in ['gtl','gbl','gts','gbs','gto','gbo','gm1','PTH.drl','NPTH.drl']:
+    for ext in ['gtl','gbl','gts','gbs','gto','gbo','gtp','gbp','gm1','PTH.drl','NPTH.drl']:
         f,=prefix.glob('*.'+ext if '.' not in ext else '*-'+ext)
         lines=f.read_text().splitlines()
         lines=[s for s in lines if not any(k in s for k in ['TF.CreationDate','TF.ProjectId','Created by KiCad','; DRILL file'])]
@@ -59,7 +59,26 @@ for side in ['left','right','sensor']:
             for a,b in zip(path,path[1:]):
                 for (x,y),cmd in [(a,2),(b,1)]:
                     expected_lines.append(f'X{round((x+25)*1e6)}Y-{round((y+25)*1e6)}D{cmd:02}*')
-            assert [s for s in lines if s.startswith('X')]==expected_lines
+            # Contour first, followed by rounded LED windows. Gerber XY in nm, +Y up.
+            commands=[s for s in lines if s.startswith('X')]
+            assert commands[:len(expected_lines)]==expected_lines,(side,'perimeter')
+            cuts=commands[len(expected_lines):]
+            lights=[p for p in parts.values() if p.ref.startswith('L')]
+            assert len(cuts)==16*len(lights) and lines.count('G02*')==4*len(lights)
+            assert 'G03*' not in lines
+            for i,p in enumerate(lights):
+                a,b=(1750000,1950000) if p.value.endswith('-90') else (1950000,1750000)
+                cx,cy=round((25+p.x)*1e6),round((-25-p.y)*1e6)
+                r=400000
+                pts=[(a,-b+r),(a-r,-b),(-a+r,-b),(-a,-b+r),
+                     (-a,b-r),(-a+r,b),(a-r,b),(a,b-r)]
+                arc=['I-400000J0','','I0J400000','','I400000J0','','I0J-400000','']
+                window=[]
+                for j,(x,y) in enumerate(pts):
+                    u,v=pts[(j+1)%8]
+                    window += [f'X{cx+x}Y{cy+y}D02*',f'X{cx+u}Y{cy+v}{arc[j]}D01*']
+                assert cuts[i*16:(i+1)*16]==window,(side,p.ref,'profile')
+
         (preview/f.name).write_text('\n'.join(lines)+'\n')
     expected={True:Counter(),False:Counter()}
     for p in parts.values():
@@ -74,7 +93,7 @@ for side in ['left','right','sensor']:
     keepout=100
     for sx,sy,sd in vias:
         vx,vy,d=float(sx)-25,float(sy)-25,float(sd)
-        assert d==(.25 if side=='sensor' else .35)
+        assert d==(.25 if side=='sensor' else .30)
         expected[True][round(vx,4),round(vy,4),d]+=1
         for p in parts.values():
             for _,_,a,b,w,h,hole,_ in p.pins:
@@ -86,20 +105,20 @@ for side in ['left','right','sensor']:
     assert real==expected,(side,[(real[k]-expected[k],expected[k]-real[k]) for k in expected])
     print(side,'outline, drills and',len(vias),'vias OK, minimum via hole to SMD land',round(keepout,3))
     if side=='sensor':continue
-    pins={net:label for ref in ('U1','J4') for num,net,*_,label in parts[ref].pins if net}
+    pins={net:label for ref in ('U1',) for num,net,*_,label in parts[ref].pins if net}
     assert pins['LINK']==keyboard['split']['serial']['pin']
-    for letter,field in [('R','rows'),('C','cols')]:
-        for i,gp in enumerate(keyboard['matrix_pins'][field]):
-            assert pins[letter+str(i)]==gp
+    assert [pins[n] for n in ['RA','RB','RC','C0','C1','C2','LED_DATA','LED_EN']]==[
+        'GP4','GP5','GP22','GP26','GP27','GP28','GP20','GP29']
+    assert parts['U12'].value=='SN74LVC138APWR'
     for k in matrix:
         row,c=k['matrix']
         if (row>=4)!=(side=='right'):continue
         x,y=[round(o+(k[key]+.5-offset)*cfg['pitch'],4) for o,key,offset in zip(cfg['origin'],'xy',[8 if row>=4 else 0,0])]
         p,=[p for p in parts.values() if p.x==x and p.y==y and p.ref.startswith(('EC','SW'))]
         nets=[a[1] for a in p.pins if a[1]]
-        assert 'C'+str(c) in nets
+        assert 'C'+str(c%3) in nets
         key,=[n for n in nets if n.startswith('K')]
-        assert [(a[1],a[-1]) for a in parts['D'+key[1:]].pins]==[('R'+str(row%4),'K'),(key,'A')]
+        assert [(a[1],a[-1]) for a in parts['D'+key[1:]].pins]==[('R'+str(2*(row%4)+c//3),'K'),(key,'A')]
     print(side,'outline, drills, matrix and serial OK')
 # Independent electrical and optical interface checks.
 sensor={p.ref:p for p in components('sensor')}
@@ -173,10 +192,10 @@ if len(sys.argv)>1:
     assert not re.search(rb'/(?:Users|home|private|Volumes)/|[\w.-]+@[\w.-]+\.[a-z]+|20\d\d-\d\d-\d\d',payload)
     print('UF2 OK',len(payload),'payload bytes')
 
-# Check the two mirrored 12-pin strips and Qwiic harness against DEV-18288 v11.
+# Check the two mirrored 12-pin strips  against DEV-18288 v11.
 board=layout['controller_board']
 assert (board['part_number'],board['schematic_revision'])==('DEV-18288','v11')
-assert board['qwiic']=={'GND':'J4.1','3V3':'NC','GP16':'J4.2','GP17':'J4.3'}
+assert board['qwiic']=='unused' and board['decoder']=='SN74LVC138APWR'
 assert board['mount']['pins_per_header']==12 and board['mount']['headers_per_board']==2
 assert board['mount']['height_mm']==2.5 and board['mount']['drill_mm']==.85
 labels='GP0 GP1 GND GND GP2 GP3 GP4 GP5 GP6 GP7 GP8 GP9 RAW GND RST 3V3 GP29 GP28 GP27 GP26 GP22 GP20 GP23 GP21'.split()
@@ -193,8 +212,7 @@ for side in ['left','right']:
         assert abs(y-((i%12)-5)*2.54)<1e-6
         if label in ('GND','RAW','3V3','RST'):
             assert net==(None if label=='RST' else label)
-    assert [a[1] for a in parts['J4'].pins]==['GND','R0','R1']
-    assert [a[-1] for a in parts['J4'].pins]==['GND','GP16','GP17']
+    assert 'J4' not in parts
     def nets(ref):return tuple(a[1] for a in parts[ref].pins if a[0])
     assert nets('J1')==('DATA','RX5','TX5','GND') if side=='left' else nets('J1')==('DATA','TX5','RX5','GND')
     assert nets('C3')==('GND','VIN') and nets('C4')==('TX5','GND')
@@ -208,10 +226,10 @@ for side in ['left','right']:
     assert nets('Q1')==('3V3','TEST','BUS') and nets('R1')==('BUS','DATA')
     assert nets('R5')==('3V3','TEST') and nets('R6')==('GND','3V3')
     assert ('D92' in parts)==(side=='right')
-    if side=='right':assert nets('D92')==('R3','C2')
+    if side=='right':assert nets('D92')==('R6','C2')
     assert 2 not in cfg['columns'][side][3]
     header={pin[1]:pin[-1] for pin in parts['U1'].pins}
-    assert header['R3']=='GP5' and header['C2']=='GP28'
+    assert header['RB']=='GP5' and header['C2']=='GP28'
     if side=='left':
         for i,channels in enumerate(cfg['encoder_gp'],1):
             assert nets('EC'+str(i))[:3]==(f'E{i}A','GND',f'E{i}B')
@@ -220,5 +238,5 @@ for side in ['left','right']:
     else:
         assert nets('J3')==('X5','GND','X3','GND','XRX','XTX')
         assert [header[n] for n in ['XREQ','XARM','DTX','DRX']]==['GP2','GP3','GP8','GP9']
-    assert 'SPLIT_HAND_MATRIX_GRID GP5, GP28' in (fw/'config.h').read_text()
+    assert 'ID_BANK = 6, ID_COL = 2' in (fw/'row_decoder.c').read_text()
     print(side,'U1, power paths, signal and handedness OK')

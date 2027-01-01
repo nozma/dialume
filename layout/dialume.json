@@ -9,7 +9,7 @@
   "thumb_switch": {
     "type": "Gateron Low Profile 3.0",
     "reference": "KS-33BHB10B050NW-G13",
-    "mount": "solder",
+    "mount": "hot-swap C41430893 with separate guide",
     "plate_clearance_mm": 16.0,
     "preview_cap_height_mm": 6.4
   },
@@ -40,7 +40,9 @@
     "model": "Pro Micro RP2040",
     "part_number": "DEV-18288",
     "schematic_revision": "v11",
-    "qwiic": {"GND": "J4.1", "3V3": "NC", "GP16": "J4.2", "GP17": "J4.3"},
+    "qwiic": "unused",
+    "decoder": "SN74LVC138APWR",
+    "rgb": {"part": "SK6803MINI-E-001", "count": [20,18], "data_gp": 20, "enable_gp": 29},
     "mcu": "RP2040",
     "flash_mb": 16,
     "board_size_mm": [
@@ -281,7 +283,7 @@
       4.125
     ],
     "display": {
-      "revision": "1G",
+      "revision": "RGB",
       "sku": "100004242",
       "power_on": false,
       "module_mm": [

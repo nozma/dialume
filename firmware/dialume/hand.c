@@ -16,6 +16,9 @@ static bool right_ok;
 
 void dial_boot_cancel(void);
 #include "link_probe.h"
+#ifdef RGB_MATRIX_ENABLE
+#    include "dial_rgb.h"
+#endif
 
 #if defined(DIALUME_RIGHT_BENCH) || defined(DIALUME_SPLIT_BENCH)
 #    include "uart.h"
@@ -40,6 +43,9 @@ static void display_off(void) {
 #endif
 
 void suspend_power_down_user(void) {
+#ifdef RGB_MATRIX_ENABLE
+    dial_rgb_pause();
+#endif
     dial_boot_cancel();
 #if defined(DIALUME_RIGHT_BENCH) || defined(DIALUME_SPLIT_BENCH)
     suspended = true;
@@ -57,6 +63,9 @@ bool shutdown_user(bool jump) {
 }
 
 void suspend_wakeup_init_user(void) {
+#ifdef RGB_MATRIX_ENABLE
+    dial_rgb_resume();
+#endif
     // Short suspend + wake events can be drained in a single ChibiOS USB task.
     // Even if the sleep loop never ran, force a fresh session.
     dial_boot_cancel();
@@ -70,6 +79,9 @@ void suspend_wakeup_init_user(void) {
 }
 
 void keyboard_post_init_user(void) {
+#ifdef RGB_MATRIX_ENABLE
+    dial_rgb_start();
+#endif
     right_ok = dial_hand_valid() && !is_keyboard_left();
     dial_probe_init();
     if (!right_ok) return;
@@ -80,6 +92,9 @@ void keyboard_post_init_user(void) {
 }
 
 void housekeeping_task_user(void) {
+#ifdef RGB_MATRIX_ENABLE
+    dial_rgb_task();
+#endif
 #if defined(DIALUME_LINK_PROBE) || defined(DIALUME_SPLIT_BENCH)
     dial_probe_task();
 #endif

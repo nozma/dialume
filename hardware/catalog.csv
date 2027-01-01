@@ -1,0 +1,46 @@
+value,mpn,code,category,stock,price,source,note
+10k-0603,0603WAF1002T5E,C25804,Basic,47400656,0.0017,https://jlcpcb.com/partdetail/C25804,-55℃~+155℃ 100mW 10kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603
+10k-0805,0805W8F1002T5E,C17414,Basic,,,https://jlcpcb.com/partdetail/C17414,-55℃~+155℃ 10kΩ 125mW 150V Thick Film Resistor ±1% ±100ppm/℃ 0805
+220R-0805,0805W8F2200T5E,C17557,Basic,,,https://jlcpcb.com/partdetail/18245-0805W8F2200T5E/C17557,-55℃~+155℃ 125mW 150V 220Ω Thick Film Resistor ±1% ±100ppm/℃ 0805
+47k-0402,0402WGF4702TCE,C25792,Basic,,,https://jlcpcb.com/partdetail/C25792,-55℃~+155℃ 47kΩ 50V 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402
+47k-0603,0603WAF4702T5E,C25819,Basic,,,https://jlcpcb.com/partdetail/C25819,-55℃~+155℃ 100mW 47kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603
+47k-0805,0805W8F4702T5E,C17713,Basic,1455407,0.0068,https://jlcpcb.com/partdetail/18401-0805W8F4702T5E/C17713,-55℃~+155℃ 125mW 150V 47kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805
+4k7-0603,0603WAF4701T5E,C23162,Basic,,,https://jlcpcb.com/partdetail/C23162,-55℃~+155℃ 100mW 4.7kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603
+4k7-0805,0805W8F4701T5E,C17673,Basic,,,https://jlcpcb.com/partdetail/C17673,-55℃~+155℃ 125mW 150V 4.7kΩ Thick Film Resistor ±1% ±100ppm/℃ 0805
+51k-0402,0402WGF5102TCE,C25794,Basic,,,https://jlcpcb.com/partdetail/0402WGF5102TCE/C25794,-55℃~+155℃ 50V 51kΩ 62.5mW Thick Film Resistor ±1% ±100ppm/℃ 0402
+100nF-0603,CC0603KRX7R9BB104,C14663,Basic,51980785,0.0042,https://jlcpcb.com/partdetail/C14663,100nF 50V X7R ±10% 0603
+100nF-0805,CC0805KRX7R9BB104,C49678,Basic,14022954,0.0137,https://jlcpcb.com/partdetail/YAGEO-YAGEOCC0805KRX7R9BB104/C49678,100nF 50V X7R ±10% 0805
+1uF-0603,CL10A105KB8NNNC,C15849,Basic,12034751,0.0087,https://jlcpcb.com/partdetail/C15849,1uF 50V X5R ±10% 0603
+1uF-0805,CL21B105KBFNNNE,C28323,Basic,3791064,0.0211,https://jlcpcb.com/partdetail/29074-CL21B105KBFNNNE/C28323,1uF 50V X7R ±10% 0805
+220nF-0603,CL10B224KA8NNNC,C21120,Basic,,,https://jlcpcb.com/partdetail/21832-CL10B224KA8NNNC/C21120,220nF 25V X7R ±10% 0603
+22uF-0805,CL21A226MAQNNNE,C45783,Basic,4396075,0.0727,https://jlcpcb.com/partdetail/C45783,22uF 25V X5R ±20% 0805。主基板C8。メーカーNRND、本体最大厚1.40 mm、実装高を確認
+2u2-0603,CL10A225KO8NNNC,C23630,Basic,,,https://jlcpcb.com/partdetail/CL10A225KO8NNNC/C23630,16V 2.2uF X5R ±10% 0603
+4n7-0603,0603B472K500NT,C53987,Basic,,,https://jlcpcb.com/partdetail/55004-0603B472K500NT/C53987,4.7nF 50V X7R ±10% 0603
+4u7-0603,CL10A475KO8NNNC,C19666,Basic,,,https://jlcpcb.com/partdetail/CL10A475KO8NNNC/C19666,16V 4.7uF X5R ±10% 0603
+1u-0402,CL05A105KA5NQNC,C52923,Basic,,,https://jlcpcb.com/partdetail/C52923,子基板 C8。1 µF 25 V X5R ±10% 0402。実効容量を確認
+3u3-0805,0805B335K160NT,C38332,Extended,38422,0.1027,https://jlcpcb.com/partdetail/39315-0805B335K160NT/C38332,FH 16 V 3.3 µF X7R ±10% 0805。子基板C7は試作候補。実効容量、ESR、実装高1.55 mm以内を確認
+100n-0402,CL05B104KO5NNNC,C1525,Basic,26098574,0.0033,https://jlcpcb.com/partdetail/CL05B104KO5NNNC/C1525,100nF 16V X7R ±10% 0402
+10n-0402,GRM155R71C103KA01D,C85735,Extended,,,https://jlcpcb.com/partdetail/MurataElectronics-GRM155R71C103KA01D/C85735,10nF 16V X7R ±10% 0402
+10u-0805,GRM21BR71A106KA73L,C117956,Extended,,,https://jlcpcb.com/partdetail/119216-GRM21BR71A106KA73L/C117956,Murata 10 V 10 µF X7R ±10% 0805。子基板C4の最大本体厚1.40 mm、実装高1.55 mm以内を確認
+1N4148W,1N4148W,C81598,Basic,2704184,0.0123,https://jlcpcb.com/partdetail/ST_Semtech-1N4148W/C81598,ST(Semtech) SOD-123。帯側が1番。右D92はR6側。VILは試作確認
+210k-0805,0805W8F2103T5E,C17547,Extended,13924,0.0039,https://jlcpcb.com/partdetail/18235-0805W8F2103T5E/C17547,UNI-ROYAL 210 kΩ ±1% 0805
+TPS2553DBVR-1,TPS2553DBVR-1,C111738,Extended,21642,0.4816,https://jlcpcb.com/partdetail/TexasInstruments-TPS2553DBVR1/C111738,TI DBV SOT-23-6 有効H、ラッチオフ。末尾 -1 必須
+LM66100DCKR,LM66100DCKR,C2869734,Extended,23111,0.1891,https://jlcpcb.com/partdetail/TexasInstruments-LM66100DCKR/C2869734,TI DCK SC70-6 0.65 mm、STはオープンドレイン
+TLV75518PDBVR,TLV75518PDBVR,C2877863,Extended,1484,0.1878,https://jlcpcb.com/partdetail/TexasInstruments-TLV75518PDBVR/C2877863,TI DBV SOT-23-5 1.8 V、入出力実効容量各0.47 µF超
+TPS22918DBVR,TPS22918DBVR,C131941,Extended,13691,0.3385,https://jlcpcb.com/partdetail/TexasInstruments-TPS22918DBVR/C131941,TI DBV SOT-23-6、QODをVOUTに接続
+SN74AXC4T245PWR,SN74AXC4T245PWR,C2867798,Extended,21850,0.5439,https://jlcpcb.com/partdetail/TexasInstruments-SN74AXC4T245PWR/C2867798,TI PW TSSOP16 0.65 mm、A 3.3 V、B 1.8 V
+SN74LVC1G08DBVR,SN74LVC1G08DBVR,C7666,Extended,137622,0.0489,https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC1G08DBVR/C7666,TI DBV SOT-23-5、単回路AND
+BSS138P,"BSS138P,215",C75547,Extended,330660,0.0384,https://jlcpcb.com/partdetail/Nexperia-BSS138P215/C75547,Nexperia SOT-23、1 G / 2 S / 3 D
+PESD3V3S1BA,PESD3V3S1BAX,C53348185,Extended,0,,https://jlcpcb.com/partdetail/Nexperia-PESD3V3S1BAX/C53348185,Nexperia SOD323 双方向 3.3 V。D91は手実装、少量調達先を要確認
+TXU0101DBVR,TXU0101DBVR,C7136368,Extended,3763,0.3981,https://jlcpcb.com/partdetail/TexasInstruments-TXU0101DBVR/C7136368,TI DBV SOT-23-6
+FH12-6S-0.5SH,FH12-6S-0.5SH(55),C202118,Extended,13494,0.4047,https://jlcpcb.com/partdetail/HRS_Hirose-FH12_6S_0_5SH_55/C202118,Hirose 下接点。FFC厚0.3 mm。J2は主基板・子基板とも手実装
+MX-HS-0,CPG151101S11-16,C41430893,Extended,,,https://jlcpcb.com/partdetail/HanElectricity-CPG151101S1116/C41430893,HanElectricity。凹部を軸穴へ向ける。端子を含む実装範囲と基板縁の余裕を要確認
+MX-HS-180,CPG151101S11-16,C41430893,Extended,,,https://jlcpcb.com/partdetail/HanElectricity-CPG151101S1116/C41430893,HanElectricity。凹部を軸穴へ向ける。端子を含む実装範囲と基板縁の余裕を要確認
+GLP3-HS,CPG151101S11-16,C41430893,Extended,,,https://jlcpcb.com/partdetail/HanElectricity-CPG151101S1116/C41430893,HanElectricity。凹部を軸穴へ向ける。端子を含む実装範囲と基板縁の余裕を要確認
+SN74LVC138APWR,SN74LVC138APWR,C485077,Extended,,,https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC138APWR/C485077,TI TSSOP-16 0.65mm。1番A0、4/5番は負論理、6番は正論理、各出力は負論理
+SN74LVC1T45DBVR,SN74LVC1T45DBVR,C7843,Extended,226182,0.0825,https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC1T45DBVR/C7843,TI SOT-23-6。DIR=VCCAで3→4番。VCCA=3.3V、VCCBはLEDと同電源。参考単価・在庫はJLC分類ページの表示、注文時再確認
+470R-0603,0603WAF4700T5E,C23179,Basic,3787674,0.0019,https://jlcpcb.com/partdetail/0603WAF4700T5E/C23179,UNI-ROYAL 470Ω ±1% 0603 100mW
+100nF-0402,CL05B104KO5NNNC,C1525,Basic,26098574,0.0033,https://jlcpcb.com/partdetail/CL05B104KO5NNNC/C1525,100nF 16V X7R ±10% 0402
+SK6803MINI-E-001-0,SK6803MINI-E-001,C5242955,Extended,,,https://jlcpcb.com/partdetail/5951765-SK6803MINI_E001/C5242955,OPSCO 3.2×2.8×1.78mm。1 GND / 2 DIN / 3 VDD / 4 DOUT。3.7～5.5V、静止電流0.3mA標準。JLC在庫と向きを要確認
+SK6803MINI-E-001-90,SK6803MINI-E-001,C5242955,Extended,,,https://jlcpcb.com/partdetail/5951765-SK6803MINI_E001/C5242955,OPSCO 3.2×2.8×1.78mm。1 GND / 2 DIN / 3 VDD / 4 DOUT。3.7～5.5V、静止電流0.3mA標準。JLC在庫と向きを要確認
+SK6803MINI-E-001-180,SK6803MINI-E-001,C5242955,Extended,,,https://jlcpcb.com/partdetail/5951765-SK6803MINI_E001/C5242955,OPSCO 3.2×2.8×1.78mm。1 GND / 2 DIN / 3 VDD / 4 DOUT。3.7～5.5V、静止電流0.3mA標準。JLC在庫と向きを要確認

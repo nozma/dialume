@@ -17,8 +17,8 @@ class PowerBudget(unittest.TestCase):
         left = estimate('left', DIRECT, 40, 40, 1., EXTRA_OHM, self.trace)
         right = estimate('right', DIRECT, 40, 40, 1., EXTRA_OHM, self.trace)
         self.assertAlmostEqual(left[0], 4.598)
-        self.assertAlmostEqual(left[1], 4.5702, places=3)
-        self.assertAlmostEqual(right[1], 4.6722, places=3)
+        self.assertAlmostEqual(left[1], 4.5732, places=3)
+        self.assertAlmostEqual(right[1], 4.6752, places=3)
         self.assertEqual(left[2:], (80, 120))
         self.assertEqual(right[2:], (40, 120))
         low = estimate('left', Source(5, .05, .05, .23), 40, 40, 1., EXTRA_OHM, self.trace)
@@ -26,7 +26,7 @@ class PowerBudget(unittest.TestCase):
         self.assertLess(low[1], TARGET_V)
 
     def test_sending_voltage_for_both_directions(self):
-        for side, targets in [('left', (4.6798, 4.7192)), ('right', (4.5778, 4.5917))]:
+        for side, targets in [('left', (4.6768, 4.7146)), ('right', (4.5748, 4.5871))]:
             for display, expected in zip((40, 60), targets):
                 args = (40, display, 1., EXTRA_OHM, self.trace)
                 bound = required_raw(side, *args)
@@ -40,9 +40,9 @@ class PowerBudget(unittest.TestCase):
     def test_independent_voltage_bounds(self):
         args = [DIRECT, 40, 40, 1., EXTRA_OHM, self.trace]
         drop, link, display = left_limits(*args)
-        self.assertAlmostEqual(drop, .3202, places=3)
-        self.assertAlmostEqual(link, 1.2525, places=2)
-        self.assertAlmostEqual(display, 50.25, places=1)
+        self.assertAlmostEqual(drop, .3232, places=3)
+        self.assertAlmostEqual(link, 1.2905, places=2)
+        self.assertAlmostEqual(display, 52.27, places=1)
         for idx, boundary in ((0, drop), (3, link), (2, display)):
             trial = args.copy()
             for delta in (0., .01):
@@ -94,7 +94,16 @@ class PowerBudget(unittest.TestCase):
             self.assertEqual(parts['U1'].value, 'DEV-18288')
             self.assertEqual(nets(parts['U1'])[15], 'RAW')
             self.assertEqual(nets(parts['JP1']), {1: 'RAW', 2: 'VIN'})
-            self.assertEqual(nets(parts['J4']), {1: 'GND', 2: 'R0', 3: 'R1'})
+            self.assertNotIn('J4',parts)
+            self.assertEqual([nets(parts['U1'])[p] for p in (8,9)],['RA','RB'])
+            self.assertEqual(nets(parts['U12']),dict(enumerate('RA RB RC GND GND 3V3 R7 GND R6 R5 R4 R3 R2 R1 R0 3V3'.split(),1)))
+            self.assertEqual(nets(parts['C30']),{1:'3V3',2:'GND'})
+            self.assertEqual(nets(parts['R30']),{1:'RA',2:'GND'})
+            self.assertEqual(nets(parts['R31']),{1:'RB',2:'GND'})
+            self.assertEqual(nets(parts['R32']),{1:'RC',2:'GND'})
+            self.assertEqual(nets(parts['R33']),{1:'LED_EN',2:'GND'})
+            self.assertEqual(nets(parts['U13']),dict(enumerate('RAW GND LED_EN LED_CT VLED VLED'.split(),1)))
+            self.assertEqual(nets(parts['U14']),dict(enumerate('3V3 GND LED_DATA LED_BUF 3V3 VLED'.split(),1)))
             self.assertEqual(parts['JP1'].value, 'OPEN-power')
             self.assertEqual(parts['JP2'].value, 'OPEN-signal')
             self.assertEqual(parts['R4'].value, '210k-0805')
