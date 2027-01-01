@@ -4,7 +4,7 @@ Dialume は、左右の親指でトラックボールを操作できる有線キ
 
 [![Dialume の組立モデル。左にダイヤル 2 基、右にタッチ液晶、手前に径の異なるトラックボール](images/angle-small.png)](docs/display.md)
 
-**試作設計中。基板発注・実機通電は保留しています。** 画像の画面表示は操作イメージです。XIAO は基板間 8.80 mm を維持し、Neltron の丸ピン 6 極で着脱します。自然に嵌合した高さを測り、ソケット下の絶縁板で調整します。[部品・断面と組み立て手順](docs/display.md#接続と操作) を参照してください。両主基板は RGB 版。USB は左右どちらか 1 本で使う設計です。画面の電源は右の 2 信号で制御します。標準構成では R20 を実装せず、表示通信も停止します。標準版は左右どちらの USB でも 38 灯を使えます。[左右接続での液晶評価](docs/rgb.md) では右 USB のときだけ RGB を併用できます。画面を点灯させる前に、[給電・信号・機構の実機試験](docs/review.md) が必要です。
+**試作設計中。基板発注・実機通電は保留しています。** 画像の画面表示は操作イメージです。XIAO は基板間 8.80 mm を維持し、Neltron の丸ピン 6 極で着脱します。自然に嵌合した高さを測り、ソケット下の絶縁板で調整します。[部品・断面と組み立て手順](docs/display.md#接続と操作) を参照してください。両主基板は RGB 版。USB は左右どちらか 1 本で使う設計です。画面の電源は右の 2 信号で制御します。標準構成では R20 を実装せず、表示通信も停止します。標準版は左右どちらの USB でも 38 灯を使う設計です。[左右接続での液晶評価](docs/rgb.md) では両方向とも画面の起動確認後に RGB を併用します。画面を点灯させる前に、[給電・信号・機構の実機試験](docs/review.md) が必要です。
 
 [3D プレビュー](preview/Dialume-Rev1E2.html) ・ [組立モデル（GLB）](preview/Dialume-Rev1E2.glb) ・ [試作前レビュー](docs/review.md) ・ [発注前・納品後チェックシート](docs/checklist.html)
 
@@ -17,7 +17,7 @@ Dialume は、左右の親指でトラックボールを操作できる有線キ
 [![横一直線の一体型](variants/straight/smooth/render-work/smooth3D-small.png)](variants/straight/README.md)
 
 - [Dialume Straight](variants/straight/README.md) は左右を横一列に配置した一体型案です。[一体造形用](variants/straight/smooth/README.md)と [A1 mini 用の分割造形](variants/straight/a1-mini/README.md)を用意しています。接続基板用の穴は現行の主基板に未反映です。
-- [SK6812MINI-EA の設計検討](studies/rgb-ea/README.md)では、打鍵時に少数のキーを明るく光らせ、全灯では電流に応じて減光します。製造・ファームウェア用の現行データとは別に評価しています。
+- [SK6812MINI-EA と電源](docs/rgb.md)を左右の主基板・実装データ・ファームウェアに反映しました。打鍵時は少数のキーを明るく光らせ、同時点灯が多い場合は左右ごとに減光します。[比較モデル](studies/rgb-ea/README.md) は設計根拠の参照用です。
 
 ## 配列と操作
 
@@ -58,7 +58,7 @@ Dialume は、左右の親指でトラックボールを操作できる有線キ
 - [Vial-QMK](firmware/dialume/)　左右の RP2040 用です。初回は単体で書き込みます。配列とマクロを左右別々に保存し、更新で保存形式が変わった場合や全消去後に復元します。以後は TRRS をつないだまま、書き込む側のみに USB を挿し、認識直後に左 Q＋Esc または右 Y＋P を 2 秒長押しします。[操作条件](docs/firmware.md)。[表示用スケッチ](firmware/touch/touch.ino) は XIAO 専用です。
 - [キー配置](layout/dialume.json) ・ [基板と機構の設定](hardware/design.json) ・ [再生成と検査](docs/build.md)
 
-[製造確認用 Gerber・ドリル](manufacturing/gerber/) ・ [裏面 PCBA の BOM・CPL と手実装一覧](manufacturing/pcba/)。LED 在庫、反転実装と基板端の工場確認、外観承認は未了です。
+[製造確認用 Gerber・ドリル](manufacturing/gerber/) ・ [裏面 PCBA の BOM・CPL と手実装一覧](manufacturing/pcba/)。発注時の LED 在庫、反転実装と基板端の工場確認、外観承認は未了です。
 
 ## 立体で確認する
 

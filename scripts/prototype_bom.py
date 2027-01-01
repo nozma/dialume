@@ -27,7 +27,7 @@ notes={'1N4148W':'右 D92 を含む','PESD3V3S1BA':'D91 手実装。双方向 SO
        '100n-0402':'子基板、X7R ±10%、16 V、CL05B104KO5NNNC',
        '10n-0402':'子基板、X7R ±10%、16 V、例 GRM155R71C103KA01D',
        '1u-0402':'子基板 C8、CL05A105KA5NQNC、25 V X5R ±10%',
-       '210k-0805':'±1%以内、左右 U2・右 U7 の電流制限抵抗',
+       '210k-0805':'±1%以内、右 U7 の電流制限抵抗',
        'PJ320D':'両側とも裏面','DEV-18288':'SparkFun Pro Micro RP2040 16 MB。RAW・F1・D2 と現物の版を照合',
        'SN74LVC138APWR':'U12 TSSOP-16'}
 extra=[
@@ -54,7 +54,7 @@ extra=[
 ('固定','M2.5 × 16',12,'平座面、頭径5 mm以下・高さ2.1 mm以下、座金なし'),('固定','M2.5 インサート',12,'熱圧入用黄銅、外径3.5、長さ3 mm。下穴径3.3、深さ3.65 mm'),
 ('固定','前縁接着材・滑り止め・必要に応じ絶縁フィルム',1,'一式')]
 for angle in (0,90,180):
-    notes['SK6803MINI-E-001-'+str(angle)]=f'OPSCO、上面視で基準から反時計回り{angle}°。1番は基準姿勢で右下'
+    notes['SK6812MINI-EA-'+str(angle)]=f'OPSCO、上面視で基準から反時計回り{angle}°。1番VDDは基準姿勢で左上。CPL候補{(180-angle)%360}°'
 with (hardware/'catalog.csv').open(encoding='utf-8-sig') as source:
     catalog={row['value']:row for row in csv.DictReader(source)}
 assert set(catalog)<=set(items)
@@ -69,10 +69,12 @@ for name,(l,r,s) in sorted(items.items()):
         note=' / '.join([status,entry['mpn'],entry['code'],note])
     rows.append(['基板部品',name,qty,' '.join(l),' '.join(r),' '.join(s),note])
 qty={r[1]:r[2] for r in rows}
-assert sum(q for k,q in qty.items() if k.startswith('SK6803'))==38
+assert sum(q for k,q in qty.items() if k.startswith('SK6812MINI-EA-'))==38
 assert qty['DEV-18288']==qty['SN74LVC138APWR']==2
 assert [qty[f'MX-HS-{a}'] for a in (0,180)]==[28,1] and qty['MX-3305']==4
-assert [qty[k] for k in ('GLP3-HS','1N4148W','FH12-6S-0.5SH','PMW3610DM-SUDU','DNP-0R-0805')]==[5,41,4,2,0]
+assert [qty[k] for k in ('GLP3-HS','1N4148W','1N4148W-90','FH12-6S-0.5SH','PMW3610DM-SUDU','DNP-0R-0805')]==[5,39,2,4,2,0]
+assert all(qty[k]==2 for k in ('TPS631000DRLR','LM66100DCKR-90','DFE252012P-1R0M=P2','6TPE330MAP','82k-0805','130k-0603','15k-0603'))
+assert qty['22uF-V-0805']==6 and qty['210k-0805']==1
 with (hardware/'prototype-bom.csv').open('w',encoding='utf-8-sig',newline='') as stream:
     writer=csv.writer(stream,lineterminator='\n')
     writer.writerow(['区分','部品','左右合計必要数','左 Ref','右 Ref','子基板1枚のRef（2枚分を合計）','注意'])

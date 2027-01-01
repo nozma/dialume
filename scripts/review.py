@@ -222,7 +222,7 @@ for side in ['left','right']:
     assert parts['U3'].value=='LM66100DCKR'
     assert nets('U3')==('RX5','GND','VIN',None,'GND','VIN')
     assert nets('JP1')==('RAW','VIN') and nets('JP2')==('LINK','TEST')
-    assert nets('R4')==('ILIM','GND') and parts['R4'].value=='210k-0805'
+    assert nets('R4')==('ILIM','GND') and parts['R4'].value=='82k-0805'
     assert nets('Q1')==('3V3','TEST','BUS') and nets('R1')==('BUS','DATA')
     assert nets('R5')==('3V3','TEST') and nets('R6')==('GND','3V3')
     assert ('D92' in parts)==(side=='right')

@@ -18,7 +18,7 @@ for ref,expected in {
     'R25':{1:'DRX',2:'3V3'},'R26':{1:'XRX',2:'X3'},
     'R27':{1:'XARM',2:'GND'},'R28':{1:'XREQ',2:'GND'},'R29':{1:'X3',2:'GND'},
     **{'C'+str(i):{1:v,2:'GND'} for i,v in enumerate(('X3','3V3','3V3','X3','3V3'),24)},
-    'R20':{1:'RAW',2:'XF'},'R21':{1:'XON',2:'GND'},'R22':{1:'XIL',2:'GND'},
+    'R20':{1:'VLED',2:'XF'},'R21':{1:'XON',2:'GND'},'R22':{1:'XIL',2:'GND'},
     'J3':{1:'X5',2:'GND',3:'X3',4:'GND',5:'XRX',6:'XTX'}
 }.items():
     for pin,n in expected.items():

@@ -15,10 +15,18 @@ def placement(side,p,code):
         turn=cfg['socket_rot'][side].get(p.ref,0)
         dx,dy=rotate_xy(-.635,-3.81,turn)
         angle=(-turn)%360
-    elif p.value.startswith('SK6803MINI-E-001-'):
+    elif p.value.startswith('SK6812MINI-EA-'):
         turn=int(p.value.rsplit('-',1)[1])
         if turn not in (0,90,180):raise ValueError((side,p.ref,turn))
-        angle=(-turn)%360
+        angle=(180-turn)%360
+    elif p.value=='1N4148W-90':
+        angle=270
+    elif p.value=='LM66100DCKR-90':
+        angle=0
+    elif p.value=='6TPE330MAP':
+        angle=90  # positive terminal faces the rear, on the component side
+    elif p.value in ('1R-0805','330R-0805','220k-0603','22uF-V-0805'):
+        angle=90
     elif p.ref[0] in 'RC':
         angle=270 if side=='sensor' else 0
     else:
@@ -30,6 +38,7 @@ def placement(side,p,code):
             'C111738':90, 'C2869734':90, 'C2877863':0, 'C131941':0,
             'C2867798':270 if side=='left' else 90,
             'C7666':0, 'C7136368':90, 'C485077':90, 'C7843':0,
+            'C5219190':0, 'C882955':0,
         }[code]
     return dx,dy,angle
 
@@ -52,7 +61,8 @@ for side in ('left','right','sensor'):
         dx,dy,rot=placement(side,p,part['code'])
         # A rotated footprint is a placement variant of the same supplied part.
         code=part['code']
-        package={'C5242955':'SK6803MINI-E-001','C41430893':'CPG151101S11-16'}.get(code,p.value)
+        package={'C5378731':'SK6812MINI-EA','C41430893':'CPG151101S11-16',
+                 'C81598':'1N4148W','C2869734':'LM66100DCKR','C45783':'22uF-0805'}.get(code,p.value)
         spec=(part['mpn'],package,part['category'])
         if packages.setdefault(code,spec)!=spec:raise ValueError((side,code,'inconsistent part metadata'))
         rows[code].append(p.ref)

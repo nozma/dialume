@@ -57,7 +57,10 @@ for side in ['left','right']:
     assert [p[1] for p in parts['U12'].pins]=='RA RB RC GND GND 3V3 R7 GND R6 R5 R4 R3 R2 R1 R0 3V3'.split()
     assert ('D92' in parts)==(side=='right')
     if side=='right':assert [a[1] for a in parts['D92'].pins]==['R6','C2']
-    assert [a[1] for a in parts['U13'].pins]==['RAW','GND','LED_EN','LED_CT','VLED','VLED']
+    assert [a[1] for a in parts['U13'].pins]==['LED_IN','GND','LED_EN','LED_CT','LED_QOD','LED_SW']
+    assert {a[1] for a in parts['R39'].pins}=={'LED_SW','LED_QOD'}
+    assert {a[1] for a in parts['R35'].pins}=={'LED_SW','BUFIN'}
+    assert 'VLED' in {a[1] for a in parts['U15'].pins}
     assert [a[1] for a in parts['U14'].pins]==['3V3','GND','LED_DATA','LED_BUF','3V3','VLED']
     assert [a[1] for a in parts['R34'].pins]==['LED_BUF','LED0']
     checked=set()
@@ -77,7 +80,8 @@ for side in ['left','right']:
         if p.ref.startswith('SW'):
             led=parts['L'+p.ref[2:]]
             local=m-(20 if side=='right' else 0)
-            assert [a[1] for a in led.pins]==['GND','LED'+str(local),'VLED',None if m in (19,37) else 'LED'+str(local+1)]
+            assert led.value.startswith('SK6812MINI-EA-')
+            assert [a[1] for a in led.pins]==['VLED',None if m in (19,37) else 'LED'+str(local+1),'GND','LED'+str(local)]
         else: assert m is None
     assert len(checked)==(22 if side=='left' else 18)
     print(side,'U12, D92, GP4/5/22, GP26/27/28, GP20/29, LED_EN, level translator, switch/diode pairs, encoder push and entire DIN/DOUT chain OK')

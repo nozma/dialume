@@ -17,8 +17,8 @@
 ## 発注前の照合
 
 1. [JLCPCB の実装条件](https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service)を確認する。外形から 2.5 mm を下回る可能性のある候補は左 D12・18〜20、L13・14、SW1・2・4〜7・12・17・18・20、右 D12・14・16〜18、L13・14、SW1・3・4・16、子基板全 12 点。銅箔の端距離と部品搬送の余裕は別項目。工具穴・搬送辺・内側切り欠きと分割位置を工場で確認する。
-2. 左右計 38 個の LED 開口は 3.90 × 3.50 mm、角 R0.40。左 L12 は縦向き。銅端から開口まで 0.30 mm 確保するため、推奨 1.80 × 0.82 mm のパッドを 1.20 × 0.82 mm に短縮。パッド中心は基準姿勢で X±2.85、Y±0.75 mm。逆実装部品の供給方向、吸着、ペースト量、開口公差と実装可否は未承認。
-3. [工場の実装プレビュー](https://jlcpcb.com/help/article/how-to-check-and-confirm-parts-placement-before-assembly)を [左実寸図](../hardware/left/fit.svg)・[右実寸図](../hardware/right/fit.svg) と比較する。[CPL](https://jlcpcb.com/help/article/pick-place-file-for-pcb-assembly) は EasyEDA 型番別の実装面を基準にした候補。工場の基準角度は別途照合する。USB 側を上にして裏から見ると、LED の 1 番 GND は標準で左下、180°品は右上、左 L12 は左上。L12 は上面視 90°、CPL 270°。ダイオードの帯が各行側、D92 は R6 側。ソケットの凹側を軸穴へ向け、左 SW17 のみ 180°回転する。
+2. 左右計 38 個の LED 開口は 3.90 × 3.50 mm、角 R0.40。左 L12 は縦向き。SK6812MINI-EA の推奨ランド 0.75 × 0.82 mm、中心 X±2.775、Y±0.755 mm。開口と自部品の銅端との公称間隔 0.45 mm。逆実装部品の供給方向、吸着、ペースト量、開口公差と実装可否は未承認。
+3. [工場の実装プレビュー](https://jlcpcb.com/help/article/how-to-check-and-confirm-parts-placement-before-assembly)を [左実寸図](../hardware/left/fit.svg)・[右実寸図](../hardware/right/fit.svg) と比較する。[CPL](https://jlcpcb.com/help/article/pick-place-file-for-pcb-assembly) は EasyEDA 型番別の実装面を基準にした候補。工場の基準角度は別途照合する。USB 側を上にして裏から見ると、LED の 1 番 VDD は標準で右上、180°品は左下、左 L12 は右下。上面視 0/90/180° は CPL 180/90/0°。左 D3 と右 D2 は帯が奥、C39 は正極が奥。ダイオードの帯が各行側、D92 は R6 側。ソケットの凹側を軸穴へ向け、左 SW17 のみ 180°回転する。
 4. 工場の在庫・費用、本人の外観確認、試作判断が済むまで発注保留。実負荷や起動時の表示給電条件は [電源の確認手順](../docs/power.md) に従う。
 
 ## 再生成

@@ -29,7 +29,10 @@ for side in (*sides,'sensor'):
                                11:'SD_L',12:'CS_L',13:'SCK_L',14:'OE_N',15:'OE_N',16:'1V8'},
                          'J2':{1:'1V8',2:'SCK_L',3:'SD_L',5:'CS_L',6:'GND'},
                          'Q1':{1:'3V3',2:'TEST',3:'BUS'},'R1':{1:'BUS',2:'DATA'},
-                         'JP2':{1:'LINK',2:'TEST'},'U12':{1:'RA',2:'RB',3:'RC',4:'GND',5:'GND',6:'3V3',7:'R7',8:'GND',**{15-i:'R'+str(i) for i in range(7)},16:'3V3'},'U13':{1:'RAW',2:'GND',3:'LED_EN',4:'LED_CT',5:'VLED',6:'VLED'},
+                         'JP2':{1:'LINK',2:'TEST'},'U12':{1:'RA',2:'RB',3:'RC',4:'GND',5:'GND',6:'3V3',7:'R7',8:'GND',**{15-i:'R'+str(i) for i in range(7)},16:'3V3'},'U13':{1:'LED_IN',2:'GND',3:'LED_EN',4:'LED_CT',5:'LED_QOD',6:'LED_SW'},
+                         'U15':dict(enumerate('VLED LX2 LX1 BUFIN BOOST_EN GND GND BOOST_FB'.split(),1)),
+                         'U16':{1:'RAW',2:'GND',3:'LED_IN',5:'GND',6:'LED_IN'},
+                         'C39':{1:'BUFIN',2:'GND'},
                          'U14':{1:'3V3',2:'GND',3:'LED_DATA',4:'LED_BUF',5:'3V3',6:'VLED'},
                          'U1':{19:'LED_EN',20:'C2',21:'C1',22:'C0',23:'RC',24:'LED_DATA',2:'SCLK',3:'SDIO',8:'RA',9:'RB',15:'RAW',25:'LINK'}}.items():
         for num,name in expected.items():

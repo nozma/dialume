@@ -29,6 +29,20 @@ static uint32_t last_tx, last_rx;
 static bool running, suspended, awaiting;
 static uint8_t poll_seq, applied_seq = DIAL_NO_ACK;
 
+bool dial_display_requested(void) {
+    if (!right_ok || suspended || !dial_hand_valid() || !dial_sensor_ready()) return false;
+    if (is_keyboard_master()) return usb_device_state_get_configure_state() == USB_DEVICE_STATE_CONFIGURED;
+#    ifdef DIALUME_SPLIT_BENCH
+    return dial_probe_permit();
+#    else
+    return false;
+#    endif
+}
+
+bool dial_display_ready(void) {
+    return running && applied_seq != DIAL_NO_ACK && timer_read32() - last_rx < DIAL_LOST;
+}
+
 static void display_off(void) {
     if (right_ok) {
         gpio_write_pin_low(DIAL_ARM_PIN);
@@ -43,13 +57,13 @@ static void display_off(void) {
 #endif
 
 void suspend_power_down_user(void) {
-#ifdef RGB_MATRIX_ENABLE
-    dial_rgb_pause();
-#endif
     dial_boot_cancel();
 #if defined(DIALUME_RIGHT_BENCH) || defined(DIALUME_SPLIT_BENCH)
     suspended = true;
     display_off();
+#endif
+#ifdef RGB_MATRIX_ENABLE
+    dial_rgb_pause();
 #endif
 #if defined(DIALUME_LINK_PROBE) || defined(DIALUME_SPLIT_BENCH)
     dial_probe_suspend();
@@ -63,9 +77,6 @@ bool shutdown_user(bool jump) {
 }
 
 void suspend_wakeup_init_user(void) {
-#ifdef RGB_MATRIX_ENABLE
-    dial_rgb_resume();
-#endif
     // Short suspend + wake events can be drained in a single ChibiOS USB task.
     // Even if the sleep loop never ran, force a fresh session.
     dial_boot_cancel();
@@ -75,6 +86,9 @@ void suspend_wakeup_init_user(void) {
 #if defined(DIALUME_RIGHT_BENCH) || defined(DIALUME_SPLIT_BENCH)
     if (running) display_off();
     suspended = false;
+#endif
+#ifdef RGB_MATRIX_ENABLE
+    dial_rgb_resume();
 #endif
 }
 
@@ -92,20 +106,23 @@ void keyboard_post_init_user(void) {
 }
 
 void housekeeping_task_user(void) {
-#ifdef RGB_MATRIX_ENABLE
-    dial_rgb_task();
-#endif
 #if defined(DIALUME_LINK_PROBE) || defined(DIALUME_SPLIT_BENCH)
     dial_probe_task();
 #endif
+#ifdef RGB_MATRIX_ENABLE
+#    if defined(DIALUME_RIGHT_BENCH) || defined(DIALUME_SPLIT_BENCH)
+    // Drop the display request before the common VLED rail on loss of permission.
+    if (running && (!dial_display_requested() || !dial_rgb_stable())) display_off();
+#    endif
+    dial_rgb_task();
+#endif
 #if defined(DIALUME_RIGHT_BENCH) || defined(DIALUME_SPLIT_BENCH)
     if (!right_ok) return;
-    bool permit = is_keyboard_master() &&
-                  usb_device_state_get_configure_state() == USB_DEVICE_STATE_CONFIGURED;
-#    ifdef DIALUME_SPLIT_BENCH
-    if (!is_keyboard_master()) permit = dial_probe_permit();
+    bool permit = dial_display_requested();
+#    ifdef RGB_MATRIX_ENABLE
+    permit = permit && dial_rgb_stable(); // VLED supplies R20 as well as the pixels.
 #    endif
-    if (suspended || !permit || !dial_hand_valid() || !dial_sensor_ready()) {
+    if (!permit) {
         if (running) display_off();
         return;
     }

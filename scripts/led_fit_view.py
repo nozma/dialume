@@ -18,8 +18,8 @@ def line(x,y,u,v,color=slate,w=.14):
     a.append(f'<path d="M{x} {y} L{u} {v}" fill="none" stroke="{color}" stroke-width="{w}"/>')
 text(13,10,'DIALUME    /    RGB FIT CHECK',4.5,bold=True)
 text(13,15,'A4   /   100%   /   1:1   /   Switch side up   /   USB edge at top   /   All dimensions in mm',2.4,slate)
-text(162,10,'SK6803MINI-E-001     •     38 LEDs',3.2,bold=True)
-text(162,15,'Pin 1 = GND     /     Orientation from above, not pick-and-place rotation',2.35,slate)
+text(162,10,'SK6812MINI-EA     •     38 LEDs',3.2,bold=True)
+text(162,15,'Pin 1 = VDD     /     Orientation from above, not pick-and-place rotation',2.35,slate)
 for i,side in enumerate(('left','right')):
     ref={p.ref:p for p in components(side)}
     bx=15+i*145;by=25

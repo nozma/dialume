@@ -75,7 +75,7 @@ def on_back(side, part):
     """Side of the component body, including hand-fitted through-hole parts."""
     if side == 'sensor':
         return part.ref not in ('U1', 'J2')
-    return part.value.startswith(('MX-HS-','GLP3-HS')) or part.ref in ('U1','J1','J2','JP1','JP2') or part.ref.startswith(('U','C','R','D','Q','L'))
+    return part.value.startswith(('MX-HS-','GLP3-HS')) or part.ref in ('U1','J1','J2','JP1','JP2','FB1') or part.ref.startswith(('U','C','R','D','Q','L'))
 
 
 def supply_body(ref):
@@ -198,7 +198,7 @@ def components(side):
     chip('C4','1uF-0805',px+4.4,ty-.5,'TX5','GND')
     chip('C5','1uF-0805',px-4.4,ry,'GND','RX5')
     chip('C6','1uF-0805',px+4.4,ry,'VIN','GND')
-    chip('R4','210k-0805',px+4,ty+2.8,'ILIM','GND')
+    chip('R4','82k-0805',px+4,ty+2.8,'ILIM','GND')
     # Local source and gate. An unpowered board faces the bus at the drain.
     qx,qy=(100,41) if left else (22,23)
     q=add('Q1','BSS138P',qx,qy)
@@ -235,7 +235,7 @@ def components(side):
         for i,n in enumerate(('X5','GND','X3','GND','XRX','XTX')):
             p.pad(i+1,n,0,round(pads['y_mm'][i]-p.y,3),pads['diameter_mm'],drill=pads['drill_mm'],name=n)
         # Supply off at startup. Leave R20 open until bench validation.
-        chip('R20','DNP-0R-0805',14,3,'RAW','XF')
+        chip('R20','DNP-0R-0805',14,3,'VLED','XF')
         chip('R21','47k-0805',6.1,17,'XON','GND')
         chip('R22','210k-0805',13.6,17,'XIL','GND')
         for ref,value,x,y,dx,dy,w,h,nets in [
@@ -352,6 +352,9 @@ def generate(side,parts,folder):
     (folder/'fp-lib-table').write_text('(fp_lib_table (version 7)(lib (name "Dialume")(type "KiCad")(uri "${KIPRJMOD}/Dialume.pretty")(options "")(descr "Dialume Rev.1")))'+chr(10))
     if side=='sensor' or not (folder/'dialume.kicad_pro').exists():
         (folder/'dialume.kicad_pro').write_text(json.dumps({'board':{'design_settings':{'rules':{'min_clearance':0.18,'min_copper_edge_clearance':0.30,'min_track_width':0.2}}},'net_settings':{'classes':[{'name':'Default','clearance':0.18,'track_width':0.2,'via_diameter':0.7,'via_drill':0.35}],'meta':{'version':3}}},indent=2)+chr(10))
+    if side!='sensor':
+        from ea_fanout import fanout as fixed_converter
+        fixed_converter(parts,ids,pcb,route)
     for p in parts:
         pads=[];fanout=[]
         if p.ref.startswith('L'):
@@ -366,7 +369,9 @@ def generate(side,parts,folder):
         if p.ref.startswith('H'):pcb.append('(attr board_only exclude_from_pos_files exclude_from_bom)')
         pcb.append(f'(path "/{uid(side,"sch"+p.ref)}")')
         for num,n,x,y,w,h,d,label in p.pins:
-            if side=='sensor' and n in ('CP','CN','VCP'):
+            if side!='sensor' and (p.ref in ('U15','FB1') or n=='BOOST_FB' or (p.ref=='C37' and num=='2')):
+                route.append(f'{ids[n]} {x+p.x} {y+p.y} {w} {h} 6')
+            elif side=='sensor' and n in ('CP','CN','VCP'):
                 # The pump network uses direct, wide B.Cu links, not grid routing.
                 route.append(f'-1 {p.x+x} {p.y+y} {w} {h} {2 if d else 1}')
                 if p.ref!='U1':
@@ -440,6 +445,14 @@ def generate(side,parts,folder):
         if side=='sensor':
             if p.ref=='U1':txt('1',2.65,1.05);txt('1V8',9.2,17.96);txt(layout['trackball_sensor']['pcb_revision'],12.6,22.3)
             continue
+        if p.value=='1N4148W-90' or p.ref=='C39':
+            x,y=25+p.x,25+p.y
+            if p.ref=='C39':
+                x+=1.95;y-=3.05
+                pcb.append(f'(gr_line(start {x} {y-.35})(end {x} {y+.35})(stroke(width .16)(type default))(layer "B.SilkS"))')
+            else:y-=2.55
+            pcb.append(f'(gr_line(start {x-.4} {y})(end {x+.4} {y})(stroke(width .16)(type default))(layer "B.SilkS"))')
+            continue
         if p.value=='1N4148W':
             if side=='left' and p.ref=='D12':
                 pcb.append('(gr_line(start 39.0 82.23)(end 39.9 82.23)(stroke(width .17)(type default))(layer "B.SilkS"))')
@@ -448,18 +461,20 @@ def generate(side,parts,folder):
             pcb.append(f'(gr_line(start {xx} {yy-.55})(end {xx} {yy+.55})(stroke(width .17)(type default))(layer "B.SilkS"))')
             continue
         if p.ref.startswith('L'):
-            # A short pin-1-side bar between the two ground / input lands.
+            # A short pin-1-side bar between the VDD / DOUT lands.
             from rgb_board import rot
             a=int(p.value.split('-')[-1])
-            x,y=rot(2.45,0,a)
-            u,v=rot(3.22,0,a)
+            x,y=rot(-2.45,0,a)
+            u,v=rot(-3.12,0,a)
             pcb.append(f'(gr_line(start {25+p.x+x} {25+p.y+y})(end {25+p.x+u} {25+p.y+v})(stroke(width .16)(type default))(layer "B.SilkS"))')
         if p.ref.startswith('U') and p.ref!='U1':
             a,b=p.pins[0][2:4]
             xx=25+p.x+a*(.46 if p.ref in ('U6','U12') else .14); yy=25+p.y+b
+            if p.ref=='U15':xx=25+p.x+1.28
+            if p.ref=='U16':xx=25+p.x+a+.72
             pcb.append(f'(gr_circle(center {xx} {yy})(end {xx+.16} {yy})(stroke(width .12)(type default))(fill yes)(layer "B.SilkS"))')
             continue
-        if p.ref.startswith(('R','C','Q','D','L')) or p.ref.startswith('SW'):continue
+        if p.ref.startswith(('R','C','Q','D','L','FB')) or p.ref.startswith('SW'):continue
 
         elif p.ref=='D91':txt(p.ref,p.x,p.y+1.4)
         elif p.ref.startswith('D'):txt('K '+p.ref,p.x,p.y)

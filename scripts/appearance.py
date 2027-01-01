@@ -217,7 +217,9 @@ def make(side,offset,explode=False):
             w,d,h=dims(p)
             if p.ref.startswith('D'):group='Pins'
             box('gold' if p.ref.startswith('C') else 'black',x,y,-1.60-h,w,d,h)
-            if p.value=='1N4148W':
+            if p.value=='1N4148W-90' or p.ref=='C39':
+                box('metal',x,y+p.pins[0][3]*.70,-1.68-h,w,.36,.08)
+            elif p.value=='1N4148W':
                 box('metal',x+p.pins[0][2]*.70,y,-1.68-h,.36,d,.08)
     for position in data.get('encoders',[]):
         x,y=pt(position)

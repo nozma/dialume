@@ -6,7 +6,7 @@ import csv
 ROOT=Path(__file__).resolve().parent
 def simulate(left, code, channels=1, drive=12., idle=1., hz=1200, panel=40., count=(20,18),
              extra=352., resistor=1., vport=5., diode=.26, line=.35, link=.45, eff=.85,
-             body=40., phases=16, steps=128, periods=18):
+             body=40., phases=16, steps=128, periods=18, *, copper=None, output=4.90134, branch=.34):
     """Constant output power pulses and two coupled input buffers.
     Reserve 2mA output per side for logic and regulator. MLCC reserve 6 uF.
     Left/right PWM start delay is swept in increments 1/phases. Sampled, not a global bound.
@@ -14,9 +14,9 @@ def simulate(left, code, channels=1, drive=12., idle=1., hz=1200, panel=40., cou
     """
     far=int(left)
     n=np.array([20.,18.])
-    vout=4.90134
-    loss=.34+resistor
-    path=.275+link+(.23737 if left else .30613)
+    vout=output
+    loss=branch+resistor
+    path=.275+link+((.23737 if left else .30613) if copper is None else copper)
     Z=np.full((2,2),line)
     Z[far,far]+=path
     r=Z+np.eye(2)*loss

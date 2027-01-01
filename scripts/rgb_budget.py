@@ -1,34 +1,30 @@
-"""DC design examples only. Supply current pulses, IC losses and cable tolerance are unbounded."""
-from display_budget import PAIR_OHM, TARGET_V, branch, current_limits, EXTRA_OHM
-from sensor_power import copper
-from display_budget import REMOTE_CONTINUOUS_MA, LIMIT_MA
+"""EA loads with the actual routed positive supply. Conditional PWM model, not a startup simulation."""
+import sys
+from electronics import root
+from rail_paths import report, link_bound
+from display_budget import setpoint
+sys.path.insert(0,str(root/'studies'/'rgb-ea'))
+from rails import simulate
 
-def split_bench(usb, screen=40, **kwargs):
-    """DC envelope of the two supported display test directions."""
-    return calc(usb, screen, 0 if usb=='left' else 360, **kwargs)
 
+def cases():
+    l,r=report('left'),report('right')
+    for left in (True,False):
+        a,b=(l,r) if left else (r,l)
+        for mode,opts in (('base',dict(panel=0)),('screen',{}),
+                          ('stress',dict(drive=14.5,hz=1000,panel=60,eff=.8,body=50)),
+                          ('low',dict(vport=4.75,diode=.30,line=.5))):
+            for ch,level,count in ((1,0,(20,18)),(1,103,(5,5)),(1,30,(20,18)),(2,15,(20,18)),(3,10,(20,18))):
+                # Upper envelope of the copper contribution in each path.
+                # The remote branch includes overlapping sections conservatively.
+                z,=simulate(left,[level],channels=ch,count=count,extra=264,steps=256,periods=28,
+                            output=setpoint()[2],copper=link_bound(a,b),
+                            branch=.34+max(d['raw']+d['led']+d['bulk'] for d in (a,b)),**opts)
+                yield ('L' if left else 'R',mode,ch,level,*[round(float(z[k]),3) for k in
+                       ('mean_mA','usb_pk_mA','u2_pk_mA','remote_V','boost_in_V','R_mW')],z['flag'])
 
-def calc(usb, screen, budget, raw=4.70, link=1.0, base=40):
-    # 0.3 mA per pixel is typical. This is not a worst-case idle bound.
-    left,right=[base+(.30*n+budget*3.5/255 if budget else 0) for n in (20,18)]
-    far=right+screen if usb=='left' else left
-    remote=raw-far*(link+PAIR_OHM)/1000
-    t=(remote if usb=='left' else raw)-screen*(EXTRA_OHM+PAIR_OHM+sum(branch()))/1000
-    return far,left+right+screen,remote,t if screen else None
 
 if __name__=='__main__':
-    for side in ('left','right'):
-        for d,b in [(0,0),(0,1000),(40,360),(40,1000),(60,360)]:
-            row=calc(side,d,b)
-            print(side,d,b,[round(i,5) if i else '-' for i in row])
-        print('VLED sum of all branches (mm, ohm) at nominal 35 um',copper(side,'VLED'))
-        assert calc(side,40,360)[0]<current_limits(210)[0]
-        assert calc(side,40,360)[3]>=TARGET_V
-    for side in ('left','right'):
-        print('SPLIT_BENCH', side, split_bench(side))
-        assert split_bench(side)[0] <= REMOTE_CONTINUOUS_MA
-    assert REMOTE_CONTINUOUS_MA < calc('left',40,360)[0] < LIMIT_MA
-    assert calc('left',40,1000)[3]<TARGET_V
-    assert calc('left',40,360,4.67)[3]<TARGET_V
-    assert calc('left',40,360,link=1.25)[3]<TARGET_V
-    assert calc('left',60,360)[0]>current_limits(210)[0]
+    print('USB case channels PWM mean_mA usbPeak_mA linkPeak_mA remote_V input_V R_mW flag')
+    for row in cases():
+        print(*row,flush=True)

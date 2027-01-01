@@ -11,6 +11,13 @@ from ffc import cable
 def dims(p):
     # U12 is TSSOP-16 (SN74LVC138APWR). Include leads and mould clearance.
     # Dimensions are design envelopes, not component measurements.
+    if p.ref=='U15':return (2.5,2.5,.8)
+    if p.ref=='U16':return (2.45,3.1,1.25)
+    if p.ref=='FB1':return (3.6,2.4,1.6)
+    if p.value=='1N4148W-90':return (1.85,4.6,1.55)
+    if p.ref=='R38':return (1,2.45,1)
+    if p.ref=='C39':return (5,9.5,2.05)
+    if p.ref in ('C35','C36','C37','R35','R39'):return (1.5,3,1.7)
     if p.ref=='U12':return (6.65,5.1,1.4)
     if p.ref in ('U13','U14'):return (3.8,3.1,1.6)
     if p.ref.startswith('L'):return (2.9,6,1.25) if p.value.endswith('-90') else (6,2.9,1.25)
@@ -70,7 +77,7 @@ def led_windows(side):
         # 3.20 x 2.80 +/-0.10, plus 0.10 placement allowance per side.
         body=rect(x,y,w-.4,h-.4)
         assert hole.covers(body) and hole.boundary.distance(body)>.116
-        assert abs(hole.distance(pads[p.ref])-.30)<1e-5
+        assert abs(hole.distance(pads[p.ref])-.45)<1e-5
         footprint=hole.union(pads[p.ref])
         assert outline.covers(footprint)
         assert outline.boundary.distance(footprint)>.299

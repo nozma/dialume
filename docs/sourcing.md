@@ -74,12 +74,12 @@ C2・C3・C4 は [図 6](https://trackballs.eu/media/Nakabayashi/Digio2/PMW3610D
 
 ## 電源保護部品
 
-U2・U3・U7・U8 は PCBA 候補。以下の小売単価は別途調達する場合の参考で、工場の実装費と重複計上しない。D91 は両側とも手実装。
+U2・U3・U7・U8・U16 は PCBA 候補。以下の小売単価は別途調達する場合の参考で、工場の実装費と重複計上しない。D91 は両側とも手実装。
 
 | 指定部品・数量 | 販売単位と候補 | 代替時に必要な条件 |
 |---|---|---|
-| 左右 U2、右 U7 | [TPS2553DBVR-1](https://www.digikey.jp/ja/products/detail/texas-instruments/TPS2553DBVR-1/5143331) 1 個 173 円（税抜）×3、在庫表示あり | [TI 仕様](https://www.ti.com/lit/ds/symlink/tps2553.pdf)のラッチ遮断型、EN 極性、DBV 端子順を維持。末尾 -1 がない自動復帰型は不可。設定抵抗 210 kΩ は左右 R4 と右 R22 |
-| 左右 U3、右 U8 | [LM66100DCKR](https://www.digikey.jp/ja/products/detail/texas-instruments/LM66100DCKR/10273183) 1 個 59 円（税抜）×3、在庫表示あり | [TI 仕様](https://www.ti.com/lit/ds/symlink/lm66100.pdf)の DCK、CE と出力の配線、逆流の閾値・動作時間を検証。USB 端子の分離は別に必要 |
+| 左右 U2、右 U7 | [TPS2553DBVR-1](https://www.digikey.jp/ja/products/detail/texas-instruments/TPS2553DBVR-1/5143331) 1 個 173 円（税抜）×3、在庫表示あり | [TI 仕様](https://www.ti.com/lit/ds/symlink/tps2553.pdf)のラッチ遮断型、EN 極性、DBV 端子順を維持。末尾 -1 がない自動復帰型は不可。設定抵抗は左右 R4 に [82 kΩ](https://jlcpcb.com/partdetail/18528-0805W8F8202T5E/C17840)、右 R22 に 210 kΩ |
+| 左右 U3・U16、右 U8 | [LM66100DCKR](https://www.digikey.jp/ja/products/detail/texas-instruments/LM66100DCKR/10273183) 1 個 59 円（税抜）×5、在庫表示あり | [TI 仕様](https://www.ti.com/lit/ds/symlink/lm66100.pdf)の DCK、CE と出力の配線、逆流の閾値・動作時間を検証。USB 端子の分離は別に必要 |
 | 左右 D91 | [Nexperia PESD3V3S1BA](https://www.nexperia.com/product/PESD3V3S1BA) ×2。[DigiKey のカットテープ品 1727-PESD3V3S1BAXCT-ND](https://www.digikey.com/en/products/detail/nexperia-usa-inc/PESD3V3S1BAX/29290731)を候補とし、日本向けの少量在庫・単価は未確定 | 双方向 SOD323。別メーカーの類似名はパッケージ、動作電圧、容量、クランプ特性を比較して再審査 |
 
 主基板のセンサー用 IC は [TLV75518PDBVR](https://www.digikey.jp/en/products/detail/texas-instruments/TLV75518PDBVR/9356529)、[TPS22918DBVR](https://www.digikey.jp/en/products/detail/texas-instruments/TPS22918DBVR/5994601)、[SN74AXC4T245PWR](https://www.digikey.jp/en/products/detail/texas-instruments/SN74AXC4T245PWR/10060449) のうち U4 と U6 は各 2 個、U5 と U13 に共用する TPS22918DBVR は計 4 個。右の表示には [TXU0101DBVR](https://www.digikey.jp/en/products/detail/texas-instruments/TXU0101DBVR/17748414) 2 個と [SN74LVC1G08DBVR](https://www.digikey.jp/en/products/detail/texas-instruments/SN74LVC1G08DBVR/385718) 1 個。販売例につき、カットテープの最小数と型番末尾、実装面、在庫の再照合が必要。
@@ -90,10 +90,20 @@ U2・U3・U7・U8 は PCBA 候補。以下の小売単価は別途調達する�
 
 | 基板 | 1 枚あたりの実装点数 | 部品種数（Extended） | 手作業・未実装 |
 |---|---:|---:|---|
-| [左](../manufacturing/pcba/left/BOM.csv) | 122 | 28（11） | [一覧](../manufacturing/pcba/left/manual.csv) |
-| [右](../manufacturing/pcba/right/BOM.csv) | 136 | 31（13） | [一覧](../manufacturing/pcba/right/manual.csv) |
+| [左](../manufacturing/pcba/left/BOM.csv) | 135 | 37（16） | [一覧](../manufacturing/pcba/left/manual.csv) |
+| [右](../manufacturing/pcba/right/BOM.csv) | 149 | 41（19） | [一覧](../manufacturing/pcba/right/manual.csv) |
 | [子基板](../manufacturing/pcba/sensor/BOM.csv) | 12 | 7（3） | [一覧](../manufacturing/pcba/sensor/manual.csv) |
 
 - U12 は [SN74LVC138APWR C485077](https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC138APWR/C485077)、U14 は [SN74LVC1T45DBVR C7843](https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC1T45DBVR/C7843)。いずれも左右各 1 個。電圧変換 IC の DIR と両電源の向きを確認する。
-- [OPSCO SK6803MINI-E-001 C5242955](https://jlcpcb.com/partdetail/5951765-SK6803MINI_E001/C5242955) は左 20 個・右 18 個。消灯電流、信号のしきい値、端子配置が異なる製品を流用しない。[メーカー資料](https://atta.szlcsc.com/upload/public/pdf/source/20240731/53BFC00F948955F44A8553F1391D31CE.pdf)の推奨パッドから短縮しているため、[実装前の確認事項](../manufacturing/README.md)を工場プレビューと照合する。C5242955 は Economic / Standard 対応の Extended 掲載品。[LCSC の小売在庫](https://www.lcsc.com/product-detail/LED-Indication-Discrete_OPSCO-Optoelectronics-SK6803MINI-E-001_C5242955.html) と JLCPCB の実装在庫は区別する。C5242955、C485077、C41430893 の実装在庫は未確定。
+- [OPSCO SK6812MINI-EA C5378731](https://jlcpcb.com/partdetail/OPSCOOptoelectronics-SK6812MINIEA/C5378731) は左 20 個・右 18 個。Economic / Standard 対応の Extended 掲載品。[メーカー資料](https://atta.szlcsc.com/upload/public/pdf/source/20260416/06649CDD3352A94368C5FAB79FAACA32.pdf#page=6)と照合し、1 VDD、2 DOUT、3 GND、4 DIN を確認する。EA 末尾を省略しない。
+- [TPS631000DRLR C5219190](https://jlcpcb.com/partdetail/TexasInstruments-TPS631000DRLR/C5219190) と [DFE252012P-1R0M=P2 C882955](https://jlcpcb.com/partdetail/MurataElectronics-DFE252012P_1R0MP2/C882955) は左右に各 1 組。FB1 は電源用 1 µH インダクタ。R36 は [130 kΩ C351684](https://jlcpcb.com/partdetail/RESI-PTFR0603B130KP9/C351684)、R37 は [15 kΩ C478879](https://jlcpcb.com/partdetail/RESI-PTFR0603B15K0P9/C478879) とし、両方とも ±0.1%、±25 ppm/℃ の精密品を使う。
+- C39 は左右各 1 個の [Panasonic 6TPE330MAP C79112](https://jlcpcb.com/partdetail/PANASONIC-6TPE330MAP/C79112)。[メーカー仕様](https://industrial.panasonic.com/ww/products/pt/poscap/models/6TPE330MAP)は有極性、6.3 V、330 µF ±20%、7.3 × 4.3 × 1.8 mm。C35～37 と C8 は同じ [CL21A226MAQNNNE C45783](https://jlcpcb.com/partdetail/C45783) として同じ BOM 行にまとめる。代替品は直流電圧を加えたときの実効容量、実装高さを再確認する。
+- LED、U12、U15、U16、FB1、C39、R36、R37、ソケットは JLCPCB の公開ページで在庫表示を確認。2 組なら LED 76 個、ソケット 68 個に加え工場指定の予備が必要。見積時の在庫、Economic での正式な実装受理、反転 LED と基板端の条件は未確認。
 - 1N4148W は左右合計 41 個。右 D92 は左右判定用。J2 の FH12 は 4 個とも手実装。右 J3 は表面から取り付ける。右 R20 は部品数ゼロで、短絡やはんだブリッジを加えない。
+
+### 裏面の向き
+
+USB を奥にして実装面から見る。[EasyEDA 公開部品の座標](https://easyeda.com/api/products/C5378731/components?version=6.4.19.5)と [CPL の角度仕様](https://jlcpcb.com/help/article/pick-place-file-for-pcb-assembly)に基づく候補で、工場の機械原点は未確認。[実装プレビュー](../manufacturing/README.md)で各品の端子を照合する。
+
+- LED の上面透視図の角度 0°／90°／180° に対し、CPL は 180°／90°／0°。裏面から見て 1 番 VDD は順に右上／右下／左下。発光面は基板の開口を通じてスイッチ側を向く。
+- U15、U16 はどちらも 1 番が左下。C39 はプラスの帯が奥、左 D3・右 D2 はカソードの帯が奥。その他の 1N4148W はカソードが右を向く。逆極性や半田面の取り違えは製造前に修正する。

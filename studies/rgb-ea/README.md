@@ -2,7 +2,7 @@
 
 [光度目標・電力試算・制御モデル](target125/README.md) ／ [左の配置](left-dual.svg) ／ [右の配置](right-dual.svg) ／ [座標](positions.csv)
 
-評価用の候補。回路、配線、実装指示、ファームの量産適用は未検証。[OPSCO C5378731](https://jlcpcb.com/partdetail/OPSCOOptoelectronics-SK6812MINIEA/C5378731)の[メーカー資料](https://atta.szlcsc.com/upload/public/pdf/source/20260416/06649CDD3352A94368C5FAB79FAACA32.pdf)を基に、裏面反転実装で左20個、右18個。表示は右の昇降圧と共用する。未検証の表示電源は開放。製造データから独立した検討用で、発注には使わない。
+[現行設計](../../docs/rgb.md)とは独立した比較モデル。回路、配線、実装指示、ファームの量産適用は未検証。[OPSCO C5378731](https://jlcpcb.com/partdetail/OPSCOOptoelectronics-SK6812MINIEA/C5378731)の[メーカー資料](https://atta.szlcsc.com/upload/public/pdf/source/20260416/06649CDD3352A94368C5FAB79FAACA32.pdf)を基に、裏面反転実装で左20個、右18個。表示は右の昇降圧と共用する。未検証の表示電源は開放。製造データから独立した検討用で、発注には使わない。
 
 ## 回路候補
 
@@ -22,4 +22,4 @@ DEV-18288 の F1 と D2 → RAW → JP1 / U2 → TRRS → U3 / JP1 → 他方の
 
 ## 再現
 
-設計環境でリポジトリのルートから `PYTHONPATH=scripts python3 studies/rgb-ea/board.py` を実行する。座標と図は電源部品の占有範囲。部品間隔や組み立ての検査は指定の基準設計に依存する。電気モデル単独の再現方法は[光度目標](target125/README.md)を参照。
+配置比較は Git の 06b6a6a の設計環境でリポジトリのルートから `PYTHONPATH=scripts python3 studies/rgb-ea/board.py` を実行する。座標と図は電源部品の占有範囲。部品間隔や組み立ての検査は指定の基準設計に依存する。電気モデル単独の再現方法は[光度目標](target125/README.md)を参照。

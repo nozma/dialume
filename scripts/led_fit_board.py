@@ -30,5 +30,5 @@ for s in ('left','right'):
             assert '(layers "B.Cu" "B.Paste" "B.Mask")' in line
             uvwh=tuple(map(float,re.search(r'\(at ([-.\d]+) ([-.\d]+)\)\(size ([.\d]+) ([.\d]+)\)',line).groups()))
             assert uvwh==(u,v,w,h)
-            assert f'"{net}"' in line if net else f'unconnected-({ref}-DOUT-Pad4)' in line,(ref,net,line)
+            assert f'"{net}"' in line if net else f'unconnected-({ref}-DOUT-Pad2)' in line,(ref,net,line)
     print(s,'PCB coordinates',len(parts),'LED windows, pad coordinates, nets',sum(k.startswith('L') for k in parts))

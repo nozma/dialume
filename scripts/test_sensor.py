@@ -216,11 +216,16 @@ void dial_probe_init(void) {}
 // Verify the actual display/suspend hooks also service the RGB power driver.
 // Its timing and current limits are checked separately by rgbfw_test.py.
 static unsigned rgb_started, rgb_tasks, rgb_resumed;
-static bool rgb_paused;
+static bool rgb_paused, common_rail;
+bool dial_rgb_stable(void) {return common_rail && !rgb_paused;}
 void dial_rgb_start(void) {++rgb_started;}
-void dial_rgb_task(void) {assert(rgb_started); ++rgb_tasks;}
-void dial_rgb_pause(void) {rgb_paused=true;}
-void dial_rgb_resume(void) {rgb_paused=false; ++rgb_resumed;}
+void dial_rgb_task(void) {
+    assert(rgb_started);
+    if (!dial_rgb_stable()) assert(!levels[2] && !levels[3]);
+    ++rgb_tasks;
+}
+void dial_rgb_pause(void) {assert(!levels[2] && !levels[3]); rgb_paused=true;}
+void dial_rgb_resume(void) {assert(!levels[2] && !levels[3]); rgb_paused=false; ++rgb_resumed;}
 #include "dial_link.h"
 #include "gesture.h"
 static void send_frame(int mode, int gain, bool corrupt) {
@@ -245,14 +250,17 @@ int main(void) {
     assert(!powered && !init);
     healthy=true; master=false; housekeeping_task_user();
     assert(!powered && !init);
-    master=true; now=100; housekeeping_task_user();
+    master=true; now=90; housekeeping_task_user();
+    assert(!init && !powered);
+    common_rail=true; now=100; housekeeping_task_user();
 #ifdef DIALUME_RIGHT_BENCH
-    assert(powered && init);
+    assert(powered && init && !dial_display_ready());
     now=200; housekeeping_task_user();
     assert(sent[3]==DIAL_NO_ACK && sent[6]==DIAL_NEUTRAL);
     now=210; send_frame(1,4,false); // refuse non-neutral session start
-    assert(!dial_motion.scroll && applied_seq==DIAL_NO_ACK);
+    assert(!dial_motion.scroll && applied_seq==DIAL_NO_ACK && !dial_display_ready());
     send_frame(0,3,false);
+    assert(dial_display_ready());
     uint8_t first=sent[2];
     now=300; housekeeping_task_user();
     assert(sent[3]==first && sent[6]==DIAL_NEUTRAL);
@@ -271,7 +279,7 @@ int main(void) {
     now=500; send_frame(0,2,false); // on the deadline, too late
     assert(dial_motion.gain==4 && last_rx==310);
     now=710; housekeeping_task_user();
-    now=810; housekeeping_task_user();
+    now=810; assert(!dial_display_ready()); housekeeping_task_user();
     assert(!dial_motion.scroll && dial_motion.gain==3 && sent[3]==DIAL_NO_ACK);
     dial_feed(&r,0xa5,0,DIAL_STATUS);
     for(int i=1;i<DIAL_SIZE;i++) assert(!dial_feed(&r,sent[i],50,DIAL_STATUS));
@@ -295,6 +303,8 @@ int main(void) {
     master=true; housekeeping_task_user(); assert(powered);
     suspend_wakeup_init_user(); assert(!powered);
     housekeeping_task_user(); assert(powered && applied_seq==DIAL_NO_ACK);
+    common_rail=false; housekeeping_task_user(); assert(!powered && !dial_display_ready());
+    common_rail=true; housekeeping_task_user(); assert(powered && !dial_display_ready());
     healthy=false; housekeeping_task_user(); assert(!powered);
 #else
     send_frame(1,4,false);

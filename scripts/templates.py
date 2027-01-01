@@ -57,7 +57,7 @@ def main_template(side):
                 label(x+(3.35 if turn else -3.35),y+(5.8 if turn else -5.1),p.ref+kind,1.30)
             for num,net,a,b,w,h,d,_ in p.pins:
                 px,py=xx(p.x+a),y+b
-                marked = (p.ref=='J3' or p.ref.startswith(('U','L')) or p.value=='1N4148W' or p.ref=='J2') and num=='1'
+                marked = (p.ref=='J3' or p.ref.startswith(('U','L')) or p.value.startswith('1N4148W') or p.ref=='C39' or p.ref=='J2') and num=='1'
                 color = alert if marked or (p.ref=='U1' and num=='2') or p.ref=='R20' else copper
                 if d:
                     ring=color if num else '#816457'
@@ -67,7 +67,7 @@ def main_template(side):
                     box(px,py,w,h,color)
             if back and p.ref in ('J1','J2'):
                 label(x,y+.7 if p.ref=='J1' else y+.24,p.ref,1.8 if p.ref=='J1' else 1.3)
-            if back and p.ref in ('U2','U3','U4','U5','U6','U7','U8','U9','U10','U11','U12','U13','U14'):
+            if back and p.ref in ('U2','U3','U4','U5','U6','U7','U8','U9','U10','U11','U12','U13','U14','U15','U16'):
                 label(x,y+.29,p.ref,.78)
         if side=='right':
             j3=next(p for p in parts if p.ref=='J3')

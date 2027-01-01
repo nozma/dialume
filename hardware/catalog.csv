@@ -13,7 +13,7 @@ value,mpn,code,category,stock,price,source,note
 1uF-0603,CL10A105KB8NNNC,C15849,Basic,12034751,0.0087,https://jlcpcb.com/partdetail/C15849,1uF 50V X5R ±10% 0603
 1uF-0805,CL21B105KBFNNNE,C28323,Basic,3791064,0.0211,https://jlcpcb.com/partdetail/29074-CL21B105KBFNNNE/C28323,1uF 50V X7R ±10% 0805
 220nF-0603,CL10B224KA8NNNC,C21120,Basic,,,https://jlcpcb.com/partdetail/21832-CL10B224KA8NNNC/C21120,220nF 25V X7R ±10% 0603
-22uF-0805,CL21A226MAQNNNE,C45783,Basic,4396075,0.0727,https://jlcpcb.com/partdetail/C45783,22uF 25V X5R ±20% 0805。主基板C8。メーカーNRND、本体最大厚1.40 mm、実装高を確認
+22uF-0805,CL21A226MAQNNNE,C45783,Basic,3926215,0.0727,https://jlcpcb.com/partdetail/C45783,22uF 25V X5R ±20% 0805。主基板C8。メーカーNRND、本体最大厚1.40 mm、実装高を確認
 2u2-0603,CL10A225KO8NNNC,C23630,Basic,,,https://jlcpcb.com/partdetail/CL10A225KO8NNNC/C23630,16V 2.2uF X5R ±10% 0603
 4n7-0603,0603B472K500NT,C53987,Basic,,,https://jlcpcb.com/partdetail/55004-0603B472K500NT/C53987,4.7nF 50V X7R ±10% 0603
 4u7-0603,CL10A475KO8NNNC,C19666,Basic,,,https://jlcpcb.com/partdetail/CL10A475KO8NNNC/C19666,16V 4.7uF X5R ±10% 0603
@@ -25,7 +25,7 @@ value,mpn,code,category,stock,price,source,note
 1N4148W,1N4148W,C81598,Basic,2704184,0.0123,https://jlcpcb.com/partdetail/ST_Semtech-1N4148W/C81598,ST(Semtech) SOD-123。帯側が1番。右D92はR6側。VILは試作確認
 210k-0805,0805W8F2103T5E,C17547,Extended,13924,0.0039,https://jlcpcb.com/partdetail/18235-0805W8F2103T5E/C17547,UNI-ROYAL 210 kΩ ±1% 0805
 TPS2553DBVR-1,TPS2553DBVR-1,C111738,Extended,21642,0.4816,https://jlcpcb.com/partdetail/TexasInstruments-TPS2553DBVR1/C111738,TI DBV SOT-23-6 有効H、ラッチオフ。末尾 -1 必須
-LM66100DCKR,LM66100DCKR,C2869734,Extended,23111,0.1891,https://jlcpcb.com/partdetail/TexasInstruments-LM66100DCKR/C2869734,TI DCK SC70-6 0.65 mm、STはオープンドレイン
+LM66100DCKR,LM66100DCKR,C2869734,Extended,24031,0.1891,https://jlcpcb.com/partdetail/TexasInstruments-LM66100DCKR/C2869734,TI DCK SC70-6 0.65 mm、STはオープンドレイン
 TLV75518PDBVR,TLV75518PDBVR,C2877863,Extended,1484,0.1878,https://jlcpcb.com/partdetail/TexasInstruments-TLV75518PDBVR/C2877863,TI DBV SOT-23-5 1.8 V、入出力実効容量各0.47 µF超
 TPS22918DBVR,TPS22918DBVR,C131941,Extended,13691,0.3385,https://jlcpcb.com/partdetail/TexasInstruments-TPS22918DBVR/C131941,TI DBV SOT-23-6、QODをVOUTに接続
 SN74AXC4T245PWR,SN74AXC4T245PWR,C2867798,Extended,21850,0.5439,https://jlcpcb.com/partdetail/TexasInstruments-SN74AXC4T245PWR/C2867798,TI PW TSSOP16 0.65 mm、A 3.3 V、B 1.8 V
@@ -34,13 +34,26 @@ BSS138P,"BSS138P,215",C75547,Extended,330660,0.0384,https://jlcpcb.com/partdetai
 PESD3V3S1BA,PESD3V3S1BAX,C53348185,Extended,0,,https://jlcpcb.com/partdetail/Nexperia-PESD3V3S1BAX/C53348185,Nexperia SOD323 双方向 3.3 V。D91は手実装、少量調達先を要確認
 TXU0101DBVR,TXU0101DBVR,C7136368,Extended,3763,0.3981,https://jlcpcb.com/partdetail/TexasInstruments-TXU0101DBVR/C7136368,TI DBV SOT-23-6
 FH12-6S-0.5SH,FH12-6S-0.5SH(55),C202118,Extended,13494,0.4047,https://jlcpcb.com/partdetail/HRS_Hirose-FH12_6S_0_5SH_55/C202118,Hirose 下接点。FFC厚0.3 mm。J2は主基板・子基板とも手実装
-MX-HS-0,CPG151101S11-16,C41430893,Extended,,,https://jlcpcb.com/partdetail/HanElectricity-CPG151101S1116/C41430893,HanElectricity。凹部を軸穴へ向ける。端子を含む実装範囲と基板縁の余裕を要確認
-MX-HS-180,CPG151101S11-16,C41430893,Extended,,,https://jlcpcb.com/partdetail/HanElectricity-CPG151101S1116/C41430893,HanElectricity。凹部を軸穴へ向ける。端子を含む実装範囲と基板縁の余裕を要確認
-GLP3-HS,CPG151101S11-16,C41430893,Extended,,,https://jlcpcb.com/partdetail/HanElectricity-CPG151101S1116/C41430893,HanElectricity。凹部を軸穴へ向ける。端子を含む実装範囲と基板縁の余裕を要確認
-SN74LVC138APWR,SN74LVC138APWR,C485077,Extended,,,https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC138APWR/C485077,TI TSSOP-16 0.65mm。1番A0、4/5番は負論理、6番は正論理、各出力は負論理
+MX-HS-0,CPG151101S11-16,C41430893,Extended,164827,,https://jlcpcb.com/partdetail/HanElectricity-CPG151101S1116/C41430893,HanElectricity。凹部を軸穴へ向ける。端子を含む実装範囲と基板縁の余裕を要確認
+MX-HS-180,CPG151101S11-16,C41430893,Extended,164827,,https://jlcpcb.com/partdetail/HanElectricity-CPG151101S1116/C41430893,HanElectricity。凹部を軸穴へ向ける。端子を含む実装範囲と基板縁の余裕を要確認
+GLP3-HS,CPG151101S11-16,C41430893,Extended,164827,,https://jlcpcb.com/partdetail/HanElectricity-CPG151101S1116/C41430893,HanElectricity。凹部を軸穴へ向ける。端子を含む実装範囲と基板縁の余裕を要確認
+SN74LVC138APWR,SN74LVC138APWR,C485077,Extended,7721,,https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC138APWR/C485077,TI TSSOP-16 0.65mm。1番A0、4/5番は負論理、6番は正論理、各出力は負論理
 SN74LVC1T45DBVR,SN74LVC1T45DBVR,C7843,Extended,226182,0.0825,https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC1T45DBVR/C7843,TI SOT-23-6。DIR=VCCAで3→4番。VCCA=3.3V、VCCBはLEDと同電源。参考単価・在庫はJLC分類ページの表示、注文時再確認
 470R-0603,0603WAF4700T5E,C23179,Basic,3787674,0.0019,https://jlcpcb.com/partdetail/0603WAF4700T5E/C23179,UNI-ROYAL 470Ω ±1% 0603 100mW
 100nF-0402,CL05B104KO5NNNC,C1525,Basic,26098574,0.0033,https://jlcpcb.com/partdetail/CL05B104KO5NNNC/C1525,100nF 16V X7R ±10% 0402
-SK6803MINI-E-001-0,SK6803MINI-E-001,C5242955,Extended,,,https://jlcpcb.com/partdetail/5951765-SK6803MINI_E001/C5242955,OPSCO 3.2×2.8×1.78mm。1 GND / 2 DIN / 3 VDD / 4 DOUT。3.7～5.5V、静止電流0.3mA標準。JLC在庫と向きを要確認
-SK6803MINI-E-001-90,SK6803MINI-E-001,C5242955,Extended,,,https://jlcpcb.com/partdetail/5951765-SK6803MINI_E001/C5242955,OPSCO 3.2×2.8×1.78mm。1 GND / 2 DIN / 3 VDD / 4 DOUT。3.7～5.5V、静止電流0.3mA標準。JLC在庫と向きを要確認
-SK6803MINI-E-001-180,SK6803MINI-E-001,C5242955,Extended,,,https://jlcpcb.com/partdetail/5951765-SK6803MINI_E001/C5242955,OPSCO 3.2×2.8×1.78mm。1 GND / 2 DIN / 3 VDD / 4 DOUT。3.7～5.5V、静止電流0.3mA標準。JLC在庫と向きを要確認
+SK6812MINI-EA-0,SK6812MINI-EA,C5378731,Extended,28289,,https://jlcpcb.com/partdetail/OPSCOOptoelectronics-SK6812MINIEA/C5378731,OPSCO 反転実装。1 VDD / 2 DOUT / 3 GND / 4 DIN。電気特性4.5～5.5 V、静止1 mA標準。DFMと向き要確認
+SK6812MINI-EA-90,SK6812MINI-EA,C5378731,Extended,28289,,https://jlcpcb.com/partdetail/OPSCOOptoelectronics-SK6812MINIEA/C5378731,OPSCO 反転実装。1 VDD / 2 DOUT / 3 GND / 4 DIN。電気特性4.5～5.5 V、静止1 mA標準。DFMと向き要確認
+SK6812MINI-EA-180,SK6812MINI-EA,C5378731,Extended,28289,,https://jlcpcb.com/partdetail/OPSCOOptoelectronics-SK6812MINIEA/C5378731,OPSCO 反転実装。1 VDD / 2 DOUT / 3 GND / 4 DIN。電気特性4.5～5.5 V、静止1 mA標準。DFMと向き要確認
+LM66100DCKR-90,LM66100DCKR,C2869734,Extended,24031,0.1891,https://jlcpcb.com/partdetail/TexasInstruments-LM66100DCKR/C2869734,U16、CE配線と1番位置を確認
+22uF-V-0805,CL21A226MAQNNNE,C45783,Basic,3926215,0.0727,https://jlcpcb.com/partdetail/C45783,C35～C37、25V X5R ±20%、DCバイアス時の実効容量を確認
+1N4148W-90,1N4148W,C81598,Basic,2704184,0.0123,https://jlcpcb.com/partdetail/ST_Semtech-1N4148W/C81598,ST(Semtech) SOD-123。左D3・右D2はカソードが奥
+82k-0805,0805W8F8202T5E,C17840,Extended,125846,,https://jlcpcb.com/partdetail/18528-0805W8F8202T5E/C17840,左右R4。82 kΩ 1% 100 ppm/℃ 125 mW
+1R-0805,0805W8F100KT5E,C25271,Basic,351554,,https://jlcpcb.com/partdetail/26014-0805W8F100KT5E/C25271,R35。1 Ω ±1% 125 mW。起動過渡を確認
+130k-0603,PTFR0603B130KP9,C351684,Extended,4244,,https://jlcpcb.com/partdetail/RESI-PTFR0603B130KP9/C351684,R36。130 kΩ 薄膜 ±0.1% ±25 ppm/℃ 100 mW
+15k-0603,PTFR0603B15K0P9,C478879,Extended,4602,,https://jlcpcb.com/partdetail/RESI-PTFR0603B15K0P9/C478879,R37。15 kΩ 薄膜 ±0.1% ±25 ppm/℃ 100 mW
+220k-0603,0603WAF2203T5E,C22961,Basic,737188,,https://jlcpcb.com/partdetail/C22961,R38。220 kΩ 1% 100 mW
+330R-0805,0805W8F3300T5E,C17630,Basic,1413079,,https://jlcpcb.com/partdetail/C17630,R39。330 Ω 1% 125 mW
+10nF-0603,0603B103K500NT,C57112,Basic,4806528,,https://jlcpcb.com/partdetail/C57112,C32。10 nF X7R 50 V ±10%
+TPS631000DRLR,TPS631000DRLR,C5219190,Extended,20981,,https://jlcpcb.com/partdetail/TexasInstruments-TPS631000DRLR/C5219190,U15。TI DRL-8。1番とFB配線を確認
+DFE252012P-1R0M=P2,DFE252012P-1R0M=P2,C882955,Extended,14743,,https://jlcpcb.com/partdetail/MurataElectronics-DFE252012P_1R0MP2/C882955,FB1。村田製作所 1 µH 2520、電源インダクタ
+6TPE330MAP,6TPE330MAP,C79112,Extended,48243,,https://jlcpcb.com/partdetail/PANASONIC-6TPE330MAP/C79112,C39。Panasonic 330 µF 6.3 V ±20%、帯は陽極

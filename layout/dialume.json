@@ -42,7 +42,7 @@
     "schematic_revision": "v11",
     "qwiic": "unused",
     "decoder": "SN74LVC138APWR",
-    "rgb": {"part": "SK6803MINI-E-001", "count": [20,18], "data_gp": 20, "enable_gp": 29},
+    "rgb": {"part": "SK6812MINI-EA", "count": [20,18], "data_gp": 20, "enable_gp": 29},
     "mcu": "RP2040",
     "flash_mb": 16,
     "board_size_mm": [

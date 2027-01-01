@@ -45,6 +45,8 @@ typedef struct {bool caps_lock;} led_t;
     (here/'left.c').write_text(r'''
 #define SIDE 0
 #define QMK_KEYBOARD_H "mock.h"
+#define dial_display_ready left_display_ready
+#define dial_display_requested left_display_requested
 #define dial_probe_init left_init
 #define dial_probe_task left_rpc_task
 #define dial_probe_suspend left_rpc_suspend

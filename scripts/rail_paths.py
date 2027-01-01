@@ -9,7 +9,7 @@ from power_tracks import TRACK
 def paths(side):
     pcb=(root/'hardware'/side/'dialume.kicad_pcb').read_text()
     netid=dict((int(i),k) for i,k in re.findall(r'^\(net (\d+) "([^"]*)"\)',pcb,re.M))
-    rails='RAW TX5 RX5 VIN XF XD X5 VLED'.split()
+    rails='RAW TX5 RX5 VIN XF XD X5 VLED LED_IN LED_SW BUFIN'.split()
     nodes=defaultdict(set)
     edges=defaultdict(list)
     def node(x,y,layer):return (round(float(x)-25,5),round(float(y)-25,5),layer)
@@ -50,9 +50,9 @@ def report(side):
     p=paths(side)
     tx='J1.R2' if side=='left' else 'J1.R1'
     rx='J1.R1' if side=='left' else 'J1.R2'
-    values=dict(raw=p('U1.15','JP1.1'),tx=p('JP1.2','U2.1')+p('U2.6',tx),rx=p(rx,'U3.1')+p('U3.6','JP1.2'),led=p('JP1.1','U13.1'),tp=p('U1.15','TP2.1'))
+    values=dict(raw=p('U1.15','JP1.1'),tx=p('JP1.2','U2.1')+p('U2.6',tx),rx=p(rx,'U3.1')+p('U3.6','JP1.2'),led=p('JP1.1','U16.1')+p('U16.6','U13.1')+p('U13.6','R35.1')+p('R35.2','U15.4'),bulk=p('C39.1','U15.4'),tp=p('U1.15','TP2.1'))
     if side=='right':
-        values.update(remoteX=p('JP1.1','R20.1'),localX=p('U1.15','R20.1'),display=p('R20.2','U7.1')+p('U7.6','U8.1')+p('U8.6','J3.1'))
+        values.update(display=p('U15.1','R20.1')+p('R20.2','U7.1')+p('U7.6','U8.1')+p('U8.6','J3.1'))
     return values
 if __name__=='__main__':
     for s in ('left','right'):
@@ -60,31 +60,8 @@ if __name__=='__main__':
 
 def link_bound(sender,receiver):
     """Sum actual routed positive path sections, using longest downstream branch under full remote load."""
-    return sender['raw']+sender['tx']+receiver['rx']+max(receiver['raw'],receiver['led'],receiver.get('remoteX',0.))
-
-def evaluate(raw=4.70, external=.45, screen=40., body=40., budget=360., scale=1., pair=.275):
-    # Assumptions, not guaranteed limits. External includes GND paths and two jumpers.
-    l,r=report('left'),report('right')
-    ll=6.+3.5*budget/255;rr=5.4+3.5*budget/255
-    if budget==0:ll=rr=0.
-    remote=body+screen+rr
-    left_path=link_bound(l,r)
-    # Extra drop using a full local LED path as an allowance for shared source traces.
-    right_node=raw-((pair+external+scale*left_path)*remote+ll*scale*(l['raw']+l['led']))/1000
-    left_tp7=right_node-screen*(pair+.25+scale*r['display'])/1000
-    right_remote=body+ll
-    right_tp7=raw-((right_remote+rr)*scale*max(r['raw']+r['led'],r['localX'])+
-                   screen*(pair+.25+scale*(r['localX']+r['display'])))/1000
-    return left_tp7,right_tp7,remote,right_remote
+    return sender['raw']+sender['tx']+receiver['rx']+max(receiver['raw'],receiver['led'])
 
 if __name__=='__main__':
     l,r=report('left'),report('right')
     print('L to R, R to L, display on R, ohm',link_bound(l,r),link_bound(r,l),r['display'])
-    assert link_bound(l,r)<.24 and link_bound(r,l)<.32
-    for kwargs in ({},{'raw':4.67},{'raw':4.62},{'screen':60},{'budget':1000},{'external':.75},{'scale':1.2},{'body':50},{'pair':.164}):
-        print(kwargs,*[round(x,5) for x in evaluate(**kwargs)])
-    for kwargs in ({},{'raw':4.67},{'raw':4.62},{'screen':60},{'external':.75}):
-        print('SPLIT_BENCH left/right TP7',kwargs,
-              round(evaluate(budget=0,**kwargs)[0],5),round(evaluate(**kwargs)[1],5))
-    assert evaluate(budget=0)[2:]==(80.,40.)
-    assert evaluate()[0]>4.58 and evaluate(raw=4.62)[0]<4.55

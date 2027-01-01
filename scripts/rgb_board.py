@@ -23,11 +23,11 @@ def install(s,parts,add,cfg):
     for i,n in enumerate('RA RB RC GND GND 3V3 R7 GND R6 R5 R4 R3 R2 R1 R0 3V3'.split()):
         u.pad(i+1,n,-2.85 if i<8 else 2.85,(3.5-min(i,15-i))*.65,1.5,.4,0,'A0 A1 A2 G0_L G1_L G2 Y7 GND Y6 Y5 Y4 Y3 Y2 Y1 Y0 VCC'.split()[i])
     for i,n in enumerate(['RA','RB','RC','LED_EN']):chip('R'+str(30+i),'47k-0603',n,'GND')
-    for ref,val,nets,names in [('U13','TPS22918DBVR','RAW GND LED_EN LED_CT VLED VLED','IN GND ON CT QOD OUT'),('U14','SN74LVC1T45DBVR','3V3 GND LED_DATA LED_BUF 3V3 VLED','VCCA GND A B DIR VCCB')]:
+    for ref,val,nets,names in [('U13','TPS22918DBVR','LED_IN GND LED_EN LED_CT LED_QOD LED_SW','IN GND ON CT QOD OUT'),('U14','SN74LVC1T45DBVR','3V3 GND LED_DATA LED_BUF 3V3 VLED','VCCA GND A B DIR VCCB')]:
         u=add(ref,val,0,0)
         for i,n in enumerate(nets.split()):
             u.pad(i+1,n,-1.3 if i<3 else 1.3,[.95,0,-.95,-.95,0,.95][i],1.15,.6,0,names.split()[i])
-    for i,(v,n) in enumerate([('100nF','3V3'),('1uF','RAW'),('4n7','LED_CT'),('100nF','3V3'),('100nF','VLED')]):
+    for i,(v,n) in enumerate([('100nF','3V3'),('1uF','LED_IN'),('10nF','LED_CT'),('100nF','3V3'),('100nF','VLED')]):
         chip('C'+str(30+i),v+'-0603',n,'GND')
     chip('R34','470R-0603','LED_BUF','LED0')
     for i,k in enumerate(chains[s]):
@@ -37,12 +37,15 @@ def install(s,parts,add,cfg):
         if s=='left' and k==12:x+=1.80;y=sw.y+5.8;a=90
         if s=='left' and k==17:x+=1.35
         if s=='left' and k==13:x+=1.55
-        p=add('L'+str(k),'SK6803MINI-E-001-'+str(a),x,y)
-        for j,(dx,dy,n) in enumerate([(2.85,.75,'GND'),(2.85,-.75,f'LED{i}'),(-2.85,-.75,'VLED'),(-2.85,.75,f'LED{i+1}' if i+1<len(chains[s]) else None)]):
-            p.pad(j+1,n,*rot(dx,dy,a),*((.82,1.20) if a==90 else (1.20,.82)),0,['GND','DIN','VDD','DOUT'][j])
+        p=add('L'+str(k),'SK6812MINI-EA-'+str(a),x,y)
+        for j,(dx,dy,n) in enumerate([(-2.775,-.755,'VLED'),(-2.775,.755,f'LED{i+1}' if i+1<len(chains[s]) else None),(2.775,.755,'GND'),(2.775,-.755,f'LED{i}')]):
+            p.pad(j+1,n,*rot(dx,dy,a),*((.82,.75) if a==90 else (.75,.82)),0,['VDD','DOUT','GND','DIN'][j])
         chip('C'+str(100+k),'100nF-0402','VLED','GND')
     for p in parts:
         if p.ref in cfg.get('rgb_xy',{}).get(s,{}):p.x,p.y=cfg['rgb_xy'][s][p.ref]
+    import ea_supply
+    ea_supply.install(s,parts,add)
+
 def window(p,pcb,route):
     w,h=(3.5,3.9) if p.value.endswith('-90') else (3.9,3.5)
     route.append(f'-1 {p.x} {p.y} {w+.19} {h+.19} 2')

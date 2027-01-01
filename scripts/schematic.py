@@ -44,8 +44,8 @@ def draw(side):
             else:
                 x,y=370+85*(supply%5),465+34*(supply//5)
                 supply+=1
-        elif ref.startswith('L') or ref in ('U12','U13','U14') or (ref[0] in 'RC' and int(ref[1:])>=30):
-            x,y=80+96*(rgb%11),600+41*(rgb//11)
+        elif ref.startswith('L') or ref in ('U12','U13','U14','U15','U16','FB1') or (ref[0] in 'RC' and int(ref[1:])>=30):
+            x,y=80+96*(rgb%11),593+39*(rgb//11)
             rgb+=1
         elif ref.startswith('EC'):x,y=55+(int(ref[-1])-1)*110,400
         elif ref in ('U7','U8','U9','U10','U11') or (ref[0] in 'RC' and 20<=int(ref[1:])<=29):

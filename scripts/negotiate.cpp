@@ -65,6 +65,11 @@ int main(int argc,char **argv){
             continue;
         }
 #endif
+        if(z==6){
+            // Fixed back-side converter copper. No additional tree targets.
+            reserve_area(at(round(x*5),round(y*5),1),2.5*w,2.5*h,id,false,true);
+            continue;
+        }
         if(z==5){
             // Circular hardware exclusion, margin for copper width and grid diagonals.
             for(int k=0;k<N;k++){
@@ -102,7 +107,7 @@ int main(int argc,char **argv){
             for(int k=-12;k<=18;k++)escapeZone[p+k*W]=id;
         }
 #endif
-        reserve_area(p,2.5*w,2.5*h,id,z==2,true,z!=2&&h<=.41);
+        reserve_area(p,2.5*w,2.5*h,id,z==2,true,z!=2&&(h<=.41||w<=.41));
     }
     for(int i=0;i<N;i++)if(X(i)<5||X(i)>=W-5||Y(i)<5||Y(i)>=H-5)block[i]=block[i+N]=via[i]=-1;
 #ifdef SENSOR
