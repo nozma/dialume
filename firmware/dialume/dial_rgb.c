@@ -107,6 +107,13 @@ rgb_t rgb_matrix_hsv_to_rgb(hsv_t hsv) {
 
 static bool allowed(void) {
     if (!ready || paused || !dial_hand_valid() || rgb_matrix_get_suspend_state()) return false;
+#ifdef DIALUME_SPLIT_BENCH
+    // A left USB host supplies the display over TRRS. In this test build,
+    // both ends independently keep the LED rail off on that path. A stale
+    // permission alone must never power up the right slave.
+    const bool left_usb = is_keyboard_master() ? is_keyboard_left() : !is_keyboard_left();
+    if (left_usb) return false;
+#endif
     // Vial can select value zero without disabling the effect. Revoke the
     // lease independently of delivery of QMK's RGB configuration packet.
     if (!rgb_matrix_is_enabled() || rgb_matrix_get_val() == 0) return false;

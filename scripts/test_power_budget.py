@@ -12,6 +12,28 @@ class PowerBudget(unittest.TestCase):
         self.pre, self.post = branch()
         self.trace = self.pre + self.post
 
+    def test_thermal_threshold_envelope(self):
+        from display_budget import REMOTE_PEAK_MA, RILIM_TOL
+        lo, _, hi = current_limits(210, RILIM_TOL)
+        self.assertAlmostEqual(lo, 108.03, places=2)
+        self.assertAlmostEqual(hi, 153.80, places=2)
+        self.assertLess(REMOTE_PEAK_MA, LIMIT_MA)
+        self.assertEqual(lo, LIMIT_MA)
+
+    def test_display_direction_and_insufficient_margin(self):
+        from rgb_budget import split_bench, calc
+        from display_budget import REMOTE_CONTINUOUS_MA
+        from rail_paths import evaluate
+        self.assertEqual(split_bench('left')[0], REMOTE_CONTINUOUS_MA)
+        self.assertAlmostEqual(split_bench('right')[0], 50.94, places=2)
+        self.assertGreater(calc('left', 40, 1)[0], REMOTE_CONTINUOUS_MA)
+        self.assertGreater(split_bench('left', base=41)[0], REMOTE_CONTINUOUS_MA)
+        self.assertLess(split_bench('left', 60)[3], TARGET_V)
+        self.assertLess(split_bench('left', raw=4.67)[3], TARGET_V)
+        for raw, expected in [(4.70, 4.599), (4.67, 4.569), (4.62, 4.519)]:
+            self.assertAlmostEqual(evaluate(raw=raw, budget=0)[0], expected, places=3)
+        self.assertAlmostEqual(evaluate()[1], 4.665, places=3)
+
     def test_raw_after_one_onboard_diode(self):
         self.assertAlmostEqual(DIRECT.raw, 4.70)
         left = estimate('left', DIRECT, 40, 40, 1., EXTRA_OHM, self.trace)

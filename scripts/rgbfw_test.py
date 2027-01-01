@@ -117,6 +117,24 @@ int main(int argc,char**argv){
     dial_rgb_start();assert(!enabled&&!erased);dark();
     enabled=true;dial_rgb_task();render();dark();
     usb=master;
+#ifdef DIALUME_SPLIT_BENCH
+    if ((left && master) || (!left && !master)) {
+        // Left USB: even maximum RGB requests, stale grants and repeated
+        // wake-ups must leave EN low on both halves.
+        for(int i=0;i<4;++i){
+            brightness=32;tick+=250;permit();render();dark();
+            dial_rgb_pause();dial_rgb_resume();permit();render();dark();
+        }
+        assert(!grants && !frames);
+        if(argc==4){assert(master);printf("0 0");}
+        if(argc==6){
+            assert(!master && !atoi(argv[5]));
+            uint8_t peer[2]={atoi(argv[3]),atoi(argv[4])};
+            handler(2,peer,0,NULL);dial_rgb_task();render();dark();
+        }
+        return 0;
+    }
+#endif
     if(argc==4){
         assert(master);
         permit();
@@ -191,7 +209,7 @@ int main(int argc,char**argv){
             if(!fx && phase==85 && v==15) assert(out[j][0]==0&&out[j][1]==15&&out[j][2]==0);
         }
         assert(output_sum()==(requested>LIMIT?LIMIT:requested));
-        if(LIMIT==360 && master && ((fx==1&&v==9) || (fx==2&&v==11)))
+        if(LIMIT==360 && ((fx==1&&v==9) || (fx==2&&v==11)))
             printf("fx %d %d %d %u\n",fx,left,phase,output_sum());
         if((fx==1&&v<=9)||(fx==2&&v<=11))assert(requested<=LIMIT);
     }
@@ -223,7 +241,7 @@ int main(int argc,char**argv){
         for l in ['0','1']:
             for m in ['0','1']:
                 data=subprocess.check_output(['./'+mode,l,m],cwd=d,text=True)
-                if mode=='SPLIT_BENCH' and m=='1':
+                if mode=='SPLIT_BENCH' and l!=m:
                     for row in data.splitlines():
                         if row.startswith('fx '):
                             _,fx,side,phase,val=row.split()
@@ -232,10 +250,10 @@ int main(int argc,char**argv){
         vals=[stats[fx,'1',i]+stats[fx,'0',i] for i in range(256)]
         print('effect',fx,'phase PWM sum min/mean/max',min(vals),sum(vals)/256,max(vals),
               'LED typ mA',*[round(11.4+2.9*x/255,3) for x in (min(vals),sum(vals)/256,max(vals))])
-    print('PASS: 16 roles/builds, startup/sleep, USB, split timeout at timer wrap, legacy/invalid permissions, DIN before EN, 393216 QMK HSV/animation frames, 240000 RGB frames + all white/red values')
+    print('PASS: 16 roles/builds, startup/sleep, USB, split timeout at timer wrap, legacy/invalid permissions, DIN before EN, 2 inhibited roles, 344064 QMK HSV/animation frames, 210000 RGB frames + all white/red values')
     for left in (0,1):
         for source,limit in modes.items():
             grant=subprocess.check_output(['./'+source,str(left),'1','capture'],cwd=d,text=True).split()
             for target,expected in modes.items():
-                subprocess.run(['./'+target,str(1-left),'0',*grant,str(int(limit==expected))],cwd=d,check=True)
-    print('PASS: 32 directional firmware pairs, mismatch revokes prior authorisation, matching limits accepted, off always revokes')
+                subprocess.run(['./'+target,str(1-left),'0',*grant,str(int(limit==expected and not (left and "SPLIT_BENCH" in (source,target))))],cwd=d,check=True)
+    print('PASS: 32 directional firmware pairs, mismatch revokes prior authorisation, left USB display override enforced, off always revokes')

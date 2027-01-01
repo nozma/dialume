@@ -11,7 +11,11 @@ SWITCH_OHM = .135     # TPS2553DBVR-1
 DIODE_OHM = .140      # LM66100DCKR at 3.6 V
 PAIR_OHM = SWITCH_OHM + DIODE_OHM
 TARGET_V = 4.55       # nRF USB comparison only, not the display input rating
-LIMIT_MA = 110        # min current limit with nominal 210 kOhm, NOT an operating target
+# C17547: initial 1%, 100 ppm/K. Symmetric envelope with cross-term
+# for up to 105 K from the reference temperature. No aging allowance.
+RILIM_TOL = (1 + .01) * (1 + 105 * 100e-6) - 1
+REMOTE_CONTINUOUS_MA = 80   # prototype targets only
+REMOTE_PEAK_MA = 100
 BASE_MA = 40          # one half, including regulator and all non-display loads
 EXTRA_OHM = .25       # assumed contacts and return in display branch
 
@@ -119,6 +123,9 @@ def current_limits(kohm, tolerance=.01):
             22980 / (kohm * (1-tolerance))**.94)
 
 
+LIMIT_MA = current_limits(210, RILIM_TOL)[0]  # estimated threshold, not a load target
+
+
 def main():
     for side in ('left', 'right'):
         p = {part.ref: part.value for part in components(side)}
@@ -146,6 +153,7 @@ def main():
     print('R4 / R22 candidates, kOhm and estimated min/nom/max mA at 1% tolerance')
     for r in (210, 180, 150):
         print(r, *(round(i, 2) for i in current_limits(r)))
+    print('210 kOhm including TCR model mA', *[round(x, 2) for x in current_limits(210, RILIM_TOL)])
     print('XF + XD, X5 ohm', round(pre, 5), round(post, 5))
     print('40 mA each half and display, 1 ohm link. Port, cable, F1 + local, D2, RAW,'
           ' receiving RAW, TP7 left USB, TP7 right USB (V)')
@@ -155,7 +163,7 @@ def main():
         print(*source, round(source.raw, 4), *(round(v, 4) for v in (l[0], l[1], r[1])))
     print('5 V direct. Left input. TP7 bounds independent. N/A = impossible.')
     print('link ohm, display mA, TP7 V, max combined loss V, max link ohm,'
-          ' voltage-only max display mA, remote mA, total mA, U2 headroom vs 110 mA')
+          ' voltage-only max display mA, remote mA, total mA, U2 headroom vs estimated threshold incl. TCR')
     # 83.32 is a stress comparison only, NOT measured at TP7.
     for link, display in product((1., 1.25), (20, 40, 60, 83.32)):
         args = (DIRECT, BASE_MA, display, link, EXTRA_OHM, trace)

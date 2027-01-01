@@ -1,6 +1,12 @@
 """DC design examples only. Supply current pulses, IC losses and cable tolerance are unbounded."""
 from display_budget import PAIR_OHM, TARGET_V, branch, current_limits, EXTRA_OHM
 from sensor_power import copper
+from display_budget import REMOTE_CONTINUOUS_MA, LIMIT_MA
+
+def split_bench(usb, screen=40, **kwargs):
+    """DC envelope of the two supported display test directions."""
+    return calc(usb, screen, 0 if usb=='left' else 360, **kwargs)
+
 
 def calc(usb, screen, budget, raw=4.70, link=1.0, base=40):
     # 0.3 mA per pixel is typical. This is not a worst-case idle bound.
@@ -18,6 +24,10 @@ if __name__=='__main__':
         print('VLED sum of all branches (mm, ohm) at nominal 35 um',copper(side,'VLED'))
         assert calc(side,40,360)[0]<current_limits(210)[0]
         assert calc(side,40,360)[3]>=TARGET_V
+    for side in ('left','right'):
+        print('SPLIT_BENCH', side, split_bench(side))
+        assert split_bench(side)[0] <= REMOTE_CONTINUOUS_MA
+    assert REMOTE_CONTINUOUS_MA < calc('left',40,360)[0] < LIMIT_MA
     assert calc('left',40,1000)[3]<TARGET_V
     assert calc('left',40,360,4.67)[3]<TARGET_V
     assert calc('left',40,360,link=1.25)[3]<TARGET_V

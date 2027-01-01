@@ -83,5 +83,8 @@ if __name__=='__main__':
     assert link_bound(l,r)<.24 and link_bound(r,l)<.32
     for kwargs in ({},{'raw':4.67},{'raw':4.62},{'screen':60},{'budget':1000},{'external':.75},{'scale':1.2},{'body':50},{'pair':.164}):
         print(kwargs,*[round(x,5) for x in evaluate(**kwargs)])
+    for kwargs in ({},{'raw':4.67},{'raw':4.62},{'screen':60},{'external':.75}):
+        print('SPLIT_BENCH left/right TP7',kwargs,
+              round(evaluate(budget=0,**kwargs)[0],5),round(evaluate(**kwargs)[1],5))
     assert evaluate(budget=0)[2:]==(80.,40.)
     assert evaluate()[0]>4.58 and evaluate(raw=4.62)[0]<4.55
