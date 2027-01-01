@@ -15,6 +15,7 @@ c++ -std=c++17 -O3 scripts/route.cpp -o work/route
 c++ -std=c++17 -O3 -DSENSOR scripts/route.cpp -o work/fine
 python3 scripts/fw_config.py
 python3 scripts/test_sensor.py
+python3 scripts/test_touch.py
 python3 scripts/render_layout.py
 python3 scripts/electronics.py
 python3 scripts/schematic.py
@@ -32,7 +33,7 @@ python3 scripts/review.py
 
 - 入力は layout/dialume.json と hardware/design.json。外形、配線グリッド、配線順、印刷クリアランスには Rev.1 専用の定数もある。変更時は自動配線の成否と周囲の形状を再確認する。座標は公称 124 mm 幅の左奥基準（右の J3 部は X=−3.15 mm まで張り出す）。KiCad 上では XY とも 25 mm 加算。templates.py は各基板の原寸図、表示回路の実装図と J3 の原寸図と断面図を生成する。
 - check.sh は ERC・DRC・回路図照合のほか、部品表と回路図の全端子、左右給電の接続モデル、両側の J1 の裏面パッドと位置決め穴、右の J3・表示回路を検査する。違反時は停止し、正常時は images/j3.svg も更新する。work/fab-check 内は KiCad の生出力。review.py は3基板の部品穴とビアの位置・径・個数、外形、左右のマトリクスの整合性を検査し、日時やプロジェクト識別子を除いた 7 層分の作画ファイルとドリル 2 種を work/review-only のleft、right、sensor の各フォルダに作る。銅箔は 2 層。発注承認済みのファイルではない。試作時は上書き後の古いファイルを混ぜない。
-- STL は mm 単位。スライサーで各部品を個別にベッド面に置く。cover は支持レール一体型。右カバーは Rev.1E.6、平板は左 Rev.1E.4、右 Rev.1E.6。right-display-test と right-display-plate-test、別体の right-display-seat 2 個で仮組みし、旧 right-retainer は使用しない。seat-test は試験用。ケースと保持部は全て左右別。fit-test と glp3-*-test は左右共通の試験片。
+- STL は mm 単位。スライサーで各部品を個別にベッド面に置く。cover は支持レール一体型。右カバーは Rev.1E.6、平板は左 Rev.1E.4、右 Rev.1E.6。right-display-test と right-display-plate-test、別体の right-display-seat 2 個で仮組みする。seat-test は試験用。ケースと保持部は全て左右別。fit-test と glp3-*-test は左右共通の試験片。
 - scripts/flat_plates.py は左右のプレート、試験片 3 種を STL から DXF に変換する。左奥の MX と Tadpole の試験片も生成する。厚み方向の全形状を中央断面の押し出しと比較し、DXF を再読込して単位、閉じた輪郭の数、穴径の内訳と STL からの輪郭差（0.01 mm 未満）を確認する。左右のすべての MX 開口が独立した 14.10 mm 角で、左 SW13 の手前の縁が 1.95 mm 確保されていることも STL と DXF で確認する。加工公差とは別の検査。
 - scripts/spacers.py は右プレートから低頭ねじ用の試験片を切り出し、基板両面のパッド・配線・ビア、部品とシルクの概形を検査する。[部材と試験手順](spacers.md) を参照。
 
@@ -53,11 +54,11 @@ python3 scripts/review.py work/qmk/.build/dialume_vial.uf2
 
 同一 UF2 を両側に使う。USB 列挙でマスターを判定し、左右は GP5/GP28 の空き交点で判別し、センサー・画面の初期化前に GP3 の外付け抵抗で照合する。右だけ D92 を付け、行列マスクでキー入力から除外する。GP19 を左右判定や電源制御に使わない。フラッシュ容量 16 MB 設定と実装チップ・ブートローダの適合は実機で確認する。試作用 VID/PID と Vial UID は配布前に重複と利用条件の確認が必要。
 
-既定配列は QWERTY、左親指の MO(1) で数字・矢印・マウスボタン。両球ともポインター、Vial の解除は Q と P。PMW3610 は専用の pmw3610.c を使用。センサー、UART、感度、通信断、通常の給電許可は test_sensor.py で模擬検査する。D92 と GP3 が一致しない場合、GP3 の外付け抵抗が開放の場合、サスペンド・復帰も検査する。[試験範囲](review.md) を参照。
+既定配列は QWERTY、左親指の MO(1) で数字・矢印・マウスボタン。両球ともポインター、Vial の解除は Q と P。PMW3610 は専用の pmw3610.c を使用。センサー、UART、感度、通信断、右単体の給電条件は test_sensor.py で模擬検査する。D92 と GP3 が一致しない場合、GP3 の外付け抵抗が開放の場合、サスペンド・復帰も検査する。[試験範囲](review.md) を参照。 test_touch.py は touch.ino の setup・loop と hand.c を模擬 UART で接続する。標準版と通信診断版に表示給電の許可はない。
 
 ## XIAO 用ファームウェア
 
-[Seeed nRF52 Boards](https://wiki.seeedstudio.com/getting_started_1.47_inch_touch_display_nrf52840/) 1.1.13、CMSIS 5.7.0、Seeed_GFX2 1.0.0 と Arduino CLI を別途用意する。対象は XIAO nRF52840 **Plus**。検査済みの範囲はコンパイルと ELF リンクまで。DFU ZIP・UF2 作成には追加のツールが必要な場合がある。
+[Seeed nRF52 Boards](https://wiki.seeedstudio.com/getting_started_1.47_inch_touch_display_nrf52840/) 1.1.13、CMSIS 5.7.0、[Seeed_GFX2](https://github.com/Seeed-Studio/Seeed_GFX2) 1.0.0 と Arduino CLI を別途用意する。対象は XIAO nRF52840 **Plus**。ARM GCC 8.5.0 と nrfutil を使用し ELF・HEX・DFU ZIP の生成と ZIP の整合性を確認。XIAO 用 UF2 の生成、実機への転送・起動は未検証。
 
 ```sh
 arduino-cli compile --fqbn Seeeduino:nrf52:xiaonRF52840Plus firmware/touch
@@ -71,11 +72,11 @@ arduino-cli compile --fqbn Seeeduino:nrf52:xiaonRF52840Plus firmware/touch
 
 ```sh
 python scripts/optical_view.py
-python scripts/appearance.py ramp mount wiring touch angle top jack ports
+python scripts/appearance.py ramp mount wiring touch angle top jack ports battery
 python scripts/makehtml.py
 ```
 
-- 光学系の 4 視点は `work/optics/`、組み立て図は `work/views/` に出力する。レンズ、IC、コネクタ、配線は仮モデル。FFC の経路は `hardware/design.json` の bend_profiles を使う。
+- 光学系の 4 視点は `work/optics/`（左右の `*-False.png` が [FFC 図](closure.md) に対応）、組み立て図は `work/views/` に出力する。レンズ、IC、コネクタ、配線は仮モデル。FFC の経路は `hardware/design.json` の bend_profiles を使う。
 - `work/Dialume.glb` と `work/views/angle-small.png` が HTML 生成の入力。出力は `work/Dialume.html` と、液晶周辺を透過表示して開く `work/Dialume-thickness.html`。[収録したプレビュー](views.md) は後者。確認後に必要なファイルだけを images と preview へ反映する。
 
 ## 発注前の追加検査
@@ -84,12 +85,15 @@ python scripts/makehtml.py
 
 ```sh
 python scripts/display_budget.py
+python scripts/test_power_budget.py
 python scripts/test_link_probe.py
 python scripts/ball_trial.py
 python scripts/shim_check.py
 python scripts/trial_view.py
 python scripts/compare_stock.py
 python scripts/prototype_bom.py
+python scripts/check_fab.py
+python scripts/check_docs.py
 ```
 
 [通信診断版](display.md#左-usb-状態の診断) はファームウェアのコピー後、Vial-QMK ルートで `make SKIP_VERSION=yes SKIP_GIT=yes DIALUME_LINK_PROBE=yes dialume:vial`。右単体評価版だけは `make SKIP_VERSION=yes SKIP_GIT=yes EXTRAFLAGS=-DDIALUME_RIGHT_BENCH dialume:vial`。いずれも標準版と同じ出力名になるため、版ごとに独立した作業コピーを用意する。混在禁止。バイナリの共有・書き込みはこの検査に含めない。

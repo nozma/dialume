@@ -1,6 +1,6 @@
 # Dialume Rev.1C ｜ PMW3610 センサー試作
 
-**発注・通電保留。** 左右共通の専用基板を 2 枚使う。既製モジュール、変換基板、旧 J2 用の配線は使わない。以下は CAD 設計値であり、実測値ではない。
+**発注・通電保留。** 左右共通の専用基板を 2 枚使う。以下は CAD 設計値であり、実測値ではない。
 
 | 公称値 | 左 | 右 |
 |---|---|---|
@@ -21,11 +21,11 @@ CADの右がX正、奥がY正。両側の球面からレンズ基準面まで2.4
 
 ## 共通基板
 
-- [KiCad](../hardware/sensor/dialume.kicad_pro) ／ [部品表](../hardware/sensor/parts.csv)。独自配線の 2 層、16 × 24 × 1.6 mm。0402 と両面実装を想定。最小線幅・間隔の設定は各 0.15 mm、ビア径 0.50／穴径 0.25 mm。小型の既存基板より長い理由は、両端で同じ FH12 を使い、プルアップ抵抗とコンデンサの実装スペースを取ったため。従来の長さ 27 mm から 3 mm 短縮。
+- [KiCad](../hardware/sensor/dialume.kicad_pro) ／ [部品表](../hardware/sensor/parts.csv)。独自配線の 2 層、16 × 24 × 1.6 mm。0402 と両面実装を想定。最小線幅・間隔の設定は各 0.15 mm、ビア径 0.50／穴径 0.25 mm。小型の既存基板より長い理由は、両端で同じ FH12 を使い、プルアップ抵抗とコンデンサの実装スペースを取ったため。
 - PMW3610DM-SUDU と LM18-LSI。U1 と J2 は F.Cu 側、球は B.Cu 側。外形左上から光軸 (8, 6)、J2 中心 (5, 20.75) mm。センサーの 1 番ピンは左列の短辺寄り。開口は幅 8.6、奥行 17.1 mm。ピン穴 φ0.70。切削隅 R、リード寸法、切断後の足・はんだ高さ、レンズ突起、VCSEL 光路は現物と製造条件を照合する。
 - J2 は両端 [FH12-6S-0.5SH(55)](https://www.hirose.com/product/p/CL0586-0582-5-55) 想定。主基板は裏面。シルクの点が 1 番。0.5 mm ピッチ 6 極で **1→1** を要求。両端の接点面と折返しを実配線に合わせて決める。逆順は電源短絡の危険がある。
 - 1＝1V8、2＝SCLK GP10、3＝双方向 SDIO GP11、4＝MOTION（主基板 NC）、5＝NCS GP21、6＝GND。GP19 は使用しない。Vial-QMK は 3 線式 SPI を GPIO で実装し両側をポーリング。ID 0x3E と自己診断の下位 4 ビットを検査、初期設定 800 CPI。無応答時は移動量をゼロにする。実機で向きと軸ごとの感度を確認してから補正する。
-- 主基板から1.8 Vを受け、U1の6番VDDIOと14番VDDに共通供給する。子基板にレギュレータはない。R2〜R4は各47 kΩでCS・SCLK・SDIOを1V8にプルアップ。旧主基板の3.3 Vは接続禁止。[PixArt 仕様書](https://trackballs.eu/media/Nakabayashi/Digio2/PMW3610DM-SUDU.pdf) の図 4・5 と電源・通信条件、[DYA Dash の公開回路](https://github.com/cormoran/dya-dash-keyboard/tree/main/hardware/dya-dash-v3/PMW3610-breakout-v5)、[Zephyr の初期化例](https://github.com/zephyrproject-rtos/zephyr/blob/main/drivers/input/input_pmw3610.c)を参照。既存 PCB データの転載なし。
+- 主基板から1.8 Vを受け、U1の6番VDDIOと14番VDDに共通供給する。子基板にレギュレータはない。R2〜R4は各47 kΩでCS・SCLK・SDIOを1V8にプルアップ。3.3 Vは接続禁止。[PixArt 仕様書](https://trackballs.eu/media/Nakabayashi/Digio2/PMW3610DM-SUDU.pdf) の図 4・5 と電源・通信条件、[DYA Dash の公開回路](https://github.com/cormoran/dya-dash-keyboard/tree/main/hardware/dya-dash-v3/PMW3610-breakout-v5)、[Zephyr の初期化例](https://github.com/zephyrproject-rtos/zephyr/blob/main/drivers/input/input_pmw3610.c)を参照。既存 PCB データの転載なし。
 
 ## 合否の確認順
 

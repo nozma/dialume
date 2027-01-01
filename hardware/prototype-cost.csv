@@ -1,5 +1,5 @@
 費目,必要数,販売単位,単位下限円,単位上限円,種別,前提
-RP2040 16MB,2,1,900,900,表示価格,https://electronicwork.shop/categories/646b5e8556e39c0030711c4a
+RP2040 16MB,2,1,900,900,表示価格,https://electronicwork.shop/items/6a683812700833161eb2bcff
 XIAO 1.47 IPS,1,1,3721,3721,表示価格,https://www.switch-science.com/products/11439
 J3 6604P-40G-121,6,40,230,230,表示価格,https://akizukidenshi.com/catalog/g/g101382/
 J3 6604S-40,6,40,150,150,表示価格,https://akizukidenshi.com/catalog/g/g101591/
@@ -12,7 +12,7 @@ M2黄銅3.5 mm,4,10,396,396,代表価格・種類要確認,https://shop.yushakob
 DDL-415ZZ,6,1,704,704,参考・税抜640円に10%仮算入,https://axel.as-1.co.jp/asone/d/68-5680-79/
 25 mm球,1,1,1000,2500,仮予算,色と追従性未選定
 MX 33個,33,10,600,1100,仮予算,3ピンを含む場合の販売単位は再確認
-GLP3 5個,5,10,900,1600,仮予算,小分け販売を仮定
+GLP3 5個,5,36,3660,3660,表示価格,https://www.yodobashi.com/product/100000001009892932/
 キャップ2種とノブ2個,1,1,2500,6500,仮予算,軸規格と外形確認
 その他の実装部品・線材,1,1,5500,11000,仮予算,保護IC・変換IC・受動部品・ダイオード・J1/J2・FFC・ヘッダ・ケーブル類
 ピン・ねじ・絶縁材・接着材など,1,1,1500,3500,仮予算,J3絶縁板含む。黄銅柱とTadpoleを除く

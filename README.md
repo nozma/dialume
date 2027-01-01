@@ -10,6 +10,8 @@ Dialume は、左右の親指でトラックボールを操作できる有線分
 
 [試作の判断・材料・費用](docs/plan.md) ・ [部品表](hardware/prototype-bom.csv) ・ [予算表](hardware/prototype-cost.csv) ・ [球受け試験片](docs/closure.md#上下を合わせる球受け試験片)
 
+[部品の少量調達](docs/sourcing.md) ／ [無通電での機構試験](docs/fit-review.md) ／ [基板・ファームの検証結果](docs/review.md)
+
 ## 配列と操作
 
 ![基本レイヤーの配列図。左20キー、右18キー。水色が低背スイッチ、橙がロータリーエンコーダ](images/layout.svg)
@@ -44,7 +46,7 @@ Dialume は、左右の親指でトラックボールを操作できる有線分
 | 右主基板 | Rev.1F-P3 × 1 | [KiCad](hardware/right/dialume.kicad_pro) ・ [部品表](hardware/right/parts.csv) ・ [表裏原寸図](hardware/right/fit.svg) ・ [表示回路の実装図](hardware/right/display.svg) |
 | センサー子基板 | Rev.1C × 2 | [KiCad](hardware/sensor/dialume.kicad_pro) ・ [部品表](hardware/sensor/parts.csv) ・ [原寸図](hardware/sensor/fit.svg) |
 
-- [ケース・プレート・試験片](mechanical/README.md)　右上カバーは **Rev.1E.6**。左右の[平板プレート（左 1E.4、右 1E.6）](mechanical/README.md#平板プレート-rev1e4) は厚さ 1.50 mm。切り出し用の DXF（[左](mechanical/left-plate.dxf)・[右](mechanical/right-plate.dxf)）と STL を用意しました。液晶は [長さ 3.5 mm の黄銅スペーサー](docs/display.md#プレートへの固定) で右プレートに固定します。[左右の Tadpole 取付部](mechanical/README.md#右プレートの補強) は各 6 点。液晶横も独立した丸い形状に揃えました。その下では [黄銅スペーサー 2 個と M2 ねじ 4 本](docs/spacers.md) で主基板とプレートをつなぎます。右は専用の穴がある Rev.1F-P3 を使います。旧基板への後加工は避けてください。
+- [ケース・プレート・試験片](mechanical/README.md)　右上カバーは **Rev.1E.6**。左右の[平板プレート（左 1E.4、右 1E.6）](mechanical/README.md#平板プレート-rev1e4) は厚さ 1.50 mm。切り出し用の DXF（[左](mechanical/left-plate.dxf)・[右](mechanical/right-plate.dxf)）と STL を用意しました。液晶は [長さ 3.5 mm の黄銅スペーサー](docs/display.md#プレートへの固定) で右プレートに固定します。[左右の Tadpole 取付部](mechanical/README.md#右プレートの補強) は各 6 点。液晶横も独立した丸い形状です。その下では [黄銅スペーサー 2 個と M2 ねじ 4 本](docs/spacers.md) で主基板とプレートをつなぎます。右は専用の穴がある Rev.1F-P3 を使います。
 - [Vial-QMK](firmware/dialume/)　左右の RP2040 用です。[表示用スケッチ](firmware/touch/touch.ino) は XIAO 専用です。
 - [キー配置](layout/dialume.json) ・ [基板と機構の設定](hardware/design.json) ・ [再生成と検査](docs/build.md)
 
