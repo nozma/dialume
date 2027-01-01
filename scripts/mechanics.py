@@ -659,13 +659,14 @@ def half(side):
         assert (tray^pad).volume()>.52 and (tray^stop).volume()>.25,'sensor datum'
     check(tray,hardware,'integrated sockets')
     plug=box(jx,-8.15,-9.4,10,12,10)
-    plug+=box(mx,-8.6+cfg['mcu_y_shift'][side],-10.5,14,12,8.5)
+    from mcu_fit import location, fit as mcu_check
+    _,start=location(side)
+    plug+=box(mx,start-1.35-15,-10.4,14,30,6)
     check(plug,pcb+caps+plate,'plug vs moving parts')
     check(plug,tray,'plug insertion')
     # Board bottom -1.6, 2.5 header, 1.6 module, component envelope 4.5.
-    shift=cfg["mcu_y_shift"][side]
-    module=box(mx,16.58+shift,-10.2,18,33,6.1)+box(mx,-.8+shift,-9.3,10,3.6,3.6)
-    headers=box(mx-7.62,16.58+shift,-4.1,2.54,33,2.5)+box(mx+7.62,16.58+shift,-4.1,2.54,33,2.5)
+    module=box(mx,start+16.51,-10.2,17.78,33.02,6.1)+box(mx,start+2.33,-9.1,8.64,7.36,3.4)
+    headers=box(mx-7.62,start+17.78,-4.1,2.54,30.48,2.5)+box(mx+7.62,start+17.78,-4.1,2.54,30.48,2.5)
     for row in data['key_rows']:
         for key in row:
             x,y=point(key)
@@ -744,6 +745,7 @@ def half(side):
             under+=box(part.x,part.y,-3.8,13,12,2.2)
         if part.ref[0]=='D' and part.ref[1:].isdigit() and int(part.ref[1:])<90:
             under+=box(part.x,part.y,-3.6,9.5,2,2)
+    rear+=mcu_check(side,shell,under+rear+headers)
     check(jack,under,'J1 vs switch pins and diodes')
     check(M.batch_hull([jack,jack.translate((0,0,15))]),tray,'J1 vertical fit')
     if side=='right':

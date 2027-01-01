@@ -3,7 +3,7 @@ import math
 import re
 import shapely as sh
 
-POWER = ('5V','VIN','TX5','RX5','XF','XD','X5','RAW1V8','1V8')
+POWER = ('RAW','VIN','TX5','RX5','XF','XD','X5','RAW1V8','1V8')
 TRACK = re.compile(r'\(segment\(start (\S+) ([^)]+)\)\(end (\S+) ([^)]+)\)\(width ([^)]+)\)\(layer "([FB]).Cu"\)\(net (\d+)\)\)')
 
 

@@ -25,16 +25,16 @@ static bool bit(void) {
     return top;
 }
 typedef int pin_t;
-enum {GP2=2, GP3, GP6=6, GP7, GP10=10, GP11, GP21=21};
+enum {GP0=0, GP1, GP2, GP3, GP6=6, GP7, GP21=21};
 static bool left, levels[32], driving[32];
 static bool is_keyboard_left(void) { return left; }
 static int dir(void) { return left?2:6; }
 static int oe(void) { return left?3:7; }
 static void check_bus(void) {
-    if (driving[11]) assert(levels[dir()] && !levels[oe()]);
+    if (driving[GP1]) assert(levels[dir()] && !levels[oe()]);
 }
 static bool sample(void) {
-    assert(!driving[11] && !levels[dir()] && !levels[oe()]);
+    assert(!driving[GP1] && !levels[dir()] && !levels[oe()]);
     return bit();
 }
 static bool pull;
@@ -105,7 +105,7 @@ int main(void) {
     dial_set(&dial_motion, 1, 3);
     for(int hand=0; hand<2; hand++) {
         left=hand;
-        driving[11]=false;
+        driving[GP1]=false;
         INIT(true, START,6,4,0x3e);
         bits=0x80402000;
         r=(report_mouse_t){0};
@@ -170,9 +170,8 @@ typedef struct {bool caps_lock;} led_t;
 #define QMK_KEYBOARD_H "board.h"
 #include "hand.c"
 #include "guard.c"
-#ifndef DIALUME_RIGHT_BENCH
-static void housekeeping_task_user(void) {}
-#endif
+void dial_boot_cancel(void) {}
+void dial_probe_init(void) {}
 #include "dial_link.h"
 #include "gesture.h"
 static void send_frame(int mode, int gain, bool corrupt) {
@@ -242,6 +241,8 @@ int main(void) {
     usb=2; housekeeping_task_user(); assert(powered);
     master=false; housekeeping_task_user(); assert(!powered);
     master=true; housekeeping_task_user(); assert(powered);
+    suspend_wakeup_init_user(); assert(!powered);
+    housekeeping_task_user(); assert(powered && applied_seq==DIAL_NO_ACK);
     healthy=false; housekeeping_task_user(); assert(!powered);
 #else
     send_frame(1,4,false);

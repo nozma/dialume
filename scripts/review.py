@@ -86,7 +86,7 @@ for side in ['left','right','sensor']:
     assert real==expected,(side,[(real[k]-expected[k],expected[k]-real[k]) for k in expected])
     print(side,'outline, drills and',len(vias),'vias OK, minimum via hole to SMD land',round(keepout,3))
     if side=='sensor':continue
-    pins={net:label for num,net,*_,label in parts['U1'].pins if net}
+    pins={net:label for ref in ('U1','J4') for num,net,*_,label in parts[ref].pins if net}
     assert pins['LINK']==keyboard['split']['serial']['pin']
     for letter,field in [('R','rows'),('C','cols')]:
         for i,gp in enumerate(keyboard['matrix_pins'][field]):
@@ -147,13 +147,28 @@ if len(sys.argv)>1:
     assert not re.search(rb'/(?:Users|home|private|Volumes)/|[\w.-]+@[\w.-]+\.[a-z]+|20\d\d-\d\d-\d\d',payload)
     print('UF2 OK',len(payload),'payload bytes')
 
-# Independent transcription of the USB-up TENSTAR side headers (not the extra pads).
+# Check the two mirrored 12-pin strips and Qwiic harness against DEV-18288 v11.
+board=layout['controller_board']
+assert (board['part_number'],board['schematic_revision'])==('DEV-18288','v11')
+assert board['qwiic']=={'GND':'J4.1','3V3':'NC','GP16':'J4.2','GP17':'J4.3'}
+assert board['mount']['pins_per_header']==12 and board['mount']['headers_per_board']==2
+assert board['mount']['height_mm']==2.5 and board['mount']['drill_mm']==.85
+labels='GP0 GP1 GND GND GP2 GP3 GP4 GP5 GP6 GP7 GP8 GP9 RAW GND RST 3V3 GP29 GP28 GP27 GP26 GP22 GP20 GP23 GP21'.split()
 for side in ['left','right']:
     parts={p.ref:p for p in components(side)}
-    assert parts['U1'].pins[0][2]==7.62 and parts['U1'].pins[13][2]==-7.62
+    assert parts['U1'].pins[0][2]==7.62 and parts['U1'].pins[12][2]==-7.62
     assert [a[-1] for a in parts['U1'].pins]==(
-        'GP10 GP0 GP1 GND GND GP2 GP3 GP4 GP5 GP6 GP7 GP8 GP9 '
-        'GP11 5V GND RST 3V3 GP29 GP28 GP27 GP26 GP22 GP20 GP23 GP21').split()
+        'GP0 GP1 GND GND GP2 GP3 GP4 GP5 GP6 GP7 GP8 GP9 '
+        'RAW GND RST 3V3 GP29 GP28 GP27 GP26 GP22 GP20 GP23 GP21').split()
+    assert parts['U1'].value=='DEV-18288'
+    assert [int(p[0]) for p in parts['U1'].pins]==[*range(2,14), *range(15,27)]
+    for i,(_,net,x,y,_,_,drill,label) in enumerate(parts['U1'].pins):
+        assert label==labels[i] and drill==.85 and x==(7.62 if i<12 else -7.62)
+        assert abs(y-((i%12)-5)*2.54)<1e-6
+        if label in ('GND','RAW','3V3','RST'):
+            assert net==(None if label=='RST' else label)
+    assert [a[1] for a in parts['J4'].pins]==['GND','R0','R1']
+    assert [a[-1] for a in parts['J4'].pins]==['GND','GP16','GP17']
     def nets(ref):return tuple(a[1] for a in parts[ref].pins if a[0])
     assert nets('J1')==('DATA','RX5','TX5','GND') if side=='left' else nets('J1')==('DATA','TX5','RX5','GND')
     assert nets('C3')==('GND','VIN') and nets('C4')==('TX5','GND')
@@ -162,7 +177,7 @@ for side in ['left','right']:
     assert nets('U2')==('VIN','GND','VIN',None,'ILIM','TX5')
     assert parts['U3'].value=='LM66100DCKR'
     assert nets('U3')==('RX5','GND','VIN',None,'GND','VIN')
-    assert nets('JP1')==('5V','VIN') and nets('JP2')==('LINK','TEST')
+    assert nets('JP1')==('RAW','VIN') and nets('JP2')==('LINK','TEST')
     assert nets('R4')==('ILIM','GND') and parts['R4'].value=='210k-0805'
     assert nets('Q1')==('3V3','TEST','BUS') and nets('R1')==('BUS','DATA')
     assert nets('R5')==('3V3','TEST') and nets('R6')==('GND','3V3')

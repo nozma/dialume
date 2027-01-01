@@ -11,15 +11,15 @@
     "device_version": "0.1.0"
   },
   "features": {
-    "bootmagic": true,
+    "bootmagic": false,
     "extrakey": true,
     "mousekey": true,
     "nkro": true
   },
   "matrix_pins": {
     "rows": [
-      "GP0",
-      "GP1",
+      "GP16",
+      "GP17",
       "GP4",
       "GP5"
     ],

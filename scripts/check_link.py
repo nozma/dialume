@@ -29,7 +29,7 @@ for side in (*sides,'sensor'):
                                11:'SD_L',12:'CS_L',13:'SCK_L',14:'OE_N',15:'OE_N',16:'1V8'},
                          'J2':{1:'1V8',2:'SCK_L',3:'SD_L',5:'CS_L',6:'GND'},
                          'Q1':{1:'3V3',2:'TEST',3:'BUS'},'R1':{1:'BUS',2:'DATA'},
-                         'JP2':{1:'LINK',2:'TEST'},'U1':{15:'5V',25:'LINK'}}.items():
+                         'JP2':{1:'LINK',2:'TEST'},'J4':{1:'GND',2:'R0',3:'R1'},'U1':{2:'SCLK',3:'SDIO',15:'RAW',25:'LINK'}}.items():
         for num,name in expected.items():
             assert pins[side,ref,str(num)]==(side,name)
     # Check generated board coordinates as viewed through from the top. The two
@@ -63,6 +63,6 @@ for source,connected,jl,jr,tl,tr in product(range(2),repeat=6):
         if live==new:break
         live=new
     assert (pins[sides[1-source],'U1','15'] in live)==bool(connected and jl and jr and (tl,tr)[source])
-    assert all(n in ('5V','VIN','TX5','RX5') for _,n in live)
+    assert all(n in ('RAW','VIN','TX5','RX5') for _,n in live)
     count+=1
 print(count,'single-source topology cases OK')

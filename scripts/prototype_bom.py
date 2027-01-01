@@ -23,11 +23,13 @@ notes={'1N4148':'右 D92 を含む','OPEN-power':'JP1 2P とシャント、初�
        'OPEN-signal':'JP2 2P とシャント、初期開放','MX-1U':'左 SW12・右 SW14 は 3 ピン',
        'GLP3':'Gateron Low Profile 3.0','FH12-6S-0.5SH':'(55) 候補、接点面を確認',
        'DNP-0R-0805':'右 R20 未実装・短絡禁止','PMW3610DM-SUDU':'レンズと組で計上',
-       'PJ320D':'両側とも裏面','ProMicro-RP2040-16M':'端子・電源経路要確認'}
+       'PJ320D':'両側とも裏面','DEV-18288':'SparkFun Pro Micro RP2040 16 MB。RAW・F1・D2 と現物の版を照合',
+       'Qwiic-rows':'秋月115885 SH相当4極150 mmを加工。3V3 は絶縁し、GND・SDA・SCL のみ実装'}
 extra=[
-('基板','左右の主基板','各1','左1F／右1F-P3'),('基板','共通子基板 1C',2,'1.8 V 専用'),
+('基板','左右の主基板','各1','左1G／右1G'),('基板','共通子基板 1C',2,'1.8 V 専用'),
 ('機構','平板 1.50 mm',2,'左・右 各1'),('機構','ケース上下・前縁','各2','左右各1組'),
-('接続','13P コンスルー 2.5 mm',4,'主基板はØ0.85 mm丸穴・板厚1.60 mm、納品後に嵌合と全端子を検査'),
+('接続','12P コンスルー 2.5 mm',4,'主基板はØ0.85 mm丸穴・板厚1.60 mm、納品後に嵌合と全端子を検査'),
+('接続','JP14ポリイミド粘着フィルム',2,'10 × 5 mm、粘着層込み0.06 mm以下。Qwiic余線は別途絶縁'),
 ('接続','TRRS 4極ストレート',1,'極性と抵抗を確認'),('接続','USB-C データケーブル',1,'PC接続は片側のみ'),
 ('操作','1U キャップ MX',33,''),('操作','1U キャップ GLP3',5,'低背・干渉確認'),
 ('操作','EC12 ノブ',2,'外径15.2 mm以下'),('光学','LM18-LSI',2,'IC とのセットの場合は重複購入不要'),
@@ -49,6 +51,7 @@ for name,(l,r,s) in sorted(items.items()):
     qty=0 if name.startswith('DNP') else len(l)+len(r)+2*len(s)
     rows.append(['基板部品',name,qty,' '.join(l),' '.join(r),' '.join(s),notes.get(name,'')])
 qty={r[1]:r[2] for r in rows}
+assert qty['DEV-18288']==qty['Qwiic-rows']==2
 assert [qty[k] for k in ('MX-1U','GLP3','1N4148','FH12-6S-0.5SH','PMW3610DM-SUDU','DNP-0R-0805')]==[33,5,41,4,2,0]
 with (hardware/'prototype-bom.csv').open('w',encoding='utf-8-sig',newline='') as stream:
     writer=csv.writer(stream,lineterminator='\n')

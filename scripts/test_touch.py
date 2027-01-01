@@ -45,6 +45,8 @@ int pos=DIAL_SIZE;
     (d/'host.c').write_text(r'''
 #define QMK_KEYBOARD_H "mock.h"
 #include "hand.c"
+void dial_boot_cancel(void) {}
+void dial_probe_init(void) {}
 int actual(void) { return dial_mode(dial_motion.scroll, dial_motion.gain); }
 ''')
     (d/'display.cpp').write_text(r'''

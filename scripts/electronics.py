@@ -147,11 +147,18 @@ def components(side):
     for name,pin in cfg['sensor_control_gp'][side].items():
         assert pin not in gp
         gp[pin]=name
-    m=add('U1','ProMicro-RP2040-16M',cfg['mcu_center_x'][side],16.58+cfg["mcu_y_shift"][side])
-    for k,col in enumerate([[10,0,1,'GND','GND',2,3,4,5,6,7,8,9],[11,'5V','GND','RST','3V3',29,28,27,26,22,20,23,21]]):
-        for i,pin in enumerate(col):
+    m=add('U1','DEV-18288',cfg['mcu_center_x'][side],16.58+cfg["mcu_y_shift"][side])
+    for k,col in enumerate([[0,1,'GND','GND',2,3,4,5,6,7,8,9],['RAW','GND','RST','3V3',29,28,27,26,22,20,23,21]]):
+        for i,pin in enumerate(col, start=1):
             n=gp.get(pin) if isinstance(pin,int) else (None if pin=='RST' else pin)
             m.pad(13*k+i+1,n,(1-2*k)*7.62,(i-6)*2.54,1.65,drill=.85,name=f'GP{pin}' if isinstance(pin,int) else pin)
+    # Existing U1 pad identifiers 2..13 / 15..26. No pads for the two front positions.
+    # SparkFun J2 pin 2 (3V3) must be insulated, not connected to this harness.
+    assert len(gp)==20
+    harness=add('J4','Qwiic-rows',*cfg['qwiic_pads'][side])
+    for pos,pin in enumerate(('GND',16,17)):
+        harness.pad(pos+1,gp.get(pin,pin),pos*2.54,0,1.65,drill=.85,
+                    name='GND' if not pos else f'GP{pin}')
     x=cfg['trrs_x'][side]
     p=add('J1','PJ320D',x,6.4)
     # Jack opens towards the rear edge (rotate local -X into board -Y).
@@ -161,7 +168,7 @@ def components(side):
         p.pad(i,n,b,a,2.5,1.2,0)
     for a in [-4.775,2.225]:p.hole(0,a,1.5)
     axial('JP2','OPEN-signal',100 if left else 20,35.5,'LINK','TEST',2.54)
-    axial('JP1','OPEN-power',76 if left else 20,1.55 if left else 44.5,'5V','VIN',2.54)
+    axial('JP1','OPEN-power',76 if left else 20,1.55 if left else 44.5,'RAW','VIN',2.54)
     px=100 if left else 10
     ty=21 if left else 44.5
     ry=30.6 if left else 40.7
@@ -199,8 +206,8 @@ def components(side):
     p.pad(2,'GND',1.05,0,.8,.65,0)
     chip('R1','220R-0805',x+.5,17,'BUS','DATA')
     chip('C1','100nF-0805',60 if left else 65,18.5,'3V3','GND')
-    chip('C2','1uF-0805',65 if left else 70,18.5,'5V','GND')
-    for i,n in enumerate(['GND','5V','3V3','DATA','TX5','RX5']):
+    chip('C2','1uF-0805',65 if left else 70,18.5,'RAW','GND')
+    for i,n in enumerate(['GND','RAW','3V3','DATA','TX5','RX5']):
         tx=([19,24,36,110,106.5,100] if left else [82,87,91,5,15,10])[i]
         ty=(3 if i!=5 else 50) if left else (3 if i<3 else 10)
         add('TP'+str(i+1),n,tx,ty).pad(1,n,0,0,2,drill=1)
@@ -219,7 +226,7 @@ def components(side):
         for i,n in enumerate(('X5','GND','X3','GND','XRX','XTX')):
             p.pad(i+1,n,0,round(pads['y_mm'][i]-p.y,3),pads['diameter_mm'],drill=pads['drill_mm'],name=n)
         # Supply off at startup. Leave R20 open until bench validation.
-        chip('R20','DNP-0R-0805',14,3,'5V','XF')
+        chip('R20','DNP-0R-0805',14,3,'RAW','XF')
         chip('R21','47k-0805',6.1,17,'XON','GND')
         chip('R22','210k-0805',13.6,17,'XIL','GND')
         for ref,value,x,y,dx,dy,w,h,nets in [
@@ -291,6 +298,7 @@ def generate(side,parts,folder):
     if side=='sensor':order=cfg['sensor'].get('order',list(nets))
     assert set(order)==set(nets)
     ids={key:i+1 for i,key in enumerate(order)}
+    j3_escape=[]
     route=[str(len(ids))]
     if side!='sensor':
         bx,by=point(layout[side]['trackball'])
@@ -316,7 +324,7 @@ def generate(side,parts,folder):
     for (x,y),(a,b) in zip(outline,outline[1:]):
         pcb.append(f'(gr_line(start {25+x} {25+y})(end {25+a} {25+b})(stroke(width 0.05)(type default))(layer "Edge.Cuts"))')
     if side!='sensor':
-        txt(('REV1F' if side=='left' else 'REV'+cfg['right_spacers']['board_mark'])+' '+side.upper(),9 if side=='left' else 100.5,61 if side=='left' else 66.5)
+        txt(('REV1G' if side=='left' else 'REV'+cfg['right_spacers']['board_mark'])+' '+side.upper(),9 if side=='left' else 100.5,61 if side=='left' else 66.5)
         txt('ONE USB ONLY',cfg['mcu_center_x'][side]-1.0,1.25)
         txt('TRRS OFF',9 if side=='left' else 98,65 if side=='left' else 69.5)
         txt('1 J2 1V8',cfg['sensor']['j2_x'][side] if side!='left' else 8,63 if side=='left' else 78)
@@ -356,7 +364,7 @@ def generate(side,parts,folder):
                 for (a,b),(c,e) in zip(pts,pts[1:]):
                     if abs(a-c)+abs(b-e)<1e-6:continue
                     fanout.append(f'(segment(start {25+a:.4f} {25+b:.4f})(end {25+c:.4f} {25+e:.4f})(width 0.25)(layer "F.Cu")(net {ids[n]}))')
-                fanout.append(f'(via(at 27.2 {25+ey})(size 0.7)(drill 0.35)(layers "F.Cu" "B.Cu")(net {ids[n]}))')
+                j3_escape.append((ids[n],ey))
             elif back and p.ref=='J2' and w==.3:
                 # Escape to 0.8 mm pitch before joining the coarse router grid.
                 spread=cfg['ffc_fanout'][side]
@@ -418,7 +426,8 @@ def generate(side,parts,folder):
             txt(p.ref,p.x,y)
             txt('1',p.x-1.55,y)
         if p.ref=='Q1':txt('1 Q1',p.x-1,p.y-2.4)
-        if p.ref=='U1':txt('1',p.x+5.4,1.6+cfg['mcu_y_shift'][side])
+        if p.ref=='U1':txt('2',p.x+5.4,3.85+cfg['mcu_y_shift'][side])
+        elif p.ref=='J4':txt('G 16 17',p.x+2.54,p.y-1.8)
         elif p.ref=='D91':txt(p.ref,p.x,p.y+1.4)
         elif p.ref.startswith('D'):txt('K '+p.ref,p.x,p.y)
         elif side=='left' and p.ref=='TP6':txt(p.value,p.x-2.7,p.y)
@@ -463,12 +472,16 @@ def generate(side,parts,folder):
         if z==2:
             for layer in (0,1):nodes[i,layer].add((x,y))
         else:nodes[i,z].update(((x,y),(u,v)))
+    # J3 enters from F.Cu. Add a via only if the router actually used B.Cu.
+    for i,ey in j3_escape:
+        if (11,round(ey*5)) in nodes[i,1]:
+            pcb.append(f'(via(at 27.2 {25+ey})(size 0.7)(drill 0.35)(layers "F.Cu" "B.Cu")(net {i}))')
     scale=10 if side=='sensor' else 5
     for i,z,x,y,u,v in routes:
         if z==2:
             pcb.append(f'(via(at {25+x/scale} {25+y/scale})(size 0.7)(drill 0.35)(layers "F.Cu" "B.Cu")(net {i}))')
             continue
-        width=.32 if order[i-1] in ("VIN","TX5","RX5","5V","XF","XD","X5") and max(abs(u-x),abs(v-y))>=4*scale else .2
+        width=.32 if order[i-1] in ("VIN","TX5","RX5","RAW","XF","XD","X5") and max(abs(u-x),abs(v-y))>=4*scale else .2
         if side=='sensor':width=.15
         points=sorted((a,b) for a,b in nodes[i,z] if (a-x)*(v-y)==(b-y)*(u-x)
                       and min(x,u)<=a<=max(x,u) and min(y,v)<=b<=max(y,v))

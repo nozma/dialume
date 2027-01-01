@@ -1,10 +1,10 @@
 # 試作 1 組の少量調達
 
-左 1F、右 1F-P3、共通センサー基板 1C を対象とする。[必要数](../hardware/prototype-bom.csv)と[概算](../hardware/prototype-cost.csv)を照合するための資料。価格は商品ページに表示された参考額で、送料・輸入費用は含まない。在庫数は変わるため、必要数を同時に確保できるか再確認する。日本向け通販には海外発送を含む。販売ページでの取り扱いと設計への適合は別に判定する。
+左右主基板 1G、共通センサー基板 1C を対象とする。[必要数](../hardware/prototype-bom.csv)と[概算](../hardware/prototype-cost.csv)を照合するための資料。価格は商品ページに表示された参考額で、送料・輸入費用は含まない。在庫数は変わるため、必要数を同時に確保できるか再確認する。日本向け通販には海外発送を含む。販売ページでの取り扱いと設計への適合は別に判定する。
 
 ## 発注前に優先する確認
 
-1. RP2040 モジュールの 5 V 経路と表示器の外部入力条件を確定する。型番や商品写真のみで逆流防止を判断しない。[給電の判定](power.md)までは JP1・JP2 開放、右 R20 未実装を維持する。
+1. [DEV-18288 の回路とパッド配置](power.md)に対応した主基板を使用する。裸基板の試作と表示器への給電を分ける。初回は JP1・JP2 開放、右 R20 未実装。
 2. PMW3610 と専用レンズを各 2 個、J2 を 4 個確保できるか確認する。FFC は全長と接点面が未確定。現物のコネクタと補強板で経路を再現し、無給電で全線を照合する。
 3. GLP3 の軸、キャップの裾、J3 の自然嵌合高さを試験片で確認する。商品のシリーズ名だけでフットプリントの一致を判定しない。
 
@@ -12,8 +12,9 @@
 
 | 部品・必要数 | 調達先と販売単位 | 選定条件 |
 |---|---|---|
-| RP2040 Pro Micro 16 MB ×2 | [電子工作ステーション](https://electronicwork.shop/items/6a683812700833161eb2bcff) 1 枚 900 円、注文表示あり。2 枚の同一版は未確認 | 33 × 18 mm。ヘッダー未実装で両側 13 穴、列間 15.24 mm、端子順、VBUS と 15 番の関係を照合。GP19 は使わない |
-| 13P コンスルー ×4 | [遊舎工房](https://shop.yushakobo.jp/products/31) 1 本単位。13P 選択時の価格と在庫は再確認 | XB-3-2.5-13P、高さ 2.5 mm。[MAC8 適合条件](https://www.mac8sdk.co.jp/uploads/entry_meta/file_value/1117/mac8_2022r103_jp-xb.pdf)は接触側の仕上径 0.80～0.90 mm、厚さ 0.8～1.6 mm。主基板は指定 Ø0.85 mm で納品後に検査 |
+| SparkFun Pro Micro RP2040 16 MB ×2 | [スイッチサイエンス](https://www.switch-science.com/products/7441) 1 枚 2,332 円、確認時は在庫 1 枚。[DigiKey](https://www.digikey.jp/ja/products/detail/sparkfun-electronics/18288/15216111) は 1 枚から税込換算約 2,081 円、在庫表示あり | **DEV-18288**。左右とも 12 極×2 列、側面の + が RAW。[公式回路図 v11](https://cdn.sparkfun.com/assets/4/a/6/d/6/SparkFun_Pro_Micro_RP2040_Schematic.pdf)を照合。裏の USB パッドは配線しない |
+| 12P コンスルー ×4 | [遊舎工房](https://shop.yushakobo.jp/products/31) 1 本単位。12P 高さ 2.5 mm 選択時の価格と在庫を再確認 | XB-3-2.5-12P を 1 枚 2 本。[MAC8 適合条件](https://www.mac8sdk.co.jp/uploads/entry_meta/file_value/1117/mac8_2022r103_jp-xb.pdf)は接触側の仕上径 0.80～0.90 mm、厚さ 0.8～1.6 mm。主基板は指定 Ø0.85 mm で納品後に検査 |
+| Qwiic ケーブル ×2 | 秋月 [115885、SH 相当 4 極 150 mm](https://akizukidenshi.com/catalog/g/g115885/) 1 本 120 円、在庫表示あり。片端圧着済み。各主基板の [J4 に合わせて加工](mcu-fit.md) | 端子順を照合し、SparkFun J2 の 1 GND、3 SDA/GP16、4 SCL/GP17 のみを主基板 J4 の 1、2、3 に結線。**2 番 3V3 は一本だけ独立に絶縁**。主基板 J2 はセンサー用で別規格。被覆色に頼らず、組付け時に無理なく抜ける長さを確認 |
 | XIAO 1.47″ IPS nRF52840 Plus ×1 | [スイッチサイエンス](https://www.switch-science.com/products/11439) 1 台 3,721 円、在庫表示あり | 100004242。ESP32 版の端子は転用しない。表示器側 USB 使用前は全電源を外して J3 を切り離す |
 | J3 ヘッダー・ソケット各 6 極 | 秋月の [6604P-40G-121](https://akizukidenshi.com/catalog/g/g101382/) 230 円と [6604S-40](https://akizukidenshi.com/catalog/g/g101591/) 150 円。各 40 極を 1 本、両方在庫表示あり | 各 6 極を切り出す。丸ピンの径と向き、端子加工、絶縁板は[表示器の手順](display.md)に従う。余りで嵌合を先に試す |
 | Tadpole D3.0 80A ×12 | [遊舎工房](https://shop.yushakobo.jp/products/12313) 14 個 990 円、在庫表示あり | 1 袋で左右各 6 個と予備 2 個。径と硬度をそろえる |
@@ -51,3 +52,7 @@
 主基板のセンサー用 IC は [TLV75518PDBVR](https://www.digikey.jp/en/products/detail/texas-instruments/TLV75518PDBVR/9356529)、[TPS22918DBVR](https://www.digikey.jp/en/products/detail/texas-instruments/TPS22918DBVR/5994601)、[SN74AXC4T245PWR](https://www.digikey.jp/en/products/detail/texas-instruments/SN74AXC4T245PWR/10060449) を各 2 個。右の表示には [TXU0101DBVR](https://www.digikey.jp/en/products/detail/texas-instruments/TXU0101DBVR/17748414) 2 個と [SN74LVC1G08DBVR](https://www.digikey.jp/en/products/detail/texas-instruments/SN74LVC1G08DBVR/385718) 1 個。販売例につき、カットテープの最小数と型番末尾、実装面、在庫の再照合が必要。
 
 購入前に [BOM](../hardware/prototype-bom.csv) の未実装指定と端子数を照合する。1N4148 は右 D92 を含め 41 本。右 U7～U11 を実装し、給電経路の R20 は未実装とする。
+
+## 5 V 昇降圧を追加する場合の参考費用
+
+現行 1G の実装部品表には含めない。[秋月 AE-XC9306-5V0](https://akizukidenshi.com/catalog/g/g115775/) は 1 個 600 円、在庫表示あり。[寸法と回路](https://akizukidenshi.com/goodsaffix/AE-XC9306-5V0.pdf)から、8.5 × 7.6 mm に配線・固定・絶縁の余裕を加えた空間が必要。入力 2.5～5.5 V、出力 4.8～5.3 V。U7 と U8 の保護を維持し、[電流の増加](power.md#昇降圧を追加する場合)を検証する。基板の変更費と保持部品費は別に見積もる。

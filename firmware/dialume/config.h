@@ -19,9 +19,8 @@
 // R3-C2 is empty on both halves. Right has the identification diode.
 #define SPLIT_HAND_MATRIX_GRID GP5, GP28
 #define MATRIX_MASKED
-#ifdef DIALUME_LINK_PROBE
-#    ifdef DIALUME_RIGHT_BENCH
-#        error "Split link probe must never be combined with the powered bench build"
-#    endif
-#    define SPLIT_TRANSACTION_IDS_USER DIAL_USB_STATUS
+#if defined(DIALUME_LINK_PROBE) + defined(DIALUME_RIGHT_BENCH) + defined(DIALUME_SPLIT_BENCH) > 1
+#    error "Select only one Dialume evaluation mode"
 #endif
+// Keep the RPC slots and split shared-memory layout identical during updates.
+#define SPLIT_TRANSACTION_IDS_USER DIAL_USB_STATUS

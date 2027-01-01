@@ -1,11 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
 <g font-family="sans-serif" text-anchor="middle">
-<text x="105" y="13" fill="#173546" font-size="5">DIALUME    /    RIGHT    /    REV 1F-P3</text>
+<text x="105" y="13" fill="#173546" font-size="5">DIALUME    /    RIGHT    /    REV 1G</text>
 <text x="105" y="21" fill="#173546" font-size="3">A4   •   100%   •   USB edge up   •   fit check only   •   vias omitted</text>
 <text x="105" y="30" fill="#173546" font-size="3.5">F.Cu    /    KEY SIDE    /    R20 UNPOPULATED</text>
 <polygon points="43.0,34 167.0,34 167.0,118 135.0,118 135.0,90 105.0,90 105.0,91.575 103.0103,91.6728 101.03970000000001,91.9651 99.1072,92.4491 97.2315,93.1202 95.4306,93.97200000000001 93.7219,94.9962 92.12180000000001,96.18289999999999 90.6457,97.5207 89.30789999999999,98.9968 88.1212,100.5969 87.09700000000001,102.3056 86.2452,104.1065 85.5741,105.9822 85.0901,107.9147 84.7978,109.8853 84.7,111.875 84.7,118 43.0,118 43.0,64.15 39.849999999999994,61 39.849999999999994,34 43.0,34" fill="#f3f8f8" stroke="#173546" stroke-width=".16"/>
-<circle cx="105.495" cy="37.879999999999995" r="0.425" fill="white" stroke="#b44219" stroke-width=".16"/>
-<circle cx="105.495" cy="40.42" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
+<circle cx="105.495" cy="40.42" r="0.425" fill="white" stroke="#b44219" stroke-width=".16"/>
 <circle cx="105.495" cy="42.959999999999994" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="105.495" cy="45.5" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="105.495" cy="48.04" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
@@ -17,7 +16,6 @@
 <circle cx="105.495" cy="63.28" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="105.495" cy="65.82" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="105.495" cy="68.36" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
-<circle cx="90.255" cy="37.879999999999995" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="90.255" cy="40.42" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="90.255" cy="42.959999999999994" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="90.255" cy="45.5" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
@@ -30,6 +28,9 @@
 <circle cx="90.255" cy="63.28" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="90.255" cy="65.82" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="90.255" cy="68.36" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
+<circle cx="108.125" cy="72.0" r="0.425" fill="white" stroke="#b44219" stroke-width=".16"/>
+<circle cx="110.665" cy="72.0" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
+<circle cx="113.205" cy="72.0" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="65.2" cy="35.625" r="0.75" fill="white" stroke="#816457" stroke-width=".16"/>
 <circle cx="65.2" cy="42.625" r="0.75" fill="white" stroke="#816457" stroke-width=".16"/>
 <circle cx="61.730000000000004" cy="69.5" r="0.5" fill="white" stroke="#167672" stroke-width=".16"/>
@@ -330,10 +331,9 @@
 <text x="35.0" y="39.18" fill="#b44219" font-size="2">J3 / 1</text>
 <text x="105" y="150" fill="#173546" font-size="3.5">B.Cu    /    UNDERSIDE    /    J1, J2, U1</text>
 <polygon points="167.0,154 43.0,154 43.0,238 75.0,238 75.0,210 105.0,210 105.0,211.575 106.9897,211.6728 108.96029999999999,211.9651 110.8928,212.4491 112.7685,213.1202 114.5694,213.972 116.2781,214.9962 117.87819999999999,216.1829 119.3543,217.5207 120.69210000000001,218.9968 121.8788,220.5969 122.90299999999999,222.3056 123.7548,224.10649999999998 124.4259,225.9822 124.9099,227.91469999999998 125.2022,229.8853 125.3,231.875 125.3,238 167.0,238 167.0,184.15 170.15,181 170.15,154 167.0,154" fill="#f3f8f8" stroke="#173546" stroke-width=".16"/>
-<rect x="103.125" y="156.62" width="18" height="33" fill="none" stroke="#8297a7" stroke-width=".14"/>
+<rect x="103.235" y="156.61" width="17.78" height="33.02" fill="none" stroke="#8297a7" stroke-width=".14"/>
 <text x="112.125" y="173.12" fill="#173546" font-size="2">U1</text>
-<circle cx="104.505" cy="157.88" r="0.425" fill="white" stroke="#b44219" stroke-width=".16"/>
-<circle cx="104.505" cy="160.42000000000002" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
+<circle cx="104.505" cy="160.42000000000002" r="0.425" fill="white" stroke="#b44219" stroke-width=".16"/>
 <circle cx="104.505" cy="162.96" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="104.505" cy="165.5" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="104.505" cy="168.04" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
@@ -345,7 +345,6 @@
 <circle cx="104.505" cy="183.28" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="104.505" cy="185.82" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="104.505" cy="188.36" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
-<circle cx="119.745" cy="157.88" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="119.745" cy="160.42000000000002" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="119.745" cy="162.96" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="119.745" cy="165.5" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
@@ -358,6 +357,9 @@
 <circle cx="119.745" cy="183.28" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="119.745" cy="185.82" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <circle cx="119.745" cy="188.36" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
+<circle cx="101.875" cy="192.0" r="0.425" fill="white" stroke="#b44219" stroke-width=".16"/>
+<circle cx="99.335" cy="192.0" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
+<circle cx="96.795" cy="192.0" r="0.425" fill="white" stroke="#167672" stroke-width=".16"/>
 <rect x="141.5" y="153.9" width="6.6" height="13" fill="none" stroke="#8297a7" stroke-width=".14"/>
 <rect x="142.05" y="151.85" width="5.5" height="2.5" fill="none" stroke="#8297a7" stroke-width=".14"/>
 <rect x="146.8" y="163.625" width="2.5" height="1.2" fill="#167672" stroke="none" stroke-width=".14"/>
@@ -578,7 +580,7 @@
 <circle cx="147.6" cy="184.4" r="2" fill="none" stroke="#b44219" stroke-width=".15"/>
 <circle cx="147.6" cy="184.4" r="1.15" fill="white" stroke="#816457" stroke-width=".16"/>
 <text x="175.0" y="159.18" fill="#b44219" font-size="2">J3 / 1</text>
-<text x="105" y="124" fill="#b44219" font-size="2.9">Orange: J3 pin 1 (X5), U1 pin 1 (GP10), D92 cathode (R3) and R20 pads.</text>
+<text x="105" y="124" fill="#b44219" font-size="2.9">Orange: J3 pin 1 (X5), U1 pad 2 (GP0), J4 pin 1 (GND), D92 cathode (R3) and R20 pads.</text>
 <text x="105" y="131" fill="#173546" font-size="3">J3 from top: X5 / GND / X3 / GND / XRX / XTX.   Leave R20 out and JP1, JP2 open.</text>
 <text x="105" y="138" fill="#173546" font-size="3">Turn the board left to right to compare both faces. Check J1 on the underside.</text>
 <text x="105" y="247" fill="#b44219" font-size="3">J2 pin 1 = 1.8 V only   •   X3 is separate from main 3V3   •   Do not power up.</text>

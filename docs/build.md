@@ -2,7 +2,7 @@
 
 [FFC の閉じ方とレンズ位置の確認](closure.md)。環境構築後、`work/env/bin/python scripts/lm18.py` でレンズの座標・包絡・基板開口を検査。機構の全姿勢検査は `DIALUME_CLOSURE=1 DIALUME_THUMB=1 work/env/bin/python scripts/mechanics.py` で実行する。左右それぞれ `closure poses OK 67` と `cover descent OK 51` と表示され、正常終了することを確認する。
 
-KiCad 10.0.9、C++17、Python 3.11 で検証。以下は POSIX シェル用。リポジトリ直下で実行する。生成コマンドは同名の設計ファイルを置換するため、手修正のある場合は作業用コピーを使う。KiCad 編集前は左右と子基板のプロジェクトを別々に開き、GND ゾーンを再充填する。
+KiCad 10.0.9、C++17、Python 3.11 で検証。以下は POSIX シェル用。リポジトリ直下で実行する。生成コマンドは同名の設計ファイルを置換するため、手修正のある場合は作業用コピーを使う。マイコンは各主基板の U1 に割り当て済みの `DEV-18288` を使用する。ライブラリ内の未使用フットプリントに置換しない。KiCad 編集前は左右と子基板のプロジェクトを別々に開き、GND ゾーンを再充填する。
 
 ## 基板・機構
 
@@ -52,7 +52,9 @@ cp -R firmware/dialume work/qmk/keyboards/
 python3 scripts/review.py work/qmk/.build/dialume_vial.uf2
 ```
 
-同一 UF2 を両側に使う。USB 列挙でマスターを判定し、左右は GP5/GP28 の空き交点で判別し、センサー・画面の初期化前に GP3 の外付け抵抗で照合する。右だけ D92 を付け、行列マスクでキー入力から除外する。GP19 を左右判定や電源制御に使わない。フラッシュ容量 16 MB 設定と実装チップ・ブートローダの適合は実機で確認する。試作用 VID/PID と Vial UID は配布前に重複と利用条件の確認が必要。
+標準版は同じ UF2 を両側に使う。右単体評価版は右のみ。USB 列挙でマスターを判定し、左右は GP5/GP28 の空き交点で判別し、センサー・画面の初期化前に GP3 の外付け抵抗で照合する。右だけ D92 を付け、行列マスクでキー入力から除外する。GP19 を左右判定や電源制御に使わない。フラッシュ容量 16 MB 設定と実装チップ・ブートローダの適合は実機で確認する。試作用 VID/PID と Vial UID は配布前に重複と利用条件の確認が必要。
+
+[各ビルドの用途とキー操作](firmware.md) を参照。診断は `DIALUME_LINK_PROBE=yes`、右単体評価は `DIALUME_RIGHT_BENCH=yes`、左右評価は `DIALUME_SPLIT_BENCH=yes` のうち一つのみを make に追加する。設定ごとに独立した作業ツリーを使い、同名の UF2 を取り違えない。実機用の標準ビルドではどれも指定しない。
 
 既定配列は QWERTY、左親指の MO(1) で数字・矢印・マウスボタン。両球ともポインター、Vial の解除は Q と P。PMW3610 は専用の pmw3610.c を使用。センサー、UART、感度、通信断、右単体の給電条件は test_sensor.py で模擬検査する。D92 と GP3 が一致しない場合、GP3 の外付け抵抗が開放の場合、サスペンド・復帰も検査する。[試験範囲](review.md) を参照。 test_touch.py は touch.ino の setup・loop と hand.c を模擬 UART で接続する。標準版と通信診断版に表示給電の許可はない。
 
@@ -72,7 +74,7 @@ arduino-cli compile --fqbn Seeeduino:nrf52:xiaonRF52840Plus firmware/touch
 
 ```sh
 python scripts/optical_view.py
-python scripts/appearance.py ramp mount wiring touch angle top jack ports battery
+python scripts/appearance.py ramp mount wiring touch angle top jack ports battery mcu
 python scripts/makehtml.py
 ```
 
@@ -87,6 +89,7 @@ python scripts/makehtml.py
 python scripts/display_budget.py
 python scripts/test_power_budget.py
 python scripts/test_link_probe.py
+python scripts/test_boot_chord.py
 python scripts/ball_trial.py
 python scripts/shim_check.py
 python scripts/trial_view.py
@@ -96,4 +99,4 @@ python scripts/check_fab.py
 python scripts/check_docs.py
 ```
 
-[通信診断版](display.md#左-usb-状態の診断) はファームウェアのコピー後、Vial-QMK ルートで `make SKIP_VERSION=yes SKIP_GIT=yes DIALUME_LINK_PROBE=yes dialume:vial`。右単体評価版だけは `make SKIP_VERSION=yes SKIP_GIT=yes EXTRAFLAGS=-DDIALUME_RIGHT_BENCH dialume:vial`。いずれも標準版と同じ出力名になるため、版ごとに独立した作業コピーを用意する。混在禁止。バイナリの共有・書き込みはこの検査に含めない。
+[通信診断](display.md#左-usb-状態の診断) は左右に同じ診断版を使う。実際の電源許可は [電源評価](power.md) に従う。

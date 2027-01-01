@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="1140" viewBox="0 0 920 1140">
 <rect width="920" height="1140" fill="#f6f8f8"/>
 <g font-family="sans-serif" fill="#183646">
-<text x="40" y="56" font-size="32" text-anchor="start" fill="#183646">DIALUME    /    RIGHT 1F-P3</text>
+<text x="40" y="56" font-size="32" text-anchor="start" fill="#183646">DIALUME    /    RIGHT 1G</text>
 <text x="40" y="94" font-size="20" text-anchor="start" fill="#183646">Display circuit    •    component side    •    USB edge up    •    not to scale</text>
 <rect x="40" y="144" width="423" height="944" rx="12" fill="#113d46"/>
 <text x="62" y="178" font-size="18" text-anchor="start" fill="#def4f4">F.Cu    /    J3 + U7 to U11</text>

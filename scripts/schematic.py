@@ -12,7 +12,7 @@ def draw(side):
     root=e.uid('root')
     folder=e.root/'hardware'/side
     parts=[p for p in e.components(side) if not p.ref.startswith('H')]
-    revision='1F-P3 - XIAO REVIEW' if side=='right' else '1F - J1 BACK' if side=='left' else '1C - PROTOTYPE'
+    revision='1G - DEV-18288' if side!='sensor' else '1C - PROTOTYPE'
     prefix=f'(kicad_sch(version 20231120)(generator "dialume")(uuid "{root}")(paper "A2")(title_block(title "Dialume / {side}")(rev "{revision}"))'
     if side!="sensor":prefix=prefix.replace('(paper "A2")','(paper "A1")')
     symbols={}
@@ -21,10 +21,11 @@ def draw(side):
         sheet.append(f'(text "{s}" (exclude_from_sim no)(at {x} {y} 0){fx(h,"(justify left)")}(uuid "{e.uid(s)}"))')
     note(18,17,'DIALUME   /   '+side.upper()+'   /   REV '+revision[:2],3)
     if side=='sensor':
-        note(18,26,'PMW3610 / LM18-LSI  |  1V8 ONLY / left 1F / right 1F  |  verify supply timing and cable orientation before power')
+        note(18,26,'PMW3610 / LM18-LSI  |  1V8 ONLY / left 1G / right 1G  |  verify supply timing and cable orientation before power')
     else:
         note(18,26,'ONE USB ONLY. TRRS: T=DATA, R1=R to L, R2=L to R, S=GND. Power off to connect. JP1/JP2 open for test.',1.6)
         note(18,36,'01    RP2040  /  LINK  /  SENSOR')
+        note(18,147,'DEV-18288    U1 pads 2-13: J3.12-1   /   15-26: J4.1-12.   Dialume J4: Qwiic GND / GP16 / GP17, insulate 3V3.',1.6)
         note(18,159,'02    SWITCH MATRIX   /   COL2ROW   /   DIODE K TO ROW')
         note(18,380,'03    J1 BACK / ENCODER PUSH SWITCHES' if side=='left' else '03    J1 BACK / XIAO / R20 OPEN - NO USB ON DISPLAY / J3: TP7 TP8 TP13 TP14 TP15 TP16')
         note(18,434,'04    SENSOR POWER AND LEVEL SHIFT  /  BOTTOM  /  1V8 ONLY')
@@ -76,10 +77,10 @@ def draw(side):
             dx=(width+5.08)*sign
             dy=(half-1-2*(j%half))*2.54
             kind='passive'
-            if ref=='U1' and n and side!='sensor':
+            if ref in ('U1','J4') and n and side!='sensor':
                 if n in ['R0','R1','R2','R3','SCLK','CS','DIR','OE_N','DTX','XREQ','XARM']:kind='output'
                 elif n in ('SDIO','LINK'):kind='bidirectional'
-                elif n not in ('GND','5V','3V3'):kind='input'
+                elif n not in ('GND','RAW','3V3'):kind='input'
             pins.append(f'(pin {kind} line (at {dx} {dy} {0 if sign<0 else 180})(length 5.08)(name "{label}"{fx()})(number "{num}"{fx()}))')
             at=f'{x+dx:.3f} {y-dy:.3f}'
             u=e.uid(ref+'-'+num)

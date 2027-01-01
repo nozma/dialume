@@ -11,7 +11,7 @@
 @media(max-width:460px){#shellControls{flex-wrap:wrap;gap:4px;font-size:12px}#shellControls input[type=range]{width:75px}#shellControls button{padding:4px 6px}}
 #shellControls[hidden]{display:none}
 </style>
-<header><div><strong>Dialume</strong><small>左平板 1E.4・右平板 1E.6・右カバー 1E.6　左基板 1F・右基板 1F-P3　右幅147.25 mm　XIAO nRF52840　/　仮採用・検討用　　左 31.3 / 右 35.0 mm　/　PMW3610　/　16 × 24 mm</small></div><nav id="views"></nav></header>
+<header><div><strong>Dialume</strong><small>左平板 1E.4・右平板 1E.6・右カバー 1E.6　左右主基板 1G・SparkFun DEV-18288　右幅147.25 mm　XIAO nRF52840　/　仮採用・検討用　　左 31.3 / 右 35.0 mm　/　PMW3610　/　16 × 24 mm</small></div><nav id="views"></nav></header>
 <main><canvas></canvas><div id="hint">読み込み中…</div><aside><button id="out">−</button><button id="plus">＋</button><button id="reset">全体に戻す</button></aside></main>
 <article><div id="layers">
 <div id="shellControls" hidden>
@@ -105,7 +105,7 @@ const uniform=x=>g.getUniformLocation(p,x);
 function upload(i,loc){const a=doc.accessors[i],v=doc.bufferViews[a.bufferView],q=offset+v.byteOffset;g.bindBuffer(v.target,g.createBuffer());g.bufferData(v.target,data.subarray(q,q+v.byteLength),g.STATIC_DRAW);if(loc>=0){g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,3,g.FLOAT,false,0,0)}return a.count}
 const models=doc.nodes.map(node=>{let [side,group]=node.name.split('_'),m=doc.meshes[node.mesh].primitives[0],vao=g.createVertexArray();g.bindVertexArray(vao);upload(m.attributes.POSITION,0);upload(m.attributes.NORMAL,1);let count=upload(m.indices,-1);return {side,group,count,vao,rgb:doc.materials[m.material].pbrMetallicRoughness.baseColorFactor.slice(0,3)}});
 let yaw,pitch,size,center,dx,dy,side;
-const layers={Spacer:'黄銅スペーサー・ねじ',Leads:'液晶の丸ピン',Socket:'J3 ソケット',Seat:'J3 絶縁板（仮 0.55 mm）',Retainer:'液晶の支持座・絶縁材',RetainerScrews:'液晶の黄銅柱・ねじ',Display:'XIAO',Battery:'電池コネクタ（全厚12.6 mm想定）',Caps:'キーキャップ・ノブ',Ball:'ボール',Cover:'上カバー',Plate:'プレート・Tadpole',Electronics:'主基板・スイッチ',Upper:'上段ベアリング',Holder:'下段ベアリング・軸',Sensor:'子基板・レンズ',Supply:'1.8 V電源・信号変換',Flex:'FFC',Pins:'スイッチ脚・ダイオード',Base:'底ケース・球受け',Insert:'インサート',Screw:'固定ねじ'};
+const layers={Spacer:'黄銅スペーサー・ねじ',Leads:'液晶の丸ピン',Socket:'J3 ソケット',Seat:'J3 絶縁板（仮 0.55 mm）',Retainer:'液晶の支持座・絶縁材',RetainerScrews:'液晶の黄銅柱・ねじ',Display:'XIAO',Battery:'電池コネクタ（全厚12.6 mm想定）',Caps:'キーキャップ・ノブ',Ball:'ボール',Cover:'上カバー',Plate:'プレート・Tadpole',Electronics:'主基板・スイッチ',MCU:'DEV-18288・コンスルー',Insulation:'JP14 絶縁フィルム',Qwiic:'Qwiic・J4',Upper:'上段ベアリング',Holder:'下段ベアリング・軸',Sensor:'子基板・レンズ',Supply:'1.8 V電源・信号変換',Flex:'FFC',Pins:'スイッチ脚・ダイオード',Base:'底ケース・球受け',Insert:'インサート',Screw:'固定ねじ'};
 for(let [k,v] of Object.entries(layers)){let el=document.createElement('label');el.innerHTML='<input type=checkbox id="'+k+'" checked>'+v;$('layers').append(el);$(k).onchange=draw}
 const shell=models.filter(isCase),parts=models.filter(x=>!isCase(x));
 function isCase(x){return x.group==='Cover'||x.group==='Base'}
@@ -178,7 +178,7 @@ function draw(){
   g.depthMask(true);
   g.depthFunc(g.LESS);
 }
-const presets=['俯瞰','上面','手前','背面','底面','左の内部','右の内部','カバー裏','左FFC','右FFC','タッチ液晶','右TRRS','一体型カバー','液晶の固定','液晶の接続','右プレート裏','左右TRRS','画面下の隙間','画面下のプレート','スペーサー位置','スペーサー側面','M2 ねじ裏面','左右プレート','液晶横のTadpole','電池コネクタ'];
+const presets=['俯瞰','上面','手前','背面','底面','左の内部','右の内部','カバー裏','左FFC','右FFC','タッチ液晶','右TRRS','一体型カバー','液晶の固定','液晶の接続','右プレート裏','左右TRRS','画面下の隙間','画面下のプレート','スペーサー位置','スペーサー側面','M2 ねじ裏面','左右プレート','液晶横のTadpole','電池コネクタ','左マイコン','右マイコン','JP14 と脚'];
 function preset(i){
   const wiring=i===8||i===9, left=i===5||i===8;
   side=i<5||i===7?'':left?'left':'right';
@@ -204,8 +204,16 @@ function preset(i){
   }
   $('Battery').checked=$('Display').checked;
   if(i===24){yaw=-1.40;pitch=.23;center=[24,4,-12];size=32;for(let k in layers)$(k).checked=['Battery','Electronics','Spacer','Retainer'].includes(k)}
+  if(i>=25){
+    side=i===25?'left':'right';
+    yaw=i===27?0:Math.PI;pitch=i===27?1.25:-1.35;
+    center=i===27?[72.875,-4,-41]:[i===25?-94.25:72.875,-6,-19];
+    size=i===27?30:82;
+    const show=i===27?['MCU','Insulation','Pins']:['MCU','Insulation','Electronics','Pins','Qwiic'];
+    for(let k in layers)$(k).checked=show.includes(k);
+  }
   document.querySelectorAll('nav button').forEach((v,j)=>v.classList.toggle('on',i===j));
-  $('hint').textContent=i===24?'橙はガラスから全厚12.6 mmを見込んだ電池コネクタの仮形状。基板まで1.225 mm、周辺部品まで最小0.70 mm。プレートとXIAO本体は非表示。':i===23?'液晶横の 2 点は独立した形状。端子用の長穴と画面下の面は維持。':i===22?'取付穴は片側 6 点、直径 3 mm。各タブの先端は R1.5、標準の付け根は R2.5。':i===21?'基板裏から M2×3 なべねじを締結。ケースに入れる前に作業します。':i===19?'プレートを外した表示。A・B の黄銅スペーサーと上側の M2×3 低頭ねじ。':i===20?'右基板 1F-P3 とプレートの間は 3.50 mm。黄銅は識別色で表示。':i===17?'主基板と表示基板の間隔は8.80 mm。裏面部品は公開基板データを参照した仮形状。':i===18?'中央に別体の支持座用の穴 2 個、手前に液晶用の貫通穴 2 個。奥の切り欠きは USB と TP4〜6 用。':i===16?'奥側から見た左右の TRRS。どちらも基板裏に実装。抜き差しは両側とも無給電で。':i===15?'左右とも厚さ 1.50 mm の平板。中央の支持座は着脱式。画面の下を面でつなぎ、Tadpole の位置を維持。':i===14?'上は 6604P-40G-121、下は 6604S-40。薄緑の絶縁板は 0.55 mm の例。実際は板間距離から自然に嵌合した高さを引いて決めます。プレートは非表示。':i===13?'液晶をプレートに固定。手前は黄銅柱 3.5 mm、中央は別体の樹脂座。XIAO を非表示にすると支持部が見えます。':i===12?'ガラスは中立で 0.275 mm 突出、周囲は片側 1.00 mm。画面の周囲と右上カバーは一体成形。':i===11?'右側を背面から表示。TRRSは主基板の裏面。プラグの想定外径は10 mm以内。':i===10?'右TRRSは基板裏・奥向き。「液晶の固定」で支持部を確認できます。表示は仮画像。':wiring?(left?'左 SW12':'右 SW14')+' は3ピンMX。橙がFFC、灰色が端子・ダイオードの仮形状。':i===7?'金色が熱圧入インサート。表示を外すと止まり穴が見えます。':side?'「下段ベアリング・軸」を外すと一体化した溝が見えます':'左 Ø25 mm　/　右 Ø34 mm';
+  $('hint').textContent=i===27?'右 SW2 の下に JP14。緑の絶縁フィルムを非表示にすると、USB パッドが見えます。隙間は実測してください。':i>=25?'基板裏。青のボタンが BOOT、黒が RESET。Qwiic は GND・GP16・GP17 のみ。線色と経路は例。':i===24?'橙はガラスから全厚12.6 mmを見込んだ電池コネクタの仮形状。基板まで1.225 mm、周辺部品まで最小0.70 mm。プレートとXIAO本体は非表示。':i===23?'液晶横の 2 点は独立した形状。端子用の長穴と画面下の面は維持。':i===22?'取付穴は片側 6 点、直径 3 mm。各タブの先端は R1.5、標準の付け根は R2.5。':i===21?'基板裏から M2×3 なべねじを締結。ケースに入れる前に作業します。':i===19?'プレートを外した表示。A・B の黄銅スペーサーと上側の M2×3 低頭ねじ。':i===20?'右基板 1G とプレートの間は 3.50 mm。黄銅は識別色で表示。':i===17?'主基板と表示基板の間隔は8.80 mm。裏面部品は公開基板データを参照した仮形状。':i===18?'中央に別体の支持座用の穴 2 個、手前に液晶用の貫通穴 2 個。奥の切り欠きは USB と TP4〜6 用。':i===16?'奥側から見た左右の TRRS。どちらも基板裏に実装。抜き差しは両側とも無給電で。':i===15?'左右とも厚さ 1.50 mm の平板。中央の支持座は着脱式。画面の下を面でつなぎ、Tadpole の位置を維持。':i===14?'上は 6604P-40G-121、下は 6604S-40。薄緑の絶縁板は 0.55 mm の例。実際は板間距離から自然に嵌合した高さを引いて決めます。プレートは非表示。':i===13?'液晶をプレートに固定。手前は黄銅柱 3.5 mm、中央は別体の樹脂座。XIAO を非表示にすると支持部が見えます。':i===12?'ガラスは中立で 0.275 mm 突出、周囲は片側 1.00 mm。画面の周囲と右上カバーは一体成形。':i===11?'右側を背面から表示。TRRSは主基板の裏面。プラグの想定外径は10 mm以内。':i===10?'右TRRSは基板裏・奥向き。「液晶の固定」で支持部を確認できます。表示は仮画像。':wiring?(left?'左 SW12':'右 SW14')+' は3ピンMX。橙がFFC、灰色が端子・ダイオードの仮形状。':i===7?'金色が熱圧入インサート。表示を外すと止まり穴が見えます。':side?'「下段ベアリング・軸」を外すと一体化した溝が見えます':'左 Ø25 mm　/　右 Ø34 mm';
   draw()
 }
 presets.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>preset(i);$('views').append(b)});

@@ -8,7 +8,7 @@ with (board/'parts.csv').open() as f:
 nets = {ref:dict(v.split(':') for v in r['Pin_Net'].split()) for ref,r in rows.items()}
 for ref,expected in {
     'J1':{'T':'DATA','R1':'TX5','R2':'RX5','S':'GND'},
-    'U1':{6:'XREQ',7:'XARM',12:'DTX',13:'DRX',15:'5V',18:'3V3',25:'LINK'},
+    'U1':{6:'XREQ',7:'XARM',12:'DTX',13:'DRX',15:'RAW',18:'3V3',25:'LINK'},
     'U7':{1:'XF',2:'GND',3:'XON',5:'XIL',6:'XD'},
     'U8':{1:'XD',2:'GND',3:'X5',5:'GND',6:'X5'},
     'U9':{1:'3V3',2:'GND',3:'DTX',4:'XRX',5:'X3',6:'X3'},
@@ -18,7 +18,7 @@ for ref,expected in {
     'R25':{1:'DRX',2:'3V3'},'R26':{1:'XRX',2:'X3'},
     'R27':{1:'XARM',2:'GND'},'R28':{1:'XREQ',2:'GND'},'R29':{1:'X3',2:'GND'},
     **{'C'+str(i):{1:v,2:'GND'} for i,v in enumerate(('X3','3V3','3V3','X3','3V3'),24)},
-    'R20':{1:'5V',2:'XF'},'R21':{1:'XON',2:'GND'},'R22':{1:'XIL',2:'GND'},
+    'R20':{1:'RAW',2:'XF'},'R21':{1:'XON',2:'GND'},'R22':{1:'XIL',2:'GND'},
     'J3':{1:'X5',2:'GND',3:'X3',4:'GND',5:'XRX',6:'XTX'}
 }.items():
     for pin,n in expected.items():
@@ -42,7 +42,7 @@ for file,items in {'dialume/config.h':['UART_TX_PIN GP8','UART_RX_PIN GP9','UART
 assert all(nets['U1'][str(i)]==value for i,value in [(4,'GND'),(5,'GND'),(16,'GND')])
 panel=json.loads((base/'layout/dialume.json').read_text())['right']['display']
 electrical=json.loads((base/'hardware/design.json').read_text())['display']
-assert panel['revision']=='1F-P3'
+assert panel['revision']=='1G'
 # Seeed carrier coordinates: X=103.50, origin (92.50,115.00).
 c=electrical['contact']
 assert c['type']=='6604P-40G-121' and c['socket']=='6604S-40' and c['pads']==[7,8,13,14,15,16]
@@ -73,7 +73,7 @@ print('J3, power branch, serial direction and default isolation checks passed')
 svg=['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 475" width="900" height="475">
 <rect width="900" height="475" fill="#edf3f3"/>
 <g font-family="sans-serif" fill="#173043">
-<text x="36" y="44" font-size="24" font-weight="bold">Dialume  /  Rev.1F-P3  •     J3    /    6604P-40G-121 + 6604S-40    /    1 × 6</text>
+<text x="36" y="44" font-size="24" font-weight="bold">Dialume  /  Rev.1G  •     J3    /    6604P-40G-121 + 6604S-40    /    1 × 6</text>
 <text x="36" y="74" font-size="16">Rear / USB edge up. View from the screen side through the board. Pin map only.</text>
 <rect x="35" y="104" width="238" height="300" rx="14" fill="#182e3f"/>
 <rect x="590" y="104" width="275" height="300" rx="14" fill="#19423f"/>

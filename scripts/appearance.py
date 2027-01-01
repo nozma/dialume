@@ -11,7 +11,7 @@ mi.set_variant('llvm_ad_rgb')
 T=mi.ScalarTransform4f
 out=root/'work'/'views'
 out.mkdir(exist_ok=True,parents=True)
-palette=dict(battery='FF8354',spacer='D9A343',fastener='C1CEDB',case='233444',rail='34495C',plate='7C9199',pcb='135651',cap='F2ECDC',alt='9EBCBD',metal='BAC4CA',gold='E6B461',black='141E29',board='28323B',ball='D26239',screen='091A23',pixel='64F6EA',rubber='D99A4F',floor='E5E9E8')
+palette=dict(spark='B62433',film='9EB453',blue='238BEA',yellow='FFDD28',battery='FF8354',spacer='D9A343',fastener='C1CEDB',case='233444',rail='34495C',plate='7C9199',pcb='135651',cap='F2ECDC',alt='9EBCBD',metal='BAC4CA',gold='E6B461',black='141E29',board='28323B',ball='D26239',screen='091A23',pixel='64F6EA',rubber='D99A4F',floor='E5E9E8')
 def rgb(key):
     return {'type':'rgb','value':[(v/255)**2.2 for v in bytes.fromhex(palette[key])]}
 def rounded_cap():
@@ -150,21 +150,24 @@ def make(side,offset,explode=False):
             put((low_key if low else key).copy(),'alt' if low or x==114.25 else 'cap',
                 x,y,(8.7 if low else 9.35)+(71 if explode else 0))
         if p.ref=='U1':
-            shift=cfg["mcu_y_shift"][side]
-            z=-16 if explode else 0
-            box('black',x,y,z-5.7,18,33,1.6)
-            for a in [-7.62,7.62]:
-                box('board',x+a,y,z-4.1,1.7,32,2.5)
-                for j in range(-6,7):
-                    cyl('gold',x+a,y+2.54*j,z-6.08,.76,.38)
-            box('board',x,22+shift,z-6.9,8,8,1.2)
-            box('board',x,10+shift,z-7,5,5,1.3)
-            for dx in [-5,5]:
-                box('metal',x+dx,12+shift,z-6.7,3,4,1)
-                cyl('black',x+dx,12+shift,z-7.4,1.25,.7)
-            box('metal',x,1.5+shift,z-9.1,9,8,3.4)
-            box('black',x,-2.57+shift,z-8.73,8,.2,2.65)
-            box('rail',x,-2.7+shift,z-7.61,6,.15,.42)
+            from mcu_fit import boxes, wires, j4
+            from shapely.geometry import Point
+            lift=-16 if explode else 0
+            for item,c,u,v,z,w,d,h in boxes(side):
+                group={'Film':'Insulation','Plug':'Qwiic'}.get(item,'MCU')
+                if explode and item=='Plug':continue
+                box(c,u,v,z+lift,w,d,h)
+            group='MCU'
+            for num,n,a,b,w,h,d,label in p.pins:
+                cyl('gold',x+a,y+b,lift-6.08,.76,.38)
+            group='Qwiic'
+            for u,v in j4(side):
+                cyl('gold',u,v,-1.68,.825,.08)
+            if not explode:
+                for c,points,_ in wires(side):
+                    wire=tm.creation.sweep_polygon(Point(0,0).buffer(.4,4),points*[1,-1,1],engine='earcut')
+                    assert wire.is_volume
+                    put(wire,c)
         if p.ref=='J1':
             box('black',x,6,-6.88,6.3,12,5.2)
             cyl('board',x,-.95,-4.35,2.6,2.1,1)
@@ -334,12 +337,16 @@ views['mount']=((-.72,-1,.58),78,1440,1050)
 views['ramp']=((-.88,-1,.47),92,1440,960)
 views['ports']=((0,1,.07),139,1750,550)
 views['jack']=((.18,1,.14),92,1450,680)
+views['mcu']=((0,.10,-.97),92,1400,1040)
 views['touch']=((-.4,-.65,1.4),89,1280,1090)
 for name in sys.argv[1:] or views:
     items3=[]
     meshes=collections.defaultdict(list)
     (direction,span,w,h)=views[name]
-    if name in ('battery','wiring'):make('right',0)
+    if name=='mcu':
+        make('left',-30)
+        make('right',-74)
+    elif name in ('battery','wiring'):make('right',0)
     elif name=='mount':make('right',-10)
     elif name=='ramp':make('right',-8)
     elif name=='jack':make('right',-32)
@@ -352,14 +359,16 @@ for name in sys.argv[1:] or views:
     else:
         make('left',-142)
         make('right',18)
-    if name in ['mount','wiring','battery']:
+    if name in ['mount','wiring','battery','mcu']:
         meshes=collections.defaultdict(list)
         for _,g,c,m in items3:
             show=('Retainer','RetainerScrews','Display','Plate','Spacer','Leads') if name=='mount' else ('Retainer','RetainerScrews','Display','Leads','Plate','Electronics','Spacer')
             if name=='wiring':show=tuple(k for k in show if k!='Plate')
             if 'Leads' in show:show+=('Socket','Seat')
             if name=='battery':show=('Battery','Electronics','Spacer','Retainer')
-            if g in show or g=='Battery':meshes[c].append(m)
+            if name=='mcu':
+                show=('MCU','Insulation','Qwiic')
+            if g in show or (g=='Battery' and name!='mcu'):meshes[c].append(m)
     for items in meshes.values():
         for m in items:
             m.apply_translation([0,cfg['seat_y'],cfg['seat_thickness']-cfg['floor']])
@@ -409,6 +418,7 @@ for name in sys.argv[1:] or views:
     if name=='ramp':target=np.array([0,-36,13])
     if name=='ports':target=np.array([0,-5,4])
     if name=='jack':target=np.array([0,-5,5])
+    if name=='mcu':target=np.array([3,-27,-8])
     if name=='touch':target=np.array([0,-33,9])
     view=T.look_at(origin=target+np.array(direction)*550,target=target,up=[0,1,0] if direction[2] in [1,-1] else [0,0,1])
     scene={'type':'scene','integrator':{'type':'path','max_depth':4},
@@ -416,7 +426,7 @@ for name in sys.argv[1:] or views:
                      'film':{'type':'hdrfilm','width':w,'height':h,'rfilter':{'type':'gaussian'}}},
            'sky':{'type':'constant','radiance':{'type':'rgb','value':[.68,.71,.77]}},
            'key':{'type':'directional','direction':[.45,-.32,-1],'irradiance':{'type':'rgb','value':[1.8,1.68,1.55]}}}
-    if name not in ['bottom','exploded','side','rear','mount','wiring','battery']:meshes['floor'].append(tm.creation.box([3000,3000,1]).apply_translation([0,0,-14.71]))
+    if name not in ['bottom','exploded','side','rear','mount','wiring','battery','mcu']:meshes['floor'].append(tm.creation.box([3000,3000,1]).apply_translation([0,0,-14.71]))
     for k,objects in meshes.items():
         path=out/(k+'.ply')
         tm.util.concatenate(objects).export(path)
@@ -427,6 +437,7 @@ for name in sys.argv[1:] or views:
     if name=='battery':scene['key']['direction']=[1,.35,-.65]
     if name=='wiring':scene['key']['direction']=[1,.35,.3]
     if name=='mount':scene['key']['direction']=[.7,.8,-.65]
+    if name=='mcu':scene['key']['direction']=[.3,-.24,.8]
     pixels=np.array(mi.render(mi.load_dict(scene),spp=10))
     img=Image.fromarray(np.uint8(np.clip(pixels,0,1)**(1/2.2)*255))
     img.save(out/(name+'.png'))

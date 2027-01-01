@@ -36,19 +36,24 @@
     "right_direction": "towards pinky"
   },
   "controller_board": {
-    "supplier": "電子工作ステーション",
-    "model": "RP2040 Pro Micro",
+    "supplier": "SparkFun",
+    "model": "Pro Micro RP2040",
+    "part_number": "DEV-18288",
+    "schematic_revision": "v11",
+    "qwiic": {"GND": "J4.1", "3V3": "NC", "GP16": "J4.2", "GP17": "J4.3"},
     "mcu": "RP2040",
     "flash_mb": 16,
     "board_size_mm": [
-      33,
-      18
+      33.02,
+      17.78
     ],
     "quantity_per_half": 1,
     "mount": {
       "removable": true,
       "header_type": "コンスルー",
-      "pins_per_header": 13,
+      "pins_per_header": 12,
+      "height_mm": 2.5,
+      "drill_mm": 0.85,
       "headers_per_board": 2
     }
   },
@@ -276,7 +281,7 @@
       4.125
     ],
     "display": {
-      "revision": "1F-P3",
+      "revision": "1G",
       "sku": "100004242",
       "power_on": false,
       "module_mm": [

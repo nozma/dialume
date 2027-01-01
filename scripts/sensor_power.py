@@ -33,6 +33,13 @@ def check():
         print(side,'ON ms',round(min(delay),2),round(max(delay),2),
               '1V8 positive traces mm',round(length+child_l,2),'ohm',round(res+child_r,3),
               'CT mm',round(copper(side,'CT')[0],2),'RAW1V8 mm',round(copper(side,'RAW1V8')[0],2))
+        raw = copper(side,'RAW1V8')[1]
+        # TPS22918 88 mOhm at 1.8 V, 200 mA, -40 to +105 C. The
+        # PMW3610 60 mA ramp current is reused as an artificial stress load
+        # AFTER ramp. This does not validate VDD timing or USB inrush.
+        room_mv = 1000 * (low - 1.7) - 60 * (raw + .088 + res + child_r)
+        print(side,'RAW1V8 positive ohm',round(raw,4),
+              'remaining mV for FFC, contacts, return, ripple and extra losses',round(room_mv,2))
     # TI TPS22918 Table 2 (typical tR), not a guaranteed maximum.
     rise_ms=4.485
     assert ranges[0][1]+rise_ms<ranges[1][0]
@@ -40,23 +47,5 @@ def check():
     print('illustrative VDD current step 60 mA, available total resistance at 1.7 V floor',
           round((low-1.7)/.060,3),'ohm before noise allowance')
 
-def display_budget():
-    # Synthetic low-supply corner, not a rating. TP2 already includes the
-    # board-to-board path. Count only the downstream branch here.
-    runs=[copper('right',net) for net in ('XF','XD','X5')]
-    trace=sum(r for _,r in runs)
-    print('X5 branch total copper mm', round(sum(l for l,_ in runs),2),
-          'ohm',round(trace,3))
-    tp2=4.40-.35-.080*(1+.135+.140)
-    # 80 mA is the total remote load, not an additional display allowance.
-    for ma in (20,40,60):
-        estimate=tp2-ma/1000*(.135+.140+trace)
-        print('illustrative display mA',ma,'X5 V',round(estimate,3),
-              'input floor must not exceed V',round(estimate-.20,3))
-    # R29 and the two local capacitors only. No attached module or leakage.
-    from math import log
-    print('X3 ideal discharge ms to 0.10 V',round(4700*.2e-6*log(3.3/.1)*1000,2))
-
 if __name__=='__main__':
     check()
-    display_budget()

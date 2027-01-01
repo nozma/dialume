@@ -14,7 +14,10 @@ const matrix_row_t matrix_mask[MATRIX_ROWS] = {
 dial_motion_t dial_motion = {0, 3, 0, 0};
 static bool right_ok;
 
-#ifdef DIALUME_RIGHT_BENCH
+void dial_boot_cancel(void);
+#include "link_probe.h"
+
+#if defined(DIALUME_RIGHT_BENCH) || defined(DIALUME_SPLIT_BENCH)
 #    include "uart.h"
 #    include "usb_device_state.h"
 #    include "dial_link.h"
@@ -34,23 +37,41 @@ static void display_off(void) {
     dial_motion = (dial_motion_t){0, 3, 0, 0};
 }
 
+#endif
+
 void suspend_power_down_user(void) {
+    dial_boot_cancel();
+#if defined(DIALUME_RIGHT_BENCH) || defined(DIALUME_SPLIT_BENCH)
     suspended = true;
     display_off();
+#endif
+#if defined(DIALUME_LINK_PROBE) || defined(DIALUME_SPLIT_BENCH)
+    dial_probe_suspend();
+#endif
 }
 
-void suspend_wakeup_init_user(void) { suspended = false; }
-#endif
+bool shutdown_user(bool jump) {
+    (void)jump;
+    suspend_power_down_user();
+    return true;
+}
 
-#ifdef DIALUME_LINK_PROBE
-void dial_probe_init(void);
+void suspend_wakeup_init_user(void) {
+    // Short suspend + wake events can be drained in a single ChibiOS USB task.
+    // Even if the sleep loop never ran, force a fresh session.
+    dial_boot_cancel();
+#if defined(DIALUME_LINK_PROBE) || defined(DIALUME_SPLIT_BENCH)
+    dial_probe_resume();
 #endif
+#if defined(DIALUME_RIGHT_BENCH) || defined(DIALUME_SPLIT_BENCH)
+    if (running) display_off();
+    suspended = false;
+#endif
+}
 
 void keyboard_post_init_user(void) {
-#ifdef DIALUME_LINK_PROBE
-    dial_probe_init();
-#endif
     right_ok = dial_hand_valid() && !is_keyboard_left();
+    dial_probe_init();
     if (!right_ok) return;
     gpio_write_pin_low(DIAL_REQ_PIN);
     gpio_write_pin_low(DIAL_ARM_PIN);
@@ -58,11 +79,18 @@ void keyboard_post_init_user(void) {
     gpio_set_pin_output(DIAL_ARM_PIN);
 }
 
-#ifdef DIALUME_RIGHT_BENCH
 void housekeeping_task_user(void) {
+#if defined(DIALUME_LINK_PROBE) || defined(DIALUME_SPLIT_BENCH)
+    dial_probe_task();
+#endif
+#if defined(DIALUME_RIGHT_BENCH) || defined(DIALUME_SPLIT_BENCH)
     if (!right_ok) return;
-    if (suspended || !is_keyboard_master() || !dial_hand_valid() || !dial_sensor_ready() ||
-        usb_device_state_get_configure_state() != USB_DEVICE_STATE_CONFIGURED) {
+    bool permit = is_keyboard_master() &&
+                  usb_device_state_get_configure_state() == USB_DEVICE_STATE_CONFIGURED;
+#    ifdef DIALUME_SPLIT_BENCH
+    if (!is_keyboard_master()) permit = dial_probe_permit();
+#    endif
+    if (suspended || !permit || !dial_hand_valid() || !dial_sensor_ready()) {
         if (running) display_off();
         return;
     }
@@ -105,5 +133,5 @@ void housekeeping_task_user(void) {
         last_tx = now;
         awaiting = true;
     }
-}
 #endif
+}

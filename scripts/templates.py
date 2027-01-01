@@ -9,7 +9,7 @@ def main_template(side):
            '<g font-family="sans-serif" text-anchor="middle">']
     def label(x, y, name, size=3, color=ink):
         svg.append(f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}">{name}</text>')
-    version=cfg['right_spacers']['board_mark'] if side=='right' else '1F'
+    version=cfg['right_spacers']['board_mark'] if side=='right' else '1G'
     label(105, 13, f'DIALUME    /    {side.upper()}    /    REV {version}', 5)
     label(105, 21, 'A4   •   100%   •   USB edge up   •   fit check only   •   vias omitted')
     for back, top in [(False, 34), (True, 154)]:
@@ -42,7 +42,7 @@ def main_template(side):
                 box(x,y,6.6,13,'none','#8297a7')
                 box(x,y-7.3,5.5,2.5,'none','#8297a7')
             if back and p.ref=='U1':
-                box(x,y,18,33,'none','#8297a7')
+                box(x,y,17.78,33.02,'none','#8297a7')
                 label(x,y,'U1',2)
             if not back and p.ref.startswith('SW'):
                 w=layout['thumb_switch']['plate_clearance_mm'] if p.value=='GLP3' else 14.1
@@ -50,7 +50,7 @@ def main_template(side):
                 label(x,y+4.4,p.ref+(' 3PIN' if p.ref==cfg['three_pin_mx'][side] else ' LP3' if p.value=='GLP3' else ''),1.6)
             for num,net,a,b,w,h,d,_ in p.pins:
                 px,py=xx(p.x+a),y+b
-                color = alert if (p.ref in ('J3','D92','U1') and str(num)=='1') or p.ref=='R20' else copper
+                color = alert if ((p.ref in ('J3','D92','J4') and str(num)=='1') or (p.ref=='U1' and str(num)=='2')) or p.ref=='R20' else copper
                 if d:
                     ring=color if num else '#816457'
                     svg.append(f'<circle cx="{px}" cy="{py}" r="{d/2}" fill="white" stroke="{ring}" stroke-width=".16"/>')
@@ -64,11 +64,11 @@ def main_template(side):
             j3=next(p for p in parts if p.ref=='J3')
             label(xx(-8),top+j3.y,'J3 / 1',2,alert)
     if side=='right':
-        label(105,124,'Orange: J3 pin 1 (X5), U1 pin 1 (GP10), D92 cathode (R3) and R20 pads.',2.9,alert)
+        label(105,124,'Orange: J3 pin 1 (X5), U1 pad 2 (GP0), J4 pin 1 (GND), D92 cathode (R3) and R20 pads.',2.9,alert)
         label(105,131,'J3 from top: X5 / GND / X3 / GND / XRX / XTX.   Leave R20 out and JP1, JP2 open.',3)
     else:
         label(105,124,'J1 underside, opening toward rear.   T = DATA   /   R1 = RX5   /   R2 = TX5   /   S = GND',2.9,alert)
-        label(105,131,'Orange: U1 pin 1 (GP10).   Teal: plated holes and pads.   Leave JP1 and JP2 open.',3)
+        label(105,131,'Orange: U1 pad 2 (GP0), J4 pin 1 (GND).   Teal: plated holes and pads.   Leave JP1 and JP2 open.',3)
     label(105,138,'Turn the board left to right to compare both faces. Check J1 on the underside.')
     label(105,247,'J2 pin 1 = 1.8 V only   •   '+('X3 is separate from main 3V3   •   ' if side=='right' else '')+'Do not power up.',3,alert)
     svg.append('<path d="M55 258v6m0 -3h100m0 -3v6M18 35h6m-3 0v100m-3 0h6" fill="none" stroke="#173546" stroke-width=".23"/>')
@@ -132,7 +132,7 @@ def supply_map():
         lines.append(f'<text x="{x}" y="{y}" font-size="{h}" fill="{c}">{t}</text>')
     def rect(x,y,w,h,c):
         lines.append(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" fill="{c}"/>')
-    text(105,16,'DIALUME    /    LEFT 1F  /  RIGHT 1F-P3    /    SENSOR SUPPLY',5.4)
+    text(105,16,'DIALUME    /    LEFT 1G  /  RIGHT 1G    /    SENSOR SUPPLY',5.4)
     text(105,25,'Main PCB    •    B.Cu viewed from below    •    USB edge at top    •    4 : 1 detail',3.2)
     for side,xo in [('left',55),('right',155)]:
         items=sensor_power(side)
@@ -175,7 +175,7 @@ def display_detail():
          '<g font-family="sans-serif" fill="#183646">']
     def label(x,y,t,size=17,color='#183646',anchor='start'):
         svg.append(f'<text x="{x}" y="{y}" font-size="{size}" text-anchor="{anchor}" fill="{color}">{t}</text>')
-    label(40,56,'DIALUME    /    RIGHT 1F-P3',32)
+    label(40,56,'DIALUME    /    RIGHT 1G',32)
     label(40,94,'Display circuit    •    component side    •    USB edge up    •    not to scale',20)
     svg.append('<rect x="40" y="144" width="423" height="944" rx="12" fill="#113d46"/>')
     label(62,178,'F.Cu    /    J3 + U7 to U11',18,'#def4f4')
@@ -235,7 +235,7 @@ def contact_template():
         svg.append(f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}">{t}</text>')
     def rect(x,y,w,h,color):
         svg.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{color}"/>')
-    text(16,21,'DIALUME    /    RIGHT 1F-P3    /    J3',6)
+    text(16,21,'DIALUME    /    RIGHT 1G    /    J3',6)
     text(16,32,'6604P-40G-121 + 6604S-40   •   USB edge up   •   screen removed   •   mm   •   A4 at 100%')
     text(16,49,'01    /    Top view     1:1',4.4)
     for x,title,d in [(24,'Main PCB',c['drill_mm']),(91,'Display',.90)]:

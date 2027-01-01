@@ -20,7 +20,7 @@ assert len(set(tuple(k['matrix']) for k in keys))==len(keys)==40
 info=dict(keyboard_name="Dialume",manufacturer="Dialume",maintainer="Dialume",
           processor="RP2040",bootloader="rp2040",diode_direction="COL2ROW",
           usb=dict(vid="0xFEED",pid="0xDA38",device_version="0.1.0"),
-          features=dict(bootmagic=True,extrakey=True,mousekey=True,nkro=True),
+          features=dict(bootmagic=False,extrakey=True,mousekey=True,nkro=True),
           matrix_pins=dict(rows=list(map(gp,hw['row_gp'])),cols=list(map(gp,hw['col_gp']))),
           split=dict(enabled=True,serial=dict(pin=gp(hw['serial_gp']),driver='vendor')),
           layouts=dict(LAYOUT=dict(layout=keys)))
