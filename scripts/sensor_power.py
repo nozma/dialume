@@ -40,4 +40,23 @@ def check():
     print('illustrative VDD current step 60 mA, available total resistance at 1.7 V floor',
           round((low-1.7)/.060,3),'ohm before noise allowance')
 
-if __name__=='__main__':check()
+def display_budget():
+    # Synthetic low-supply corner, not a rating. TP2 already includes the
+    # board-to-board path. Count only the downstream branch here.
+    runs=[copper('right',net) for net in ('XF','XD','X5')]
+    trace=sum(r for _,r in runs)
+    print('X5 branch total copper mm', round(sum(l for l,_ in runs),2),
+          'ohm',round(trace,3))
+    tp2=4.40-.35-.080*(1+.135+.140)
+    # 80 mA is the total remote load, not an additional display allowance.
+    for ma in (20,40,60):
+        estimate=tp2-ma/1000*(.135+.140+trace)
+        print('illustrative display mA',ma,'X5 V',round(estimate,3),
+              'input floor must not exceed V',round(estimate-.20,3))
+    # R29 and the two local capacitors only. No attached module or leakage.
+    from math import log
+    print('X3 ideal discharge ms to 0.10 V',round(4700*.2e-6*log(3.3/.1)*1000,2))
+
+if __name__=='__main__':
+    check()
+    display_budget()

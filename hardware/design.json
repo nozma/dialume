@@ -1,4 +1,19 @@
 {
+  "right_spacers": {
+    "board_mark": "1F-M2",
+    "length_mm": 3.5,
+    "max_diameter_mm": 4.0,
+    "bore_mm": 2.3,
+    "top_screw": "FX-0230E",
+    "head_height_mm": 0.30,
+    "head_diameter_mm": 4.0,
+    "bottom_screw": "SNZ3S-M2-3",
+    "keepout_radius_mm": 2.55,
+    "xy_mm": {
+      "A": [3.2, 2.8],
+      "B": [19.4, 30.4]
+    }
+  },
   "pitch": 19,
   "pcb": [
     124,
@@ -353,6 +368,7 @@
       "CS",
       "UNUSE_B",
       "ON_DELAY",
+      "DATA",
       "CS_L",
       "DIR",
       "R1",
@@ -362,13 +378,20 @@
       "1V8",
       "OE_N",
       "3V3",
+      "XF",
       "C1",
       "R3",
-      "DTX",
       "XON",
+      "X5",
+      "DTX",
       "C5",
       "C0",
+      "X3",
+      "XTX",
       "K7",
+      "XREQ",
+      "XRX",
+      "XIL",
       "RX5",
       "CT",
       "TEST",
@@ -380,7 +403,9 @@
       "K1",
       "K2",
       "K3",
+      "DRX",
       "K4",
+      "XARM",
       "K5",
       "K6",
       "K8",
@@ -389,21 +414,13 @@
       "K11",
       "K12",
       "K13",
+      "XD",
       "K14",
       "K15",
       "K16",
       "K17",
       "K18",
-      "TX5",
-      "DATA",
-      "DRX",
-      "X5",
-      "XD",
-      "XF",
-      "XTX",
-      "XRX",
-      "X3",
-      "XIL"
+      "TX5"
     ]
   },
   "cover_mount": {
@@ -480,13 +497,16 @@
       "tx": 8,
       "rx": 9
     },
-    "enable": 2,
     "default_power": false,
     "extra_width": 5.25,
     "screen_center": [
       9.75,
       23,
-      15.5
-    ]
+      15.525
+    ],
+    "enable_request": 2,
+    "enable_arm": 3,
+    "enable_gate": "SN74LVC1G08DBVR",
+    "uart_isolation": "TXU0101DBVR"
   }
 }

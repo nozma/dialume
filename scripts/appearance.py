@@ -11,7 +11,7 @@ mi.set_variant('llvm_ad_rgb')
 T=mi.ScalarTransform4f
 out=root/'work'/'views'
 out.mkdir(exist_ok=True,parents=True)
-palette=dict(case='233444',rail='34495C',plate='7C9199',pcb='135651',cap='F2ECDC',alt='9EBCBD',metal='BAC4CA',gold='E6B461',black='141E29',board='28323B',ball='D26239',screen='091A23',pixel='64F6EA',rubber='D99A4F',floor='E5E9E8')
+palette=dict(spacer='D9A343',fastener='C1CEDB',case='233444',rail='34495C',plate='7C9199',pcb='135651',cap='F2ECDC',alt='9EBCBD',metal='BAC4CA',gold='E6B461',black='141E29',board='28323B',ball='D26239',screen='091A23',pixel='64F6EA',rubber='D99A4F',floor='E5E9E8')
 def rgb(key):
     return {'type':'rgb','value':[(v/255)**2.2 for v in bytes.fromhex(palette[key])]}
 def rounded_cap():
@@ -68,7 +68,9 @@ def make(side,offset,explode=False):
     data=layout[side]
     parts=components(side)
     def put(m,c,x=0,y=0,z=0):
-        if side=='right' and group=='Display':x+=layout['right']['display']['carrier_center_mm'][0]-4
+        if side=='right' and group=='Display':
+            x+=data['display']['carrier_center_mm'][0]-4
+            z+=data['display']['screen_center_mm'][2]-15.5
         m.apply_translation([offset+x,-y,z])
         meshes[c].append(m)
         items3.append((side,group,c,m))
@@ -93,8 +95,25 @@ def make(side,offset,explode=False):
         x,y=0,0
         lift=dict(tray=-45,trim=40,plate=30,cover=51)[f] if explode else 0
         put(m,c,x,y,lift)
+    pcb_outline=Polygon([(x,-y) for x,y in edge(side)])
+    if side=='right':
+        from mechanics import link_hardware,box as block
+        from shapely.geometry import Point
+        group='Spacer'
+        spec=cfg['right_spacers']
+        for x,y in spec['xy_mm'].values():
+            pcb_outline-=Point(x,-y).buffer(spec['bore_mm']/2)
+            spacer,top,base=link_hardware(x,y)
+            # Indicate the two drive recesses. Use full heads for clearance checks.
+            for z in (5.16,-2.7):
+                tool=block(x,y,z,1.95,.35,.42)+block(x,y,z,.35,1.95,.42)
+                if z>0:top-=tool
+                else:base-=tool
+            for part,color in ((spacer,'spacer'),(top+base,'fastener')):
+                mesh=part.to_mesh()
+                put(tm.Trimesh(mesh.vert_properties[:,:3],mesh.tri_verts),color)
     group='Electronics'
-    put(tm.creation.extrude_polygon(Polygon([(x,-y) for x,y in edge(side)]),1.6,engine='earcut'),'pcb',0,0,-1.6)
+    put(tm.creation.extrude_polygon(pcb_outline,1.6,engine='earcut'),'pcb',0,0,-1.6)
     # Matte face film cut around the three/two thumb switches.
     from shapely.geometry import box as rect
     xs=[pt(k)[0] for k in data['thumb_keys']]
@@ -109,7 +128,7 @@ def make(side,offset,explode=False):
         for num,n,a,b,w,h,d,label in p.pins:
             if num:
                 if d:cyl('gold',x+a,y+b,0,w/2,.08)
-                else:box('metal',x+a,y+b,-1.7 if p.ref=='J2' or is_sensor_supply(p.ref) or (p.ref=='J1' and side=='right') else .01,w,h,.1)
+                else:box('metal',x+a,y+b,-1.7 if p.ref in ('J1','J2') or is_sensor_supply(p.ref) else .01,w,h,.1)
         if p.ref.startswith('SW'):
             group='Pins'
             for number,_,u,v,w,h,d,label in p.pins:
@@ -141,9 +160,9 @@ def make(side,offset,explode=False):
             box('black',x,-2.57+shift,z-8.73,8,.2,2.65)
             box('rail',x,-2.7+shift,z-7.61,6,.15,.42)
         if p.ref=='J1':
-            box('black',x,6,.08 if side=='left' else -6.88,6.3,12,5.2)
-            cyl('board',x,-.95,2.75 if side=='left' else -4.35,2.6,2.1,1)
-            cyl('screen',x,-2.05,2.75 if side=='left' else -4.35,1.8,.1,1)
+            box('black',x,6,-6.88,6.3,12,5.2)
+            cyl('board',x,-.95,-4.35,2.6,2.1,1)
+            cyl('screen',x,-2.05,-4.35,1.8,.1,1)
         if p.ref.startswith('JP'):
             for a in [-1.27,1.27]:
                 box('black',x+a,y,-3.6,2.5,2.5,2)
@@ -182,19 +201,17 @@ def make(side,offset,explode=False):
         for solid,c in zip(tubes(leads()),['ball','black','gold','pixel','cap']):
             path=solid.to_mesh()
             put(tm.Trimesh(path.vert_properties[:,:3],path.tri_verts),c)
-        group='Retainer'
-        put(tm.load(root/'mechanical/right-retainer.stl'),'alt')
-        group='RetainerScrews'
-        from manifold3d import Manifold as M
-        for px,py in data['display']['integral_cover']['screw_xy_mm']:
-            head=M.cylinder(1.4,1.92,1.92,48)
-            head-=M.cylinder(1.1,.89,.89,6).translate((0,0,-.2))
-            head+=M.cylinder(4,1,1,48).translate((0,0,1.4))
-            part=head.to_mesh()
-            put(tm.Trimesh(part.vert_properties[:,:3],part.tri_verts),'metal',px,py,5.9)
-            bushing=M.cylinder(2,1.65,1.65,48)-M.cylinder(3,1,1,48).translate((0,0,-.5))
-            part=bushing.to_mesh()
-            put(tm.Trimesh(part.vert_properties[:,:3],part.tri_verts),'gold',px,py,9.3)
+        from display_mount import hardware,block,posts
+        rings,screws,brass=hardware(data['display']['plate_mount'])
+        for x,y in data['display']['plate_mount']['screw_xy_mm']:
+            for z in (13.18,3.16):
+                screws-=block(x-.86,x+.86,y-.16,y+.16,z,z+.16)
+                screws-=block(x-.16,x+.16,y-.86,y+.86,z,z+.16)
+        for item,c,group in ((posts(data['display']['plate_mount']),'plate','Retainer'),
+                             (rings,'alt','Retainer'),(brass,'gold','RetainerScrews'),
+                             (screws,'metal','RetainerScrews')):
+            mesh=item.to_mesh()
+            put(tm.Trimesh(mesh.vert_properties[:,:3],mesh.tri_verts),c)
         group='Display'
         def slab(c,x,y,z,w,h,d,r):
             shape=outline(-w/2+r,-h/2+r,w/2-r,h/2-r).buffer(r)
@@ -206,12 +223,26 @@ def make(side,offset,explode=False):
                 pcb_shape=pcb_shape.difference(Point(u,v).buffer(1.25))
         put(tm.creation.extrude_polygon(pcb_shape,1.6,engine='earcut'),'board',0,27,10.475)
         slab('screen',4,23,12.075,22.05,41.96,3.425,data["display"]["glass_radius_mm"])
-        box('board',4,12,9.15,17.8,20,1.325)
-        box('metal',4,4.3,5.95,9,7.4,3.2)
-        box('metal',4,16,6.9,14,10,2.25)
-        box('black',-1.51,34.2,4.98,8.6,7.9,5.495)
-        box('metal',4.65,42.7,8.95,11.25,7,1.525)
-        box('black',14.95,34,8.9,5.4,7.9,1.575)
+        # nRF carrier layout. Component shapes and heights are illustrative.
+        box('board',4,12.8,8.875,17.78,20.955,1.6)
+        box('metal',4,4.3,5.95,9,7.4,2.925)
+        box('black',3.37,15.02,8.025,7,7,.85)
+        box('gold',5.8,22.20,7.835,1.6,3.2,1.04)
+        box('black',-1.30,34.2,4.98,7.6,7.9,5.495)
+        box('metal',4.65,42,8.95,11.25,7,1.525)
+        box('black',14.75,33.7,8.9,4.25,6.7,1.575)
+        box('black',4,27,9.615,3,2.5,.86)
+        box('black',-1.1,28.4,9.575,1.6,.8,.90)
+        box('gold',3.7,29.3,9.975,1,0.5,.5)
+        box('gold',1.5,28.4,9.975,0.5,1,.5)
+        box('gold',0.5,28.4,9.975,0.5,1,.5)
+        box('gold',8.9,27.7,9.975,0.5,1,.5)
+        box('gold',1.5,26.3,9.975,0.5,1,.5)
+        box('gold',-2.7,28.4,9.975,0.5,1,.5)
+        box('gold',10.9,27.7,9.975,0.5,1,.5)
+        box('gold',9.9,27.7,9.975,0.5,1,.5)
+        box('gold',0.5,26.3,9.975,0.5,1,.5)
+        box('gold',-2.7,26.3,9.975,0.5,1,.5)
         for u in [-1.5,9.5]:box('black',u,47,12.075,2.5,4,1.5)
         for x in [-7,15]:
             for y in (5.18,7.72,10.26,12.8,15.34,17.88,20.42,39.046,41.586,44.126,46.666):
@@ -237,8 +268,8 @@ def make(side,offset,explode=False):
         for n in range(5):box('gold' if n<3 else 'rail',4+2.72*(n-2),35.5,15.5,2.36,.76,.045)
         group='Electronics'
         for ref in parts:
-            if ref.ref in ['U7','U8','U9','U10']:box('black',ref.x,ref.y,0,1.75,2.9,1.5)
-            elif ref.ref.startswith('R') and int(ref.ref[1:])>20:box('board',ref.x,ref.y,.1,2,1.25,.9)
+            if ref.ref in ['U7','U8','U9','U10','U11']:box('black',ref.x,ref.y,0,1.75,2.9,1.5)
+            elif ref.ref.startswith(('R','C')) and int(ref.ref[1:])>=20 and ref.ref!='R20':box('board',ref.x,ref.y,.1,2,1.25,.9)
     x,y=pt(data['trackball'])
     r=cfg['ball_diameter'][side]/2
     z=cfg['sensor']['centre_z'][side]
@@ -283,8 +314,9 @@ views={'thumb':((.16,-1,.74),86,1500,760),'front':((0,-1,.13),337,2140,448),'ang
 views.update(lt=((.57,-1,.69),69,1100,760),rt=((-0.57,-1,.69),76,1100,760),thin=((.35,-1,.12),170,1380,475))
 views.update(openL=((.63,-.64,1.25),58,1080,850),openR=((-0.63,-.64,1.25),65,1080,850))
 views['wiring']=((-1,-.10,-.17),68,1450,870)
-views['mount']=((-.18,-.24,-1),96,1440,1200)
+views['mount']=((-.72,-1,.58),78,1440,1050)
 views['ramp']=((-.88,-1,.47),92,1440,960)
+views['ports']=((0,1,.07),139,1750,550)
 views['jack']=((.18,1,.14),92,1450,680)
 views['touch']=((-.4,-.65,1.4),89,1280,1090)
 for name in sys.argv[1:] or views:
@@ -307,7 +339,7 @@ for name in sys.argv[1:] or views:
     if name in ['mount','wiring']:
         meshes=collections.defaultdict(list)
         for _,g,c,m in items3:
-            show=('Retainer','RetainerScrews','Display','Cover','Insert') if name=='mount' else ('Retainer','RetainerScrews','Display','Leads','Electronics')
+            show=('Retainer','RetainerScrews','Display','Plate','Spacer','Leads') if name=='mount' else ('Retainer','RetainerScrews','Display','Leads','Plate','Electronics','Spacer')
             if g in show:meshes[c].append(m)
     for items in meshes.values():
         for m in items:
@@ -355,6 +387,7 @@ for name in sys.argv[1:] or views:
     if name=='wiring':target=np.array([0,-25,2])
     if name=='mount':target=np.array([0,-29,9])
     if name=='ramp':target=np.array([0,-36,13])
+    if name=='ports':target=np.array([0,-5,4])
     if name=='jack':target=np.array([0,-5,5])
     if name=='touch':target=np.array([0,-33,9])
     view=T.look_at(origin=target+np.array(direction)*550,target=target,up=[0,1,0] if direction[2] in [1,-1] else [0,0,1])
@@ -372,7 +405,7 @@ for name in sys.argv[1:] or views:
             mat={'type':'roughplastic','diffuse_reflectance':rgb(k),'alpha':.15 if k in ['metal','ball'] else .29}
         scene[k]={'type':'ply','filename':str(path),'face_normals':k!='ball','bsdf':mat}
     if name=='wiring':scene['key']['direction']=[1,.35,.3]
-    if name=='mount':scene['key']['direction']=[-.3,.45,1]
+    if name=='mount':scene['key']['direction']=[.7,.8,-.65]
     pixels=np.array(mi.render(mi.load_dict(scene),spp=10))
     img=Image.fromarray(np.uint8(np.clip(pixels,0,1)**(1/2.2)*255))
     img.save(out/(name+'.png'))

@@ -48,3 +48,5 @@ with (out/'pins.h').open('w') as f:
     for hand,control in hw['sensor_control_gp'].items():
         for name,pin in control.items():
             print(f'#define PMW3610_{hand.upper()}_{name}_PIN {gp(pin)}',file=f)
+    print('#define DIAL_REQ_PIN '+gp(hw['display']['enable_request']),file=f)
+    print('#define DIAL_ARM_PIN '+gp(hw['display']['enable_arm']),file=f)

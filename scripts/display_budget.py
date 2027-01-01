@@ -1,0 +1,37 @@
+"""Conditional DC screen for a future R20-fitted evaluation circuit, never an approval."""
+from itertools import product
+from sensor_power import copper
+from electronics import components
+
+def estimate(side,port,usb_drop,half_ma,screen_ma,link_ohm,extra_ohm,trace):
+    # half_ma excludes the display. Assume identical non-display loads.
+    assert side in ('left','right')
+    assert min(usb_drop,half_ma,screen_ma,link_ohm,extra_ohm,trace)>=0
+    pair=.135+.140
+    remote_ma=half_ma+(screen_ma if side=='left' else 0)
+    local=port-usb_drop
+    remote=local-remote_ma/1000*(pair+link_ohm)
+    right=remote if side=='left' else local
+    tp7=right-screen_ma/1000*(pair+trace+extra_ohm)
+    return remote, tp7, remote_ma, half_ma*2+screen_ma
+
+if __name__=='__main__':
+    for side in ('left','right'):
+        parts={p.ref:p.value for p in components(side)}
+        assert (parts['U2'],parts['U3'])==('TPS2553DBVR-1','LM66100DCKR')
+        if side=='right':
+            assert parts['R20'].startswith('DNP') and parts['U7']==parts['U2'] and parts['U8']==parts['U3']
+    trace=sum(copper('right',net)[1] for net in ('XF','XD','X5'))
+    assert .155<trace<.157
+    # Reproduce earlier J3-1 case before including any extra cable resistance.
+    assert abs(estimate('left',4.4,.35,40,40,1,0,trace)[1]-3.931)<.001
+    print('USB port assumed drop, receiving TP2, TP7, margin vs 4.55 V, remote mA, total mA')
+    for port,loss in [(4.40,.35),(4.75,.35),(4.75,.10),(5.,.15)]:
+        for side in ('left','right'):
+            u,v,i,total=estimate(side,port,loss,40,40,1,.25,trace)
+            print(side,port,loss,round(u,3),round(v,3),round(v-4.55,3),i,total)
+    for base,display,link,extra in product((20,40,60),(0,20,40,60),(0.25,1,2),(.1,.25,.5)):
+        a,b=[estimate(s,4.75,.1,base,display,link,extra,trace) for s in ('left','right')]
+        assert a[3]==b[3]==2*base+display and a[2]-b[2]==display
+        assert abs(b[1]-a[1]-(base+display)*(.275+link)/1000)<1e-8
+    print('108 source pairs compared. Ratings, startup and protection remain unverified.')

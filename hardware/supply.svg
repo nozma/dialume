@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
 <rect width="210" height="297" fill="white"/>
 <g text-anchor="middle" font-family="sans-serif" fill="#163a50">
-<text x="105" y="16" font-size="5.4" fill="#163a50">DIALUME    /    LEFT 1C  /  RIGHT 1E    /    SENSOR SUPPLY</text>
+<text x="105" y="16" font-size="5.4" fill="#163a50">DIALUME    /    LEFT 1F  /  RIGHT 1F-M2    /    SENSOR SUPPLY</text>
 <text x="105" y="25" font-size="3.2" fill="#163a50">Main PCB    •    B.Cu viewed from below    •    USB edge at top    •    4 : 1 detail</text>
 <text x="55" y="37" font-size="3.8" fill="#97401e">LEFT    /    C14 = 220 nF</text>
 <rect x="9.5" y="41.0" width="91" height="176" fill="#edf3f4"/>

@@ -47,6 +47,15 @@ int main(){
     int id,z;double x,y,w,h;
     while(cin>>id>>x>>y>>w>>h>>z){
         if(z==3)continue;
+        if(z==5){
+            // Circular hardware exclusion, margin for copper width and grid diagonals.
+            for(int k=0;k<N;k++){
+                double d=hypot(.2*X(k)-x,.2*Y(k)-y)-w;
+                if(d<.23)block[k]=block[k+N]=-1;
+                if(d<.41)via[k]=-1;
+            }
+            continue;
+        }
         if(z==4){
             for(int k=0;k<N;k++){
                 double d=hypot(.2*X(k)-x,min(.2*Y(k)-y,0.))-w;

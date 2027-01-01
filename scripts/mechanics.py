@@ -5,7 +5,7 @@ from math import sin, cos, radians, hypot
 from pathlib import Path
 import json, os
 import trimesh
-from manifold3d import Manifold as M, CrossSection as CS
+from manifold3d import Manifold as M, CrossSection as CS, OpType
 
 root=Path(__file__).resolve().parents[1]
 out=root/'mechanical'
@@ -16,6 +16,16 @@ def box(x,y,z,w,d,h):
     return M.cube((w,d,h),True).translate((x,-y,z+h/2))
 def disk(x,y,z,r,h):
     return M.cylinder(h,r,r,64).translate((x,-y,z))
+def link_hardware(x,y):
+    # Both M2x3 lengths exclude the head.
+    # Thread interfaces are represented by matching smooth cylinders.
+    spec=cfg['right_spacers']
+    h=spec['length_mm']
+    brass=disk(x,y,0,spec['max_diameter_mm']/2,h)-disk(x,y,-.1,1,h+.2)
+    top=disk(x,y,2,1,3)+disk(x,y,5,spec['head_diameter_mm']/2,spec['head_height_mm'])
+    bottom=disk(x,y,-1.6,1,3)+disk(x,y,-2.6,1.75,1)
+    return brass,top,bottom
+
 def shaft(x,y,z,r,h):
     return M.cylinder(h,r,r,48,True).rotate((90,0,0)).translate((x,-y,z))
 def check(a,b,title):
@@ -126,6 +136,40 @@ def holder(r,side):
     print('radial / height',round(dist,3),round(z,3))
     return base,ball,rolling+sensor+lead
 
+def round_tadpole_tabs(plate,side,railx):
+    """Round the tabs in XY only. Preserve the flat lands on both faces."""
+    def corner(x,y,sx,sy,r,root=False):
+        # Signs point into the plate at a tip, into air at a concave root.
+        nonlocal plate
+        z,h=(3.5,1.5) if root else (3,3)
+        square=box(x+sx*r/2,y+sy*r/2,z,r,r,h)
+        waste=square-disk(x+sx*r,y+sy*r,2,r,5)
+        plate=plate+waste if root else plate-waste
+
+    for sign in (-1,1):
+        bore=round(railx(sign,65.6),4)
+        edge=round(railx(sign,62),4)
+        # One front tab per half meets the narrow strip at the thumb opening.
+        narrow=sign==(1 if side=='left' else -1)
+        for y in cfg['tadpole_y']:
+            for direction in (-1,1):
+                end=y+direction*4
+                corner(round(bore+sign*3,4),end,-sign,-direction,1.5)
+                if narrow and y==cfg['tadpole_y'][-1]:
+                    if direction<0:
+                        corner(edge+sign*2.5,end,sign,direction,1,True)
+                    elif sign>0:
+                        corner(122.25,end,1,-1,1.5)
+                    else:
+                        corner(edge+2,end,-1,1,1,True)
+                else:
+                    corner(edge,end,sign,direction,2.5,True)
+        if narrow:
+            corner(edge+sign*2.5,65.9,-sign,1,.8)
+            corner(edge,65.9,sign,-1,.8,True)
+    return plate
+
+
 def half(side):
     data=layout[side]
     screen=data.get('display',{})
@@ -154,9 +198,12 @@ def half(side):
     assert pcb.volume()>12000
     plate=box(62-extx/2,42.25,3.5,124+extx,84.5,1.5)-notch(3,3)
     if side=='right':plate-=box(77,70.5,3,30,29,3)
-    if side=='left':plate-=box(34.5625,70.5,3,31.125,29,3)+box(22.5,56,3,6,4,3)
+    # Stop at Y=56 to leave a 1.95 mm rim in front of SW13.
+    if side=='left':plate-=box(34.5625,70.5,3,31.125,29,3)
+    if side=='right':
+        for x,y in cfg['right_spacers']['xy_mm'].values():
+            pcb-=disk(x,y,-2,cfg['right_spacers']['bore_mm']/2,3)
     jx=cfg['trrs_x'][side]
-    if side=="left":plate-=box(jx,6.2,3,7.8,14.4,3)
     caps=M()
     thumbs=M()
     thumb_pins=M()
@@ -188,7 +235,7 @@ def half(side):
     if side=='right':
         # Screen up, USB toward rear. Reserve 12.6 mm overall, no microSD or battery.
         xiao=screen_box(4.6,26.5,2.9,26.4,51.4,12.6)
-        # Open to the rear. J1 is below the board. Preserve a continuous inner web.
+        # Cut back tabs before adding the infill. J1 is below the board. Preserve a continuous inner web.
         plate-=screen_box(4.6,25,3,28,58,3)
         web_width=extx+dx_screen+4.6-14
         print('plate inner web',round(web_width,2))
@@ -226,11 +273,9 @@ def half(side):
     tray+=box(62-extx/2,-1.85,0,142+extx,1.9,5.8)
     tray+=box(62-extx/2,86.5,0,142+extx,3,5.9)-disk(bx,by,-1,r+2.8,8)
     tray+=disk(bx,by,0,r+4.65,5.9)-disk(bx,by,-1,r+2.8,8)-box(62,25,-1,126,120,8)
-    # Only one USB plug in use. Both openings allow servicing.
-    if side=='left':tray-=box(jx,-3,-2,15,7,12)
-    else:
-        # Open-topped slot for vertical assembly. Close above the plug with a lid tongue.
-        tray-=box(jx,-3,-10.4,12.6,7,17)
+    # Rear-facing J1 on both PCB undersides. Leave the slot open for
+    # vertical assembly and close the space above the plug with a lid tongue.
+    tray-=box(jx,-3,-10.4,12.6,7,17)
     tray-=box(mx,-3,-11,16,7,10)
     tray-=box(mx,-3,-1.4,11.6,7,7.6)
 
@@ -258,7 +303,37 @@ def half(side):
     # Tabs are added after the main opening. Trim only their inward tips.
     if side=='right':
         plate-=screen_box(4.6,25,3,28,58,3)
-        print('inner plate to display gap',round(plate.min_gap(xiao,2),3))
+        # Leave the same separate 8 mm tabs as on the other edge.
+        before_reinforcement=plate
+        # Flat infill. Keep through access for the five leads, the deep
+        # battery socket and the three link test points. Plate top Z=5.
+        def aperture(x,y,w,h,r):
+            return M.batch_hull([disk(x+i*(w/2-r),y+j*(h/2-r),3,r,3)
+                                 for i in (-1,1) for j in (-1,1)])
+        panel=screen_box(4.6,27,3.5,29.6,54,1.5)
+        panel-=aperture(-1.45,11.55,4.4,16.1,1.4)
+        panel-=aperture(dx_screen-1.51,34.2,11.4,10.5,1)
+        for tp in components(side):
+            if tp.ref in ('TP4','TP5','TP6'):
+                panel-=disk(tp.x,tp.y,3,1.6,3)
+        for x,y in cfg['right_spacers']['xy_mm'].values():
+            panel-=disk(x,y,3,cfg["right_spacers"]["bore_mm"]/2,3)
+        from display_mount import locator,posts,pocket,verify_mount,verify_window
+        seat=screen['plate_mount']
+        plate+=panel
+        for x,y in seat['screw_xy_mm']:
+            plate-=disk(x,y,3,1.15,3)
+            panel-=disk(x,y,3,1.15,3)
+        for x,y in seat['locator_xy_mm']:
+            bore=disk(x,y,3,seat['locator_bore_mm']/2,3)
+            plate-=bore
+            panel-=bore
+        save(locator(seat).translate((0,0,seat['locator_depth_mm']-5)),'right-display-seat')
+        reinforcement=plate-before_reinforcement
+        check(reinforcement,pads+pcb,'reinforcement vs pads and PCB')
+        pad_gap=reinforcement.min_gap(pads,3)
+        print('added stock to pads',round(pad_gap,3))
+        assert pad_gap>=1.099
     tray=tray^limit
     # One top frame with integral rails. Keep the underside clear of floating parts.
     holes=caps.slice(8).offset(.95,quality=48)
@@ -271,7 +346,7 @@ def half(side):
     rails=(rails^limit)-holes.extrude(7).translate((0,0,5.45))
     rails+=lid
     if side=='right':
-        # Clearance for the module and two-side retainer, open from below.
+        # Clearance for the plate-mounted module, open from below.
         rails-=screen_box(4.6,26.5,5.35,27.6,52.6,17)
     # Continuous lowered front lip across the LP cluster, away from side screws.
     centers=[point(k)[0] for k in data['thumb_keys']]
@@ -304,7 +379,6 @@ def half(side):
         rounded=core.minkowski_sum(cutter)
         print('rounded',side,rad,stock.num_tri(),rounded.num_tri(),flush=True)
         return (obj-(target-rounded))
-    if side=='left':rails-=box(jx,-2,6,13,5,2.25)
     # Roll across the exposed top. The backing extends below the join so
     # the cutter cannot radius the mating edge along the perimeter.
     seam=rails.slice(6.41)
@@ -323,12 +397,11 @@ def half(side):
     print("cap",cap.num_tri(),flush=True)
     rolled=roll(cap+backing,.80)
     # Preserve rail seats and all six screw counterfaces.
-    keep=box(62,42,0,190,150,6.4 if side=="left" else 6.395)
+    keep=box(62,42,0,190,150,6.395)
     rails=rails^(rolled+keep)
     for sign in [-1,1]:
 
         for y in cfg["tadpole_y"]:rails-=disk(railx(sign,65.6),y,4,1.75,5.6)
-    if side=='left':rails-=box(jx,-2,6,13,5,2.25)
     sign=1 if side=='left' else -1
     # Keep the top of the bottom wall flat wherever a matching lid is present.
     guard=land.offset(.08,quality=32).extrude(3).translate((0,0,4.9))
@@ -338,17 +411,16 @@ def half(side):
     rear_target=box(62-extx/2,-2.61,-6.4,141+extx,.47,13.2)
     rear_stock=(tray+guard)^box(62-extx/2,-1,-13,149+extx,7,22)
     tray-=rear_target-roll(rear_stock,.38)
-    if side=='right':
-        # Tongue stays clear of both the PCB edge and the display carrier.
-        rails+=box(jx,-1.85,1.6,11.95,1.9,5.7)
+    # Both lid tongues stop short of the PCB edge.
+    rails+=box(jx,-1.85,1.6,11.95,1.9,5.7)
     # Continuous thumb slot. Keep the outboard plate strip linking the last ear.
     plate-=box(tx,77,2,tw-4.2,23.75,5)
     plate-=box(bx+sign*13,78,2,26,25,4)
-    plate=soften(plate,bx+sign*(r+1),by,3,15,30,3,.45)
     # Widen the connection to the last Tadpole ear without extending into the post at Y62.
     sign=1 if side=='left' else -1
     plate+=box(railx(sign,63),69.95,3.5,3,8.1,1.5)
     plate-=box(railx(sign,62),83.5,3,4,5,3)
+    plate=round_tadpole_tabs(plate,side,railx)
     # Front at Z0.4, rising inward to a flat top under the caps. The overhang
     # slides in from the front underneath the ends of the plate.
     lipw=tw-.6
@@ -445,9 +517,8 @@ def half(side):
             bolts+=bolt+insert
     print('bottom screw seats and blind pockets OK',side)
     if side=='right':
-        # One shell, loaded from the underside before the case is closed.
+        # Stationary shell. The display is carried by the switch plate.
         import numpy as np
-        from display_mount import mount_parts, check_fit
         spec=screen['integral_cover']
         bw=spec['width_mm']
         left_edge=-9-extx
@@ -460,48 +531,37 @@ def half(side):
                 t=np.clip(t,0,1)
                 return t*t*(3-2*t)
             # Flatten next to the glass. Let the inner edge descend gently
-            # over the inactive strip above the inserts and Tadpole rail.
+            # over the inactive strip above the Tadpole rail.
             inner=ease((x-left_edge)/11.7)
             front=1-ease((-y-start_y)/(end_y-start_y))
             finish=10.5+(crown-10.5-2.05*(1-inner))*front
             return np.column_stack((x,y,8+(z-8)*(finish-8)/(crown-8)))
         def window(extra,z,h):
-            # R3.95 at the glass and 0.5 mm radial fitting clearance.
+            # R3.95 at the glass and radial allowance for Tadpole travel.
             r=screen['glass_radius_mm']
             opening=screen_box(4,23,0,22.05-2*r,41.96-2*r,1).slice(.5)
             return opening.offset(r+extra,quality=96).extrude(h).translate((0,0,z))
         # Roll the exposed edges only. The seating plane and post tops are flat.
         stock=box(cx,31.1,8,bw,67.8,crown-8)^limit
         stock=roll(stock,1.05)
-        stock-=window(.5,6,13)
+        stock-=window(spec['window_clearance_mm'],6,13)
         stock=roll(stock,.29)
         skin=stock.refine_to_length(1.05).warp_batch(surface).simplify(.002)
         skin^=box(cx,29,9.7,bw+2,66.2,9)
         rails+=skin
-        # The lower pocket stops above the PCB; only the rounded glass
-        # opening goes through the visible face.
-        rails-=screen_box(4.6,26.5,4,27.9,52.9,8.42)
-        rails-=screen_box(4,47,11.9,19,6,2.15)
-        rails,keeper,fixings=mount_parts(rails,spec)
+        rails=pocket(rails,seat)
         for y in fast['rows']:
             pilot=disk(railx(-1,fast['offset']),y,split,fast['pilot']/2,fast['depth'])
-            check(pilot,rails+keeper,'insert depth under display')
+            check(pilot,rails,'insert depth under display')
         for y in cfg['tadpole_y']:
-            check(disk(railx(-1,65.6),y,5,1.75,4.6),rails+keeper,'Tadpole depth under display')
-        # Full depth reservation below the carrier except for designed bearing pads.
-        xiao=screen_box(4.6,26.5,2.9,26.4,51.4,7.575)
-        xiao+=screen_box(4,27,10.475,25,50,1.60)
-        xiao+=window(0,12.075,3.425)
-        xiao+=screen_box(4,47,12.075,16,4,1.6)
-        xiao+=screen_box(4,1.4,6.05,10,1.6,4.425)
-        # Outside defined seats, bound the underside to 12.6 mm depth.
-        # Check individual volumes against *all* seats. Component limits from
-        # the shared STEP plus projected nRF carrier pads (board viewed face up).
+            check(disk(railx(-1,65.6),y,5,1.75,4.6),rails,'Tadpole depth under display')
+        # Carrier, glass and STEP component bounds, plus nRF pad keepouts.
         detail=screen_box(4,27,10.475,25,50,1.6)
         for x in (-.25,19.75):
             for y in (27,49.5):detail-=disk(x,y,10.1,1.25,2.35)
         detail+=window(0,12.075,3.425)
-        detail+=screen_box(4,47,12.075,16,4,1.6)
+        buttons=screen_box(4,47,12.075,16,4,1.6)
+        detail+=buttons
         detail+=screen_box(4,11.8,5.85,18.1,22.7,4.625)
         detail+=screen_box(-1.51,34.2,2.9,9.2,8.5,7.575)
         detail+=screen_box(4.65,42.7,8.4,11.85,7.6,2.075)
@@ -512,14 +572,30 @@ def half(side):
                 if x<0 and y in (39.046,41.586,46.666):continue
                 if x>0 and y in (15.34,17.88,20.42):continue
                 detail+=screen_disk(x,y,9.15,.8,1.325)
-        check_fit(rails,keeper,fixings,detail,spec,check)
-        check(xiao+keeper+fixings,tray+bolts+caps,'installed display')
+        # A 5 mm brass post and 0.50 mm insulator set the PCB back at 10.50.
+        lift=screen['screen_center_mm'][2]-15.5
+        assert abs(lift-.025)<1e-6
+        detail=detail.translate((0,0,lift))
+        package=verify_mount(plate,detail,seat,check)
+        top=package^box(10,49.5,12.1,30,7,3)
+        button_gap=buttons.translate((0,0,lift)).min_gap(top,1)
+        print('head / washer to conservative button envelope',round(button_gap,4))
+        assert button_gap>.30
+        stock=verify_mount(plate,detail,seat,check,stock=True)
+        stock_top=stock^box(10,49.5,12.1,30,7,3)
+        stock_gap=buttons.translate((0,0,lift)).min_gap(stock_top,1)
+        print('optional FX-0250E / washer to button envelope',round(stock_gap,4))
+        assert stock_gap>.05
+        # The larger optional head needs the same lid check as the primary one.
+        moving_fixings=package+stock
+        xiao=detail
+        check(xiao+package,tray+bolts+caps,'installed display')
         check(rails,caps,'cover vs caps')
-        print('glass to opening',round(window(0,12.43,3.07).min_gap(rails,1),3))
-        save(keeper,'right-retainer')
-        # No simplified clips: test both slots and screw pilots as printed.
+        glass=window(0,12.075+lift,3.425)
+        print('glass to opening',round(glass.min_gap(rails,2),3))
+        check(xiao+package,rails,'neutral cover')
         save(rails^box(7,30,-1,38,68,20),'right-display-test')
-        package=keeper+fixings
+        save(plate^box(9.75,28,2,30,56,14),'right-display-plate-test')
     else:package=M()
     save(rails,side+'-cover')
     def local(part):
@@ -564,7 +640,7 @@ def half(side):
         stop=local(box(u,6.35,-r-7.4,1.2,.2,1.5))
         assert (tray^pad).volume()>.52 and (tray^stop).volume()>.25,'sensor datum'
     check(tray,hardware,'integrated sockets')
-    plug=box(jx,-8.15,-1.5,9,12,9) if side=='left' else box(jx,-8.15,-9.4,10,12,10)
+    plug=box(jx,-8.15,-9.4,10,12,10)
     plug+=box(mx,-8.6+cfg['mcu_y_shift'][side],-10.5,14,12,8.5)
     check(plug,pcb+caps+plate,'plug vs moving parts')
     check(plug,tray,'plug insertion')
@@ -582,20 +658,24 @@ def half(side):
             check(module,box(x,y+6.6,-3.6,5,2,2),'diode underside')
             check(module,box(x,y,-3.8,13,12,2.2),'clipped switch pins')
     # Envelopes for rear connectors, low-profile underside shunts and passives.
-    rear=box(jx,6.4,0,6.6,13,5.6)+box(jx,-.9,0,5.5,2.5,5.6)
-    if side=='right':
-        rear=rear.mirror((0,0,1)).translate((0,0,-1.6))
-        check(rear,module+headers+pcb,'inverted J1')
-        # Allow 10 mm moulding along a straight 30 mm approach.
-        jack_sweep=box(jx,-17.15,-9.4,10,30,10)
-        jack_gap=jack_sweep.min_gap(tray+rails+package+xiao,4)
-        print('right jack radial margin at rest',round(jack_gap,3))
-        for u in (-.35,.35):
-            for v in (-.35,.35):
-                for h in (-.35,.35):
-                    path=jack_sweep.translate((u,v,h))
-                    check(path,tray+rails+package+xiao,'rear plug path')
-                    check(rear.translate((u,v,h)),tray+rails,'rear jack travel')
+    jack=box(jx,6.4,-7.2,6.6,13,5.6)+box(jx,-.9,-7.2,5.5,2.5,5.6)
+    check(jack,module+headers+pcb,'underside J1')
+    # Test a 10 mm plug over its full straight approach and suspension travel.
+    jack_sweep=box(jx,-17.15,-9.4,10,30,10)
+    shell=tray+rails
+    check(jack_sweep+jack,package+xiao,"plug vs display")
+    jack_gap=jack_sweep.min_gap(shell,4)
+    travel_gap=jack_gap
+    for u in (-.35,0,.35):
+        for v in (-.35,0,.35):
+            for h in (-.35,0,.35):
+                path=jack_sweep.translate((u,v,h))
+                check(path,shell,'rear plug path')
+                check(jack.translate((u,v,h)),shell,'rear jack travel')
+                travel_gap=min(travel_gap,path.min_gap(shell,4))
+    print(side,'jack clearance neutral / 27 poses',round(jack_gap,3),round(travel_gap,3))
+    assert travel_gap>=.649
+    rear=jack
     check(rear,caps+plate,'TRRS body')
     check(thumbs,plate+rear,'GLP3 body clearance')
     check(thumb_pins,headers+module,'GLP3 underside')
@@ -624,7 +704,7 @@ def half(side):
             part_body=box(x,y-.95,-3.9,8.6,5.9,2.3)
             socket_body=part_body
             check(part_body,thumb_pins+headers+module,'J2')
-        elif part.ref in ('U7','U8','U9','U10'):part_body=box(x,y,0,3.8,3.1,1.6)
+        elif part.ref in ('U7','U8','U9','U10','U11'):part_body=box(x,y,0,3.8,3.1,1.6)
         elif part.ref.startswith(('C','R')) and int(part.ref[1:])>=20:part_body=box(x,y,0,2.5,1.5,1.7)
         elif part.ref in ('U2','U3','Q1'):part_body=box(x,y,0,3.8,3.1,1.6)
         elif part.ref in ('R1','R2','R3','R4','C1','C2','C3','C4','C5','C6','R5','R6','D91'):
@@ -646,9 +726,38 @@ def half(side):
             under+=box(part.x,part.y,-3.8,13,12,2.2)
         if part.ref[0]=='D' and part.ref[1:].isdigit() and int(part.ref[1:])<90:
             under+=box(part.x,part.y,-3.6,9.5,2,2)
+    check(jack,under,'J1 vs switch pins and diodes')
+    check(M.batch_hull([jack,jack.translate((0,0,15))]),tray,'J1 vertical fit')
+    if side=='right':
+        check(panel,pcb+rear+switch_bodies+module+headers+under,'panel vs populated board')
+        spec=cfg['right_spacers']
+        assert spec['length_mm']==3.5
+        for label,(x,y) in spec['xy_mm'].items():
+            spacer,top,base=link_hardware(x,y)
+            assert .599<top.min_gap(base,1)<.601
+            assert top.bounding_box()[5]<=5.301
+            head_gap=top.min_gap(detail,5)
+            seat_gap=top.min_gap(posts(seat),5)
+            print('head to display / seat',label,round(head_gap,4),round(seat_gap,4))
+            assert head_gap>.55 and seat_gap>.39
+            check(M.batch_hull([detail,detail.translate((0,0,12))]),top,'display over head')
+            check(spacer,top+base,'M2 threads '+label)
+            joint=spacer+top+base
+            check(joint,pcb+plate+rear+switch_bodies+module+headers+under+pads,'M2 stack '+label)
+            # Driver access with the board outside the shell, capless.
+            tools=disk(x,y,5.31,2,24)+disk(x,y,-26.61,2,24)
+            check(tools,posts(seat)+pcb+rear+switch_bodies+module+headers+under+pads,'driver '+label)
+            print('M2',label,'populated clearance',round(joint.min_gap(rear+switch_bodies+under,4),3))
+            rear+=joint
     def desk(m):
         return m.translate((0,sy,-bottom)).rotate((tilt,0,0)).translate((0,-sy,0))
     save(desk(tray),side+'-tray')
+    if side=='right':
+        from display_leads import verify
+        check(xiao+package,pcb+rear+headers+module+under+switch_bodies+pads,'module to parts')
+        print('mount to main PCB parts',round(package.min_gap(pcb+rear+switch_bodies+under,4),3))
+        harness=verify(pcb,under+module+headers+rear+pads,detail,package,check,plate)
+        rear+=xiao+package+harness
     if os.environ.get('DIALUME_CLOSURE')=='1':
         from closure import cases, poses, LIFT_POSITIONS
         from ffc import cable
@@ -707,15 +816,11 @@ def half(side):
         # Fit the preassembled upper wheel with the cover. The ball, plugs,
         # knobs, keycaps and screws must be absent at this step.
         below=rigid+tray+hardware+seated_cable+pads
-        assembled=rails+upper+package+xiao
+        assembled=rails+upper
         for n in range(51):
             check(assembled.translate((0,0,n*.5)),below,
                   ('cover descent',side,n))
         print(side,'cover descent OK',n+1)
-        if side=='right':
-            from display_leads import verify
-            verify(tray+hardware+seated_cable,pcb,under+module+headers+rear+plate+pads,
-                   rails,detail,package,check)
     for sign in (-1,1):
         for y in (12,77):
             jig=service_block().rotate((0,0,180 if sign<0 else 0)).translate((railx(sign,70.1),-y,5.5))
@@ -728,18 +833,25 @@ def half(side):
     check(hardware,under+rear+switch_bodies+caps,'populated')
     check(hardware,tray+rails,"bearing vs shell")
     hardware+=upper
+    fixed=bolts+tray+rails+mask+tape+mount+ball+hardware
     if side=='right':
-        min_travel=2
+        tray_gap=1
+        gaps=dict(glass=2.,display=2.,hardware=2.,leads=2.,panel=2.)
         for dx in (-.35,0,.35):
             for dy in (-.35,0,.35):
                 for dz in (-.35,0,.35):
-                    motion=rigid+caps+plug
-                    test=motion.translate((dx,dy,dz))
-                    check(test,xiao+package,'touch travel')
-                    min_travel=min(min_travel,(xiao+package).min_gap(test,2))
-        print('display clearance across 27 poses',round(min_travel,3))
-        assert min_travel>=.399
-    fixed=bolts+tray+rails+mask+tape+mount+ball+hardware
+                    shift=(dx,dy,dz)
+                    extra=reinforcement.translate(shift)
+                    check(extra,fixed,'reinforcement travel')
+                    tray_gap=min(tray_gap,extra.min_gap(tray,1))
+                    for name,obj in zip(gaps,(glass,detail,moving_fixings,harness,panel)):
+                        test=obj.translate(shift)
+                        check(test,fixed,('screen travel',name,shift))
+                        gaps[name]=min(gaps[name],test.min_gap(rails,2))
+        verify_window(rails,detail,moving_fixings)
+        print('cover clearance across 27 poses',gaps)
+        print('added stock to tray across 27 poses',round(tray_gap,3))
+        assert min(gaps.values())>=.449 and tray_gap>=.249
     # Rigid fingertip proxy. 0 degrees faces the opposite hand, 90 the user.
     # Follow the ball from above, report the last clear latitude at 1 degree.
     if os.environ.get('DIALUME_THUMB')=='1':

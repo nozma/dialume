@@ -1,0 +1,2 @@
+(footprint "M2-NPTH" (version 20240108)(generator "dialume")(layer "F.Cu")
+(pad "" np_thru_hole circle(at 0 0)(size 2.3 2.3)(drill 2.3)(layers "*.Cu" "*.Mask")))

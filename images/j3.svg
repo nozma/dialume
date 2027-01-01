@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 475" width="900" height="475">
 <rect width="900" height="475" fill="#edf3f3"/>
 <g font-family="sans-serif" fill="#173043">
-<text x="36" y="44" font-size="24" font-weight="bold">Dialume  /  Rev.1E     •     J3 wired display</text>
+<text x="36" y="44" font-size="24" font-weight="bold">Dialume  /  Rev.1F-M2  •     J3 wired display</text>
 <text x="36" y="74" font-size="16">Rear / USB edge up. View from the screen side through the board. Pin map only.</text>
 <rect x="35" y="104" width="238" height="300" rx="14" fill="#182e3f"/>
 <rect x="590" y="104" width="275" height="300" rx="14" fill="#19423f"/>
@@ -22,7 +22,7 @@
 <text x="56" y="270" font-size="18" fill="white">3　X3</text>
 <text x="637" y="250" font-size="17" fill="white">TP13　3V3</text>
 <path d="M259 264 H338 L535 244 H605" stroke="#925615" stroke-width="3" fill="none"/>
-<text x="432" y="244.0" text-anchor="middle" fill="#925615" font-size="15" font-weight="bold">U9 + R24 only</text>
+<text x="432" y="244.0" text-anchor="middle" fill="#925615" font-size="15" font-weight="bold">U9 / U10   X3</text>
 <path d="M300 264 l11 -7 v14 Z" fill="#925615"/>
 <circle cx="252" cy="309" r="7" fill="#f3ce85"/><circle cx="612" cy="320" r="7" fill="#f3ce85"/>
 <text x="56" y="315" font-size="18" fill="white">4　XRX</text>

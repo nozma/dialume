@@ -7,6 +7,7 @@
 #include "wait.h"
 #include "pins.h"
 #include "motion.h"
+#include "guard.h"
 extern dial_motion_t dial_motion;
 
 #define CLK PMW3610_SCLK_PIN
@@ -114,7 +115,14 @@ void pointing_device_driver_set_cpi(uint16_t cpi) {
 
 uint16_t pointing_device_driver_get_cpi(void) { return resolution; }
 
+bool dial_sensor_ready(void) { return ready; }
+
 void pointing_device_driver_init(void) {
+    if (!dial_hand_valid()) {
+        ready = false;
+        resolution = 0;
+        return;
+    }
     direction = is_keyboard_left() ? PMW3610_LEFT_DIR_PIN : PMW3610_RIGHT_DIR_PIN;
     disable = is_keyboard_left() ? PMW3610_LEFT_OE_N_PIN : PMW3610_RIGHT_OE_N_PIN;
     isolate();

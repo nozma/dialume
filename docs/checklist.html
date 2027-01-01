@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><title>Dialume XIAO ｜ 発注前チェック</title>
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>Dialume ｜ 発注前・納品後チェック</title>
 <style>
 @page{size:A4;margin:10mm}
 *{box-sizing:border-box}body{margin:0 auto;width:188mm;color:#173046;font:9.4pt/1.48 sans-serif}
@@ -6,26 +6,33 @@ header{border-top:5px solid #183447;padding-top:3mm}h1{font-size:18pt;margin:0}h
 p{margin:1mm 0}label{display:block;padding:1.4mm 0 1.4mm 5mm;text-indent:-5mm;border-bottom:1px solid #d1dcdf;break-inside:avoid}
 input{vertical-align:middle;margin:0 1.5mm 0 0;width:3.5mm;height:3.5mm}strong{color:#a53920}
 @media screen{body{padding:4mm;max-width:100%}}@media print{body{font-size:8.7pt;line-height:1.36}label{padding-block:1mm}}
+.sides{display:flex;gap:3mm}fieldset{flex:1;margin:0;border:1px solid #98acb3;padding:0 1.5mm 1mm}legend{color:#00665f;font-weight:bold}fieldset label{display:inline-block;border:0;padding:0;text-indent:0;margin-right:1.5mm;white-space:nowrap}
+@media screen and (max-width:720px){.sides{display:block}fieldset{margin-bottom:2mm}}
+@media print{header{padding-top:1.5mm}h1{font-size:15pt}h2{margin:1.5mm 0 .5mm;font-size:10pt}label{padding-block:.6mm}p{margin:.6mm 0}}
 </style>
-<header><h1>Dialume　XIAO　発注前チェック</h1>
+<header><h1>Dialume　発注前・納品後チェック</h1>
 <p><strong>未確認は保留。PCを試験電源にしない。左右同時USB接続・通電中のTRRS・FFC・J3着脱禁止。</strong></p>
 <p>工具　ノギス、原寸図、テスター、USB-Cブレークアウト、電流制限付き電源、電子負荷、電流計またはシャント、オシロスコープ、温度計、保護回路評価基板。必要な工具や仕様がなければ通電項目は保留。</p>
 <p>試作基板前は同じ端子・仮配線で測る。TP1＝GND、TP2＝U1 5V、TP3＝3V3、TP4＝Tip、TP5＝送電、TP6＝受電。各電圧は同じ側のTP1基準。配線変更・抵抗測定は必ず電源を外し残留電圧ゼロを確認後。</p></header>
 <h2>A　発注前必須　｜　無通電で現物を確認</h2>
-<label><input type="checkbox">01　A4原寸図の縦横各100 mmを確認。U1は裏面、上から見て右奥GP10・左奥GP11。26端子照合、列間15.24、ピッチ2.54、端面・USB突出がケースと適合。13Pの仕上がり穴0.80〜0.90、板厚0.8〜1.6 mmを公差込みで製造先に確認。</label>
-<label><input type="checkbox">02　左1C・右1E・子基板1C×2。全J2は1V8。C14左220nF／右2.2µF。EC固定脚、MXとGLP3の脚・中心穴、右J1裏面、D92の帯は表から見て左、FFC向きと曲げ、球・軸・光学中心が原寸図と整合。プラグ挿入時に外壁と干渉なし、シャントは裏面高さ8 mm以下。実ケーブルはT＝データ、R1＝右→左、R2＝左→右、S＝GND。両端が同順で隣接短絡なし。</label>
+<label><input type="checkbox">01　A4原寸図の縦横各100 mmを確認。U1は裏面、上から見て右奥GP10・左奥GP11。26端子照合、列間15.24、ピッチ2.54、端面・USB突出がケースと適合。左右主基板はJLCPCB標準条件、2層FR-4、板厚1.60 mm。U1のドリルは各26個のØ0.85 mmメッキ付き丸穴。</label>
+<label><input type="checkbox">02　左1F・右1F-M2・子基板1C×2。全J2は1V8。C14左220nF／右2.2µF。EC固定脚、MXとGLP3の脚・中心穴、左右J1裏面、D92の帯は表から見て左、GP3の4.7kΩは左3V3／右GND、FFC向きと曲げ、球・軸・光学中心が原寸図と整合。プラグ挿入時に外壁と干渉なし、シャントは裏面高さ8 mm以下。実ケーブルはT＝データ、R1＝右→左、R2＝左→右、S＝GND。両端が同順で隣接短絡なし。</label>
 <label><input type="checkbox">03　U1単体でUSB VBUS↔端子15を導通・ダイオード両方向で確認。GND・3V3との短絡なし。レギュレータ、VBUS経路、両側の出力定格と外部入力許可・上下限、上流保護を資料で特定。不明ならここで停止。GP19不使用。</label>
-<label><input type="checkbox">03b　右J3は奥からX5／GND／X3／XRX／XTX。R20未実装、JP1・JP2開放。X3と主基板3V3は分離。TP7とVBUSの関係、外部入力許可・逆流経路を特定。XIAOのUSB使用前に全電源を外し5線を切り離す。</label>
+<label><input type="checkbox">03b　右J3は奥からX5／GND／X3／XRX／XTX。R20未実装、JP1・JP2開放。X3と主基板3V3は分離。TP7とUSB VBUSは公開図で直結。現物・外部入力許可・逆流経路を照合。電池なし。XIAOのUSB使用前に全電源を外し5線を切り離す。</label>
 <h2>B　発注前必須　｜　仕様確認後に限り、電流制限下で単体から評価</h2>
 <label><input type="checkbox">04　両側JP1・JP2開放。経路最弱部の定格以下で電流制限しU1を別々に試す。許可された両側の外部給電でUSB VBUSへの逆給電なし。VBUSに電圧が現れる、逆電流が許容超過、電流制限動作、異臭・発熱があれば即遮断。</label>
 <label><input type="checkbox">05　PC・U1を外し保護回路と実ケーブルを電子負荷で試験。各U2は210 kΩで公称条件110〜150 mA制限、持続過負荷でラッチ遮断、解除後に電源再投入で復帰。試験系の定格を超える試験・直短絡禁止。</label>
 <label><input type="checkbox">06　センサーなしの等価負荷でTP3（U6≦3.6 V、USB_VDD 3.135〜3.63 V）・C8・C14・C11、子基板C1とC6を観測。子基板両点1.7〜2.1 V、投入差≦100 µs、VDD立上り≧1 ms、ノイズ≦100 mVpp。U5実効入力容量＞出力容量。急速再投入・遮断時の逆流、U6のOE_N・双方向波形、Q1と片側停止時の注入も確認。未確認はJP2開放、センサー給電禁止。</label>
 <label><input type="checkbox">07　両JP1相当を接続しJP2開放。入力両端・最高想定温度で起動・最大負荷を模擬。両方向で受電側TP2≧外部入力下限＋0.20 Vかつ上限内。受電側連続≦80 mA、ピーク≦100 mA。左右計は構成前≦100 mA、構成後は供給許可内。突入・スリープを確認。実負荷は電気合格・光学部組込後に再検証。</label>
-<label><input type="checkbox">07b　左右誤判定時のGP2誤駆動と表示切断時のU10入力浮きを設計で解消後、評価回路でU7遮断、U8逆流、U9/U10片側停止を検証。J3-1も表示入力下限＋0.20 V以上、上限内。R20を短絡して試さない。</label>
+<label><input type="checkbox">07b　評価回路で左右判定不一致・リセット・休止時にU11-4がLow、表示停止時にX3＜0.10 V、U10-4がHigh、逆給電なし。U7遮断・U8逆流を確認。J3-1とTP7も各入力下限＋0.20 V以上、上限内。TP7は暫定4.55 V以上も必要。R20の短絡禁止。</label>
 <h2>C　印刷試験で確認　｜　電気試験と別判定</h2>
-<label><input type="checkbox">08　GLP3の5キーが全押下から復帰。試験片でMXの爪、Tadpole穴、軸穴を選定。左右3点支持で脱落・擦れ・ピン移動なし。球・軸が着脱でき、押してもレンズに触れない。光学追従は電気試験合格後の別試験。</label>
-<label><input type="checkbox">09　各6点で均等支持。U1下の端子突出≦2.2、ダイオード≦2.0 mm、M2.5×16とインサートで底突き・割れなし。左SW12／右SW14は3ピン。FFCに張り・擦れなし、親指カバーの浮き・接触なし、支持耳のたわみ確認、最上段を奥に寄せてもキーが戻り。端子開口、レール、ねじ、配線、PCBに干渉なし。穴位置や外形の変更が必要ならPCB発注前に改版。</label>
-<label><input type="checkbox">09b　右カバー1E.2の試験片と押さえ枠で爪、M2×4、ガラス周囲を確認。タップで沈まず、5線に張力・擦れ・挟み込みなし。相対移動10 mmはモデル上の検討範囲。</label>
-<h2>D　最終確認</h2>
+<label><input type="checkbox">08　GLP3の5キーが全押下から復帰。試験片でMXの爪、Tadpole穴、軸穴を選定。上下試験片で球を10回挿抜。左右3点支持で脱落・擦れ・ピン移動なし。球・軸が着脱でき、押してもレンズに触れない。光学追従は電気試験合格後の別試験。</label>
+<label><input type="checkbox">09　右プレート上はガラスから9.70 mm以下（電池コネクタのみ12.6 mm以下、穴縁から0.80 mm以上内側）、上カバーと表示部の通常可動隙間0.45 mm以上。黄銅 A/B は外径≦4、長さ3.5 mm。平板厚1.50、上 M2×3 低頭・下 M2×3 なべ。頭の接触・底突き・反り・割れ・導通なし。各6点で均等支持。U1下の端子突出≦2.2、ダイオード≦2.0 mm、M2.5×16とインサートで底突き・割れなし。左SW12／右SW14は3ピン。FFCに張り・擦れなし、親指カバーの浮き・接触なし、右プレートと画面裏・5線に擦れなし。支持部の変形なし。最上段を奥に寄せてもキーが戻る。端子開口、レール、ねじ、配線、PCBに干渉なし。穴位置や外形の変更が必要ならPCB発注前に改版。</label>
+<label><input type="checkbox">09b　右平板1E.4と窓1E.3の試験片。黄銅5 mm×2、裏M2×3.5、上M2×4小径、別体樹脂座2個（平らな側面は手前）と絶縁材。Bとの接触・回転なし。ねじ先・ボタン周囲（≧0.25 mm）・窓の隙間を確認。短絡、浮き、擦れ、5線の張り・挟み込みなし。</label>
+<h2 id="order">D　発注前の最終確認</h2>
 <label><input type="checkbox">10　外観確認、A・B合格、機構の基板影響解消、最終ERC・DRC・穴・Gerberレビュー、費用承認。合格するまで発注保留。</label>
+<h2 id="receive">E　納品後の受入検査　｜　左右主基板の実装前・無給電</h2>
+<p>コンスルーの適合板厚0.80〜1.60 mm、仕上がり穴径Ø0.80〜0.90 mm。穴詰まり・メッキ欠けなし。13ピン×2列が無理なく着座し、浮き・ガタなし。各ピンとランド間の導通が安定。不合格の基板は実装しない。</p>
+<div class="sides"><fieldset><legend>左 U1</legend><label><input type="checkbox">板厚・穴</label><label><input type="checkbox">着座・保持</label><label><input type="checkbox">26端子導通</label></fieldset>
+<fieldset><legend>右 U1</legend><label><input type="checkbox">板厚・穴</label><label><input type="checkbox">着座・保持</label><label><input type="checkbox">26端子導通</label></fieldset></div>
 </html>

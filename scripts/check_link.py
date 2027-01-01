@@ -1,16 +1,26 @@
 """Directed DC reachability from the KiCad exports. No analogue device simulation."""
 from xml.etree import ElementTree as ET
 from pathlib import Path
+import csv, re
 from itertools import product
 from collections import defaultdict
 
 pins={}
 sides=('left','right')
-for side in sides:
+for side in (*sides,'sensor'):
     doc=ET.parse(Path('work')/(side+'.xml'))
     for net in doc.findall('./nets/net'):
         for node in net.findall('node'):
             pins[side,node.get('ref'),node.get('pin')]=(side,net.get('name'))
+    # Check every terminal, including unused pads, against the KiCad netlist.
+    with (Path('hardware')/side/'parts.csv').open() as stream:
+        expected={(row['Reference'],pin):net for row in csv.DictReader(stream)
+                  for field in row['Pin_Net'].split() for pin,net in [field.split(':')]}
+    actual={(ref,pin):('NC' if net.startswith('unconnected-(') else net)
+            for (board,ref,pin),(_,net) in pins.items() if board==side}
+    assert expected==actual,(side,expected.items()^actual.items())
+    print(side,len(actual),'terminals match KiCad')
+    if side=='sensor':continue
     for ref,expected in {'U2':{1:'VIN',2:'GND',3:'VIN',5:'ILIM',6:'TX5'},
                          'U3':{1:'RX5',2:'GND',3:'VIN',5:'GND',6:'VIN'},
                          'U4':{1:'3V3',2:'GND',3:'3V3',5:'RAW1V8'},
@@ -22,6 +32,15 @@ for side in sides:
                          'JP2':{1:'LINK',2:'TEST'},'U1':{15:'5V',25:'LINK'}}.items():
         for num,name in expected.items():
             assert pins[side,ref,str(num)]==(side,name)
+    # Check generated board coordinates as viewed through from the top. The two
+    # locator holes must not swap longitudinal positions when J1 moves underneath.
+    jack=(Path('hardware')/side/'dialume.kicad_pcb').read_text().split('(footprint "Dialume:PJ320D" ',1)[1].split('\n)',1)[0]
+    assert jack.startswith('(layer "B.Cu")')
+    pads={key:(float(x),float(y)) for key,x,y in re.findall(r'\(pad "([^"]+)" smd rect\(at ([-.0-9]+) ([-.0-9]+)\)',jack)}
+    assert pads=={'T':(-3.25,3.825),'R1':(-3.25,-.175),'R2':(-3.25,-3.175),'S':(3.25,4.925)}
+    assert jack.count('(layers "B.Cu" "B.Paste" "B.Mask")')==4
+    for y in (-4.775,2.225):
+        assert f'np_thru_hole circle(at 0 {y})' in jack
     for pin,n in zip(('T','R1','R2','S'),('DATA','RX5','TX5','GND') if side=='left' else ('DATA','TX5','RX5','GND')):
         assert pins[side,'J1',pin]==(side,n)
 count=0

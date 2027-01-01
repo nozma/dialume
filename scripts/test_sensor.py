@@ -37,7 +37,11 @@ static bool sample(void) {
     assert(!driving[11] && !levels[dir()] && !levels[oe()]);
     return bit();
 }
-#define gpio_read_pin(p) sample()
+static bool pull;
+static int strap;
+#define gpio_set_pin_input_high(p) do {driving[p]=false;pull=true;} while (0)
+#define gpio_set_pin_input_low(p) do {driving[p]=false;pull=false;} while (0)
+#define gpio_read_pin(p) ((p)==GP3 ? (strap==2?pull:strap) : sample())
 #define gpio_write_pin(p,b) do { levels[p]=(b); check_bus(); } while(0)
 #define gpio_write_pin_low(p) gpio_write_pin(p,0)
 #define gpio_write_pin_high(p) gpio_write_pin(p,1)
@@ -45,9 +49,11 @@ static bool sample(void) {
 #define gpio_set_pin_output(p) do { driving[p]=true; check_bus(); } while(0)
 #define wait_us(t) ((void)0)
 #define wait_ms(t) ((void)0)
+#include "guard.c"
 #include "pmw3610.c"
 dial_motion_t dial_motion = {0,3,0,0};
 static void init_case(const uint8_t *data, unsigned bytes, bool success) {
+    sampled=false; strap=left;
     rx=data; count=bytes; cursor=0;
     pointing_device_driver_init();
     assert(cursor==bytes*8);
@@ -59,6 +65,17 @@ static void init_case(const uint8_t *data, unsigned bytes, bool success) {
 }
 #define INIT(ok, ...) do { const uint8_t data[]={__VA_ARGS__}; init_case(data,sizeof(data),ok); } while(0)
 int main(void) {
+    // Right misread as left, left misread as right, and open strap.
+    for (int role=0; role<2; ++role) {
+        left=role;
+        for (strap=0; strap<=2; ++strap) {
+            if (strap==role) continue;
+            sampled=false;
+            pointing_device_driver_init();
+            assert(!ready && !valid);
+            for (int i=0;i<32;i++) assert(!driving[i] && !levels[i]);
+        }
+    }
     report_mouse_t r={11,22,3};
     r=pointing_device_driver_get_report(r);
     assert(!r.x && !r.y && r.buttons==3);
@@ -119,18 +136,27 @@ int main(void) {
 #include <string.h>
 #define MATRIX_ROWS 8
 typedef uint8_t matrix_row_t;
-static bool left, master, powered, init;
+static bool left, master, healthy, init, pull, levels[4], driven[4];
+static int strap;
 static uint8_t usb, sent[5], message[5], pos=5;
 static uint32_t now;
 static bool is_keyboard_left(void) {return left;}
+bool dial_sensor_ready(void) {return healthy;}
 #define GP2 2
+#define GP3 3
 #define USB_DEVICE_STATE_CONFIGURED 2
 #define is_keyboard_master() master
 #define usb_device_state_get_configure_state() usb
-#define gpio_write_pin(p,x) do {assert(!left && (p)==2); powered=(x);} while(0)
-#define gpio_write_pin_low(p) gpio_write_pin(p,false)
-#define gpio_set_pin_output(p) assert(!left && (p)==2)
-#define uart_init(b) do {assert(!left && (b)==115200); init=true;} while(0)
+#define gpio_set_pin_input_high(p) do {pull=true;} while (0)
+#define gpio_set_pin_input_low(p) do {pull=false;} while (0)
+#define gpio_set_pin_input(p) ((void)0)
+#define gpio_read_pin(p) (strap==2?pull:strap)
+#define wait_us(t) ((void)0)
+#define gpio_write_pin_low(p) do {assert(!left); levels[p]=false;} while(0)
+#define gpio_write_pin_high(p) do {assert(!left && master && healthy && usb==2 && !suspended); levels[p]=true;} while(0)
+#define gpio_set_pin_output(p) do {assert(!left && !levels[p]);driven[p]=true;} while(0)
+#define powered (levels[2] && levels[3])
+#define uart_init(b) do {assert(!left && (b)==115200 && !powered); init=true;} while(0)
 #define uart_available() (pos<5)
 #define uart_read() message[pos++]
 #define uart_transmit(p,n) do {assert(!left && (n)==5); memcpy(sent,p,5);} while(0)
@@ -142,6 +168,11 @@ typedef struct {bool caps_lock;} led_t;
     (d/'touch.c').write_text(r'''
 #define QMK_KEYBOARD_H "board.h"
 #include "hand.c"
+#include "guard.c"
+#ifndef DIALUME_RIGHT_BENCH
+static void housekeeping_task_user(void) {}
+#endif
+#include "dial_link.h"
 #include "gesture.h"
 static void send_frame(int mode, int gain, bool corrupt) {
     dial_frame(message,DIAL_CONTROL,mode,gain);
@@ -150,31 +181,49 @@ static void send_frame(int mode, int gain, bool corrupt) {
     housekeeping_task_user();
 }
 int main(void) {
-    left=true; master=true; usb=2;
+    master=true; usb=2; healthy=true;
+    for (int role=0;role<2;role++) for (strap=0;strap<3;strap++) {
+        if (!role && strap==0) continue;
+        sampled=false; left=role;
+        keyboard_post_init_user(); housekeeping_task_user();
+        assert(!powered && !init && !driven[2] && !driven[3]);
+    }
+    left=false; strap=0; sampled=false; usb=1;
     keyboard_post_init_user(); housekeeping_task_user();
+    assert(!powered && !init && driven[2] && driven[3]);
+    usb=2; healthy=false; housekeeping_task_user();
     assert(!powered && !init);
-    left=false; usb=1;
-    keyboard_post_init_user(); housekeeping_task_user();
-    assert(!powered && init);
-    usb=2; now=110; send_frame(1,4,false);
+    healthy=true; master=false; housekeeping_task_user();
+    assert(!powered && !init);
+    master=true; now=100; housekeeping_task_user();
+#ifdef DIALUME_RIGHT_BENCH
+    assert(powered && init);
+    now=210; send_frame(1,4,false);
     assert(dial_motion.scroll && dial_motion.gain==4);
     dial_rx_t r={0};
     for(int i=0;i<5;i++) assert(dial_feed(&r,sent[i],now,DIAL_STATUS)==(i==4));
     assert(r.data[2]==1 && r.data[3]==1);
-#ifdef DIALUME_RIGHT_BENCH
-    assert(powered);
-    suspend_power_down_user();
-    assert(!powered);
-#else
-    assert(!powered);
-#endif
-    master=false;
     now=400; send_frame(0,0,false); send_frame(2,2,false); send_frame(0,6,false); send_frame(0,1,true);
-    assert(!powered && dial_motion.scroll && dial_motion.gain==4);
-    now=610; housekeeping_task_user();
+    assert(powered && dial_motion.scroll && dial_motion.gain==4);
+    now=710; housekeeping_task_user();
     assert(!dial_motion.scroll && dial_motion.gain==3);
     dial_feed(&r,0xa5,0,DIAL_STATUS);
     for(int i=1;i<5;i++) assert(!dial_feed(&r,sent[i],50,DIAL_STATUS));
+    send_frame(1,5,false);
+    suspend_power_down_user(); housekeeping_task_user();
+    assert(!levels[2] && !levels[3] && !dial_motion.scroll);
+    pos=0;
+    suspend_wakeup_init_user(); housekeeping_task_user();
+    assert(powered && pos==5 && !dial_motion.scroll);
+    usb=1; housekeeping_task_user(); assert(!powered);
+    usb=2; housekeeping_task_user(); assert(powered);
+    master=false; housekeeping_task_user(); assert(!powered);
+    master=true; housekeeping_task_user(); assert(powered);
+    healthy=false; housekeeping_task_user(); assert(!powered);
+#else
+    send_frame(1,4,false);
+    assert(!init && !levels[2] && !levels[3] && !dial_motion.scroll && pos==0);
+#endif
     for(int gain=1;gain<=5;gain++) {
         dial_set(&dial_motion,0,gain);
         assert(dial_axis(4,&dial_motion.dx,&dial_motion)==gain+1);

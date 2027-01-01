@@ -7,35 +7,75 @@ const matrix_row_t matrix_mask[MATRIX_ROWS] = {
     0x3f, 0x3f, 0x3f, 0x3b
 };
 
-#include "uart.h"
-#ifdef DIALUME_RIGHT_BENCH
-#    include "usb_device_state.h"
-void suspend_power_down_user(void) {
-    if (!is_keyboard_left()) gpio_write_pin_low(GP2);
-}
-#endif
+#include "guard.h"
+#include "pins.h"
 #include "motion.h"
-#include "dial_link.h"
 
 dial_motion_t dial_motion = {0, 3, 0, 0};
+static bool right_ok;
+
+#ifdef DIALUME_RIGHT_BENCH
+#    include "uart.h"
+#    include "usb_device_state.h"
+#    include "dial_link.h"
 static dial_rx_t incoming;
 static uint32_t last_tx, last_rx;
+static bool running, suspended;
 
-void keyboard_post_init_user(void) {
-    if (is_keyboard_left()) return;  // GP2, GP8, GP9 have other functions here.
-    gpio_write_pin_low(GP2);        // XON inhibited until power qualification
-    gpio_set_pin_output(GP2);
-    uart_init(115200);
+static void display_off(void) {
+    if (right_ok) {
+        gpio_write_pin_low(DIAL_ARM_PIN);
+        gpio_write_pin_low(DIAL_REQ_PIN);
+    }
+    running = false;
+    incoming = (dial_rx_t){0};
+    dial_motion = (dial_motion_t){0, 3, 0, 0};
 }
 
-void housekeeping_task_user(void) {
-    if (is_keyboard_left()) return;
-#ifdef DIALUME_RIGHT_BENCH
-    // Bench only. Remote power via TRRS remains disabled until qualified.
-    gpio_write_pin(GP2, is_keyboard_master() &&
-                         usb_device_state_get_configure_state() == USB_DEVICE_STATE_CONFIGURED);
+void suspend_power_down_user(void) {
+    suspended = true;
+    display_off();
+}
+
+void suspend_wakeup_init_user(void) { suspended = false; }
 #endif
+
+#ifdef DIALUME_LINK_PROBE
+void dial_probe_init(void);
+#endif
+
+void keyboard_post_init_user(void) {
+#ifdef DIALUME_LINK_PROBE
+    dial_probe_init();
+#endif
+    right_ok = dial_hand_valid() && !is_keyboard_left();
+    if (!right_ok) return;
+    gpio_write_pin_low(DIAL_REQ_PIN);
+    gpio_write_pin_low(DIAL_ARM_PIN);
+    gpio_set_pin_output(DIAL_REQ_PIN);
+    gpio_set_pin_output(DIAL_ARM_PIN);
+}
+
+#ifdef DIALUME_RIGHT_BENCH
+void housekeeping_task_user(void) {
+    if (!right_ok) return;
+    if (suspended || !is_keyboard_master() || !dial_hand_valid() || !dial_sensor_ready() ||
+        usb_device_state_get_configure_state() != USB_DEVICE_STATE_CONFIGURED) {
+        if (running) display_off();
+        return;
+    }
     uint32_t now = timer_read32();
+    if (!running) {
+        uart_init(115200);
+        // Do not reuse bytes collected before suspend or a lost USB session.
+        for (int n = 0; n < 32 && uart_available(); ++n) (void)uart_read();
+        if (uart_available()) return;
+        last_tx = last_rx = now;
+        gpio_write_pin_high(DIAL_REQ_PIN);
+        gpio_write_pin_high(DIAL_ARM_PIN);
+        running = true;
+        return;
+    }
     for (int n = 0; n < 16 && uart_available(); ++n) {
         if (dial_feed(&incoming, uart_read(), now, DIAL_CONTROL)) {
             dial_set(&dial_motion, incoming.data[2], incoming.data[3]);
@@ -51,3 +91,4 @@ void housekeeping_task_user(void) {
         last_tx = now;
     }
 }
+#endif

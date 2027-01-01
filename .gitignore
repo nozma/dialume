@@ -13,3 +13,6 @@ __pycache__/
 /mechanical/*-carrier.stl
 /mechanical/*-east.stl
 /mechanical/*-west.stl
+/mechanical/right-spacer-A.stl
+/mechanical/right-spacer-B.stl
+/mechanical/right-spacer-guide.stl
