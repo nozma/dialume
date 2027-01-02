@@ -4,7 +4,7 @@ from itertools import product
 import sys
 import numpy as np
 import trimesh
-from mechanics import box, M
+from mechanics import box, M, save
 from manifold3d import Mesh
 from pcba_fit import merge,read,desk,dims,switch_under,link_hardware,components
 from mcu_fit import location,USB_Z
@@ -53,7 +53,23 @@ def fit(side,shell,grip,straight=False):
     trrs=box(key.x,-17.15,-2.2,10,30,10)
     neighbours=dict(surrounding(side))
     local=shell^box(x,0,-21,55,48,30)
-    if not straight:neighbours['TRRS']=trrs
+    if not straight:
+        neighbours['TRRS']=trrs
+        # A solid witness spanning the overlap of the recessed jack and USB-C.
+        # z=-3.38 is the top of the round passage, jack throat starts at -0.65.
+        web=box(key.x,-1.2,-3.379,11.98,.598,2.728)
+        assert (web-shell).volume()<1e-5,side
+        print(side,'divider >=2.728 mm at the root')
+    # Normal projection onto the PCB, not a measure of reach at arbitrary angles.
+    slab=box(x,4.5,-19,16,9,17.39)
+    opening=slab.project()-(shell^slab).project()
+    for name,obj in neighbours.items():
+        if name=='TRRS': continue
+        visible=(obj.project()^opening).area()
+        if visible>.001:
+            print(side,'visible footprint mm2',name,round(visible,2))
+            assert side=='left' and name=='SW6' and visible<4.0
+    print(side,'open projection over board mm2',round(opening.area(),2))
     cable=box(x,face-19,USB_Z-3,14,38,6)
     magnet=cylinder(4.35,38)
     handle=grip.translate((x,-face,USB_Z))
@@ -62,6 +78,15 @@ def fit(side,shell,grip,straight=False):
     assert abs((handle^hood).volume())<1e-6
     # Seated collar occupies the deepest position. Sweep each portion independently.
     tool=box(x,face-20,USB_Z-3.4,15.6,36.4,6.4)+box(x,face-27,USB_Z-3.4,16.4,18,6.4)
+    # With the keyboard lifted, follow the underside of a short boot straight out.
+    # The contact point is 0.90 mm inside the rear wall, on the boot, not its cable.
+    for h in (4.,6.):
+        tip=M.sphere(8,60).translate((x,1.90,USB_Z-h/2-8))
+        sweep=M.batch_hull([tip,tip.translate((0,16,0))])
+        gap=min(sweep.translate(t).min_gap(local,3) for t in poses)
+        print(side,'boot height',h,'underhand clearance',round(gap,3))
+        assert gap>.50 and face-16 < -1.90 < face
+        if not straight:assert sweep.min_gap(trrs,4)>1
     # Lateral pinch on the grip or a 26 mm long plug. A pair of 11 mm round tips.
     for name,part in [('14x6',cable),('8.7',magnet),('grip',tool)]:
         gap=min(part.translate(t).min_gap(local,2) for t in poses)
@@ -77,9 +102,15 @@ def fit(side,shell,grip,straight=False):
     print('nominal depth, worst exposed length 16,26,31.2',round(depth,2),np.round(np.array([16,26,31.2])-depth-.35,2))
 
 if __name__=='__main__':
+    assert abs(location('left')[1]-location('right')[1])<1e-6
     grip=save_grip()
     for side in ['left','right']:
-        fit(side,desk(read(side,'tray'),True)+read(side,'cover'),grip)
+        tray=desk(read(side,'tray'),True)
+        fit(side,tray+read(side,'cover'),grip)
+        # Crop the production underside, keeping the original print angle.
+        x,_=location(side)
+        coupon=tray^box(x,7,-20,32,21,28)
+        save(desk(coupon).translate((-x,7,0)),side+'-port-test')
     sys.path.insert(0,str(root/'variants/straight/smooth'))
     from body import assembly
     combo=merge(assembly())

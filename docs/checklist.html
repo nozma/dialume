@@ -19,7 +19,7 @@ input{vertical-align:middle;margin:0 1.5mm 0 0;width:3.5mm;height:3.5mm}strong{c
 <label><input type="checkbox">02　LEDの1番VDD、C39の＋、R4 82 kΩ、R22 210 kΩ、外観承認・LED在庫・反転実装・端面DFM、裏面CPL 137/151/12点を確認。分割はJ1表面・JB1なし、一体はJ1なし・JB1同番号接続、J2は1.8 V、C14左220 nF／右2.2 µF、右D92。EC、スイッチ、<a href="sourcing.md#センサー用-ffc">FFC（異面50 mm×2）</a>、センサーとレンズ、J3丸ピンの向き・穴・ランドを照合。R20未実装、両JP1・JP2開放。</label>
 <h2>B　受入検査 E の後　｜　無通電で実装後、段階的に給電</h2>
 <label><input type="checkbox">03　J3 は表示側 6604P-40G-121、主基板側 6604S-40。絶縁板厚＝板間実測−自然嵌合高（0～0.80 mm）。板間8.80 mm目標。実装後10回着脱し全極安定導通・支柱着座。太い脚のみ2 mmに短縮。表示側はんだ高さ≦0.70 mm。奥からX5／GND／X3／GND／XRX／XTX。R20未実装、JP1・JP2開放。X3と主基板3V3は分離。TP7とUSB VBUSは直結。現物・外部入力許可・逆流経路を照合。電池なし。XIAOのUSB使用前に全電源を外し表示基板を抜く。</label>
-<label><input type="checkbox">04　無給電でUSBを挿抜できる（<a href="mcu-fit.md">推奨プラグと断面</a>）。JP14絶縁と隙間≧0.20 mm、左EC固定脚の突出≦2.20 mm、左JP1≦7 mm。橋基板は1～4番の導通と隣接短絡なし。TRRSはTデータ／R1右→左／R2左→右／S共通、隣接短絡なし。各U1へ標準UF2を単体で書込。表示・センサーを外して単体電源から開始。</label>
+<label><input type="checkbox">04　無給電でUSBを挿抜できる（<a href="mcu-fit.md">推奨プラグと断面</a>）。TRRSとの隔壁・覆いに欠損や反りなし。配線とソケットに圧痕なし。JP14絶縁と隙間≧0.20 mm、左EC固定脚の突出≦2.20 mm、左JP1≦7 mm。橋基板は1～4番の導通と隣接短絡なし。TRRSはTデータ／R1右→左／R2左→右／S共通、隣接短絡なし。各U1へ標準UF2を単体で書込。表示・センサーを外して単体電源から開始。</label>
 <label><input type="checkbox">05　制限電源でTP2とTP3を測り、3V3は3.135～3.60 Vと確認。無給電で両JP1を閉じ、JP2開放のまま左右交互に給電。TP5→相手TP6、受電RAW目安4.30～5.00 V、空きUSBは未接続、両側3V3正常。信号試験後に無給電でJP2を閉じる。</label>
 <label><input type="checkbox">06　PMW3610は1枚ずつ手はんだ。実装前にJ2の1番対6番を確認。1.70～2.10 V、立上りと信号条件は電源資料で判定。合格後、閉じる前にUSBを片側ずつ接続して更新キーを確認。FFCは左49.5～50.5、右48.5～51.5 mm。端末を選別し無給電で全6線の1対1導通・短絡なしを確認。両方向でUSB列挙前後の電流、両球・全キー、スリープ復帰を確認。</label>
 <label><input type="checkbox">06b　両方向の電気試験後、R20開放で消灯→低輝度RGB、発光順・復帰を確認。</label>

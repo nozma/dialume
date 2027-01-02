@@ -109,4 +109,4 @@ python scripts/check_docs.py
 
 ## USB 通路の確認
 
-分割型と一体型のケース生成後に `python3 scripts/usb_access.py` を実行する。短いプラグ用の任意部品を出力し、直線プラグ、円筒、グリップの挿抜と指先の空間を検査する。日本語フォントファイルを環境変数 `JP_FONT` に指定して `python3 scripts/usb_section.py` を実行すると[断面図](../images/usb-access.png)を生成する。
+分割型と一体型のケース生成後に `python3 scripts/usb_access.py` を実行する。短いプラグ用の任意部品と[左右の試験片](mcu-fit.md#開口部の試験片)を出力し、直線プラグ、円筒、グリップの挿抜、指先の空間、隔壁の断面と部品の露出を検査する。日本語フォントファイルを環境変数 `JP_FONT` に指定して `python3 scripts/usb_section.py` を実行すると[断面図](../images/usb-access.png)を生成する。

@@ -20,7 +20,7 @@ def verify(s):
     plate=read(s,'plate')
     # Probe the continuous rear wall except for the two working openings.
     wall=box(62,-1.85,-9.9,122,.2,14.9)
-    wall-=cad.usb_throat(x)+box(j,-5.1,-3.2,12.1,8.2,12.)+box(j,-2.35,-.65,8.3,7.,7.)
+    wall-=cad.usb_throat(x)+cad.jackcut(j)+box(j,-2.35,-.65,8.3,7.,7.)
     check(wall,wall-shell,'rear wall')
     def gap(a,b,travel=False):
         return min(a.translate(t).min_gap(b,5) for t in (product([-.35,0.,.35],repeat=3) if travel else [(0.,0.,0.)]))

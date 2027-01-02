@@ -32,7 +32,7 @@ Dialume は、左右の親指でトラックボールを操作できる有線キ
 | --- | --- |
 | キー配置 | 19 mm ピッチ。親指列は左 3、右 2。全 38 個の C41430893 を裏面 PCBA の候補とする |
 | [個別照明](docs/rgb.md) | 38 灯。Vial から単色・色変化を設定。初期消灯。表示試験版では電流をさらに制限 |
-| メインコントローラー | 左右に [SparkFun Pro Micro RP2040 16 MB（DEV-18288）](https://www.sparkfun.com/sparkfun-pro-micro-rp2040.html) を各 1 枚。主基板裏に 高さ 3.5 mm の 12 ピンコンスルー各 2 列で着脱。GP4・5・22 で行を選択。マイコンの補助ケーブルは不要。[U1 の取り付け](docs/mcu-fit.md)・[USB の断面図](images/usb-access.png)。左右主基板は [JLCPCB 標準条件](docs/plan.md#主基板の製造公差) で 2 層 FR-4、板厚 1.60 mm、U1 は Ø0.85 mm の丸穴 |
+| メインコントローラー | 左右に [SparkFun Pro Micro RP2040 16 MB（DEV-18288）](https://www.sparkfun.com/sparkfun-pro-micro-rp2040.html) を各 1 枚。左右とも USB-C の奥行きは 15.45 mm。背面から底へ続く指掛けと基板裏の覆いを設ける。主基板裏に高さ 3.5 mm の 12 ピンコンスルー各 2 列で着脱。GP4・5・22 で行を選択。マイコンの補助ケーブルは不要。[U1 の取り付け](docs/mcu-fit.md)・[USB の断面図](images/usb-access.png)。左右主基板は [JLCPCB 標準条件](docs/plan.md#主基板の製造公差) で 2 層 FR-4、板厚 1.60 mm、U1 は Ø0.85 mm の丸穴 |
 | 左のダイヤル | EC12 互換 2 基。基準部品は Bourns PEC12R-4222F-S0024 |
 | 右の表示器 | [XIAO nRF52840 Plus 搭載 IPS タッチ液晶](https://wiki.seeedstudio.com/getting_started_1.47_inch_touch_display_nrf52840/) を仮採用。縦 172 × 320 px。XIAO は表示・タッチ専用で、右主基板の [J3 丸ピンソケット](docs/display.md#接続と操作) に差し込む。表示基板に 6604P-40G-121、主基板に 6604S-40 を各 6 極はんだ付け |
 | トラックボール | 左 Ø25 mm・右 Ø34 mm。各 3 点ベアリング支持。球頂は机から約 31.3 mm・35.0 mm（足なし） |

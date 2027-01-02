@@ -178,7 +178,7 @@ function draw(){
   g.depthMask(true);
   g.depthFunc(g.LESS);
 }
-const presets=['俯瞰','上面','手前','背面','底面','左の内部','右の内部','カバー裏','左FFC','右FFC','タッチ液晶','右TRRS','画面枠','液晶の固定','液晶の接続','右プレート裏','左右TRRS','画面下の隙間','画面下のプレート','スペーサー位置','スペーサー側面','M2 ねじ裏面','左右プレート','液晶横のTadpole','電池コネクタ','左マイコン','右マイコン','JP14 絶縁','RGB 表','RGB 裏'];
+const presets=['俯瞰','上面','手前','背面','底面','左の内部','右の内部','カバー裏','左FFC','右FFC','タッチ液晶','右TRRS','画面枠','液晶の固定','液晶の接続','右プレート裏','USB 底面開口','画面下の隙間','画面下のプレート','スペーサー位置','スペーサー側面','M2 ねじ裏面','左右プレート','液晶横のTadpole','電池コネクタ','左マイコン','右マイコン','JP14 絶縁','RGB 表','RGB 裏'];
 function preset(i){
   const wiring=i===8||i===9, left=i===5||i===8;
   side=i<5||i===7?'':left?'left':'right';
@@ -193,7 +193,7 @@ function preset(i){
   if(i===13){yaw=-.58;pitch=.48;center=[28,8,-19];size=75;for(let k in layers)$(k).checked=['Retainer','RetainerScrews','Display','Plate','Spacer','Leads','Socket','Seat'].includes(k)}
   if(i===14){yaw=-1.35;pitch=.14;center=[17,6,-34];size=30;for(let k in layers)$(k).checked=['Retainer','RetainerScrews','Display','Leads','Socket','Seat','Electronics'].includes(k)}
   if(i===15){yaw=-.38;pitch=-1.06;center=[23,4,-13];size=88;for(let k in layers)$(k).checked=(k==='Plate'||k==='Spacer')}
-  if(i===16){side='';yaw=Math.PI;pitch=.07;center=[0,4,-42];size=140;for(let k in layers)$(k).checked=true}
+  if(i===16){side='';yaw=Math.PI-.10;pitch=-.80;center=[-1,-5,-38];size=115;for(let k in layers)$(k).checked=true}
   if(i===17||i===18){yaw=i===17?-1.12:-.18;pitch=i===17?-.18:1.18;center=[28,5,-20];size=74;for(let k in layers)$(k).checked=(i===17?['Plate','Display','Retainer','Leads','Socket','Seat','RetainerScrews','Spacer']:['Plate','Leads','Socket','Seat','Electronics','Spacer']).includes(k)}
   if(i===19||i===20){yaw=i===19?0:-1.52;pitch=i===19?Math.PI/2:.015;center=[29,2,-25];size=i===19?62:55;for(let k in layers)$(k).checked=['Spacer','Leads','Socket','Seat','Electronics'].includes(k)||(i===20&&k==='Plate')}
   if(i===21){yaw=0;pitch=-Math.PI/2;center=[29,2,-25];size=62;for(let k in layers)$(k).checked=['Spacer','Leads','Socket','Seat','Electronics','Pins'].includes(k)}
@@ -217,7 +217,7 @@ function preset(i){
     for(let k in layers)$(k).checked=show.includes(k);
   }
   document.querySelectorAll('nav button').forEach((v,j)=>v.classList.toggle('on',i===j));
-  $('hint').textContent=i===28?'スイッチ本体を非表示にしています。水色は発光面の位置。明るさと透過は実機で確認します。':i===29?'裏面の白は反転実装 LED、金色の端子は 1 番 VDD。紫はホットスワップソケット。':i===27?'右マイコンの JP14。緑の絶縁フィルムを非表示にすると、USB パッドが見えます。隙間は実測してください。':i>=25?'基板裏。青のボタンが BOOT、黒が RESET。紫は全キー共通のMXソケット。マイコンは基板をケースから取り出して下側へ抜きます。':i===24?'橙はガラスから全厚12.6 mmを見込んだ電池コネクタの仮形状。基板まで1.225 mm、プレートまで1.0 mm。プレートとXIAO本体は非表示。':i===23?'液晶横の 2 点は独立した形状。端子用の長穴と画面下の面は維持。':i===22?'取付穴は片側 6 点、直径 3 mm。各タブの先端は R1.5、標準の付け根は R2.5。':i===21?'基板裏から M2×3 なべねじを締結。右マイコンを挿す前に作業します。':i===19?'プレートを外した表示。A・B の黄銅スペーサーと上側の M2×3 低頭ねじ。':i===20?'右基板とプレートの間は 3.50 mm。黄銅は識別色で表示。':i===17?'主基板と表示基板の間隔は8.80 mm。裏面部品は公開基板データを参照した仮形状。':i===18?'中央に別体の支持座用の穴 2 個、手前に液晶用の貫通穴 2 個。奥は USB、TRRS と TP4 の逃げ。手前に TP5、TP6 の小穴があります。':i===16?'奥側から見た左右の端子。上段がTRRS、下段がUSB。TRRSの抜き差しは両側とも無給電で。':i===15?'左右とも厚さ 1.50 mm の平板。中央の支持座は着脱式。画面の下を面でつなぎ、Tadpole の位置を維持。':i===14?'上は 6604P-40G-121、下は 6604S-40。薄緑の絶縁板は 0.55 mm の例。実際は板間距離から自然に嵌合した高さを引いて決めます。プレートは非表示。':i===13?'液晶をプレートに固定。手前は黄銅柱 3.5 mm、中央は別体の樹脂座。XIAO を非表示にすると支持部が見えます。':i===12?'ガラスは中立で 0.275 mm 突出、周囲は片側 1.00 mm。画面の周囲と右上カバーは一体成形。':i===11?'右側を背面から表示。TRRSは主基板の表面。プラグの想定外径は10 mm以内。':i===10?'右TRRSは基板表・奥向き。「液晶の固定」で支持部を確認できます。表示は仮画像。':wiring?(left?'左 50 mm・SW12とSW13の左位置決め脚は基板上面から3 mm以内':'右 50 mm・SW14は5ピンMX')+'。橙は反対面接点のFFC。灰色は端子・ダイオードの仮形状。':i===7?'金色が熱圧入インサート。表示を外すと止まり穴が見えます。':side?'「下段ベアリング・軸」を外すと一体化した溝が見えます':'左 Ø25 mm　/　右 Ø34 mm';
+  $('hint').textContent=i===16?'背面から底を見た図。画面左が右手用です。ケース透過でマイコンの位置を確認できます。':i===28?'スイッチ本体を非表示にしています。水色は発光面の位置。明るさと透過は実機で確認します。':i===29?'裏面の白は反転実装 LED、金色の端子は 1 番 VDD。紫はホットスワップソケット。':i===27?'右マイコンの JP14。緑の絶縁フィルムを非表示にすると、USB パッドが見えます。隙間は実測してください。':i>=25?'基板裏。青のボタンが BOOT、黒が RESET。紫は全キー共通のMXソケット。マイコンは基板をケースから取り出して下側へ抜きます。':i===24?'橙はガラスから全厚12.6 mmを見込んだ電池コネクタの仮形状。基板まで1.225 mm、プレートまで1.0 mm。プレートとXIAO本体は非表示。':i===23?'液晶横の 2 点は独立した形状。端子用の長穴と画面下の面は維持。':i===22?'取付穴は片側 6 点、直径 3 mm。各タブの先端は R1.5、標準の付け根は R2.5。':i===21?'基板裏から M2×3 なべねじを締結。右マイコンを挿す前に作業します。':i===19?'プレートを外した表示。A・B の黄銅スペーサーと上側の M2×3 低頭ねじ。':i===20?'右基板とプレートの間は 3.50 mm。黄銅は識別色で表示。':i===17?'主基板と表示基板の間隔は8.80 mm。裏面部品は公開基板データを参照した仮形状。':i===18?'中央に別体の支持座用の穴 2 個、手前に液晶用の貫通穴 2 個。奥は USB、TRRS と TP4 の逃げ。手前に TP5、TP6 の小穴があります。':i===16?'奥側から見た左右の端子。上段がTRRS、下段がUSB。TRRSの抜き差しは両側とも無給電で。':i===15?'左右とも厚さ 1.50 mm の平板。中央の支持座は着脱式。画面の下を面でつなぎ、Tadpole の位置を維持。':i===14?'上は 6604P-40G-121、下は 6604S-40。薄緑の絶縁板は 0.55 mm の例。実際は板間距離から自然に嵌合した高さを引いて決めます。プレートは非表示。':i===13?'液晶をプレートに固定。手前は黄銅柱 3.5 mm、中央は別体の樹脂座。XIAO を非表示にすると支持部が見えます。':i===12?'ガラスは中立で 0.275 mm 突出、周囲は片側 1.00 mm。画面の周囲と右上カバーは一体成形。':i===11?'右側を背面から表示。TRRSは主基板の表面。プラグの想定外径は10 mm以内。':i===10?'右TRRSは基板表・奥向き。「液晶の固定」で支持部を確認できます。表示は仮画像。':wiring?(left?'左 50 mm・SW12とSW13の左位置決め脚は基板上面から3 mm以内':'右 50 mm・SW14は5ピンMX')+'。橙は反対面接点のFFC。灰色は端子・ダイオードの仮形状。':i===7?'金色が熱圧入インサート。表示を外すと止まり穴が見えます。':side?'「下段ベアリング・軸」を外すと一体化した溝が見えます':'左 Ø25 mm　/　右 Ø34 mm';
   draw()
 }
 presets.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>preset(i);$('views').append(b)});
@@ -226,8 +226,8 @@ let pts=new Map();c.oncontextmenu=e=>e.preventDefault();c.onpointerdown=e=>{c.se
 c.onpointermove=e=>{let old=pts.get(e.pointerId);if(!old)return;let x=e.clientX,y=e.clientY,u=x-old[0],v=y-old[1];pts.set(e.pointerId,[x,y]);if(pts.size==2){let [X,Y]=[...pts.entries()].find(([i])=>i!=e.pointerId)[1];zoom(Math.hypot(X-old[0],Y-old[1])/Math.max(1,Math.hypot(X-x,Y-y)))}else if(e.buttons==2||e.shiftKey){dx+=2*u/c.clientWidth;dy+=2*v/c.clientHeight}else{yaw-=u*.009;pitch=Math.max(-1.571,Math.min(1.571,pitch+v*.009))}draw()};
 c.onwheel=e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))};slider.value=0;
 const detail=document.documentElement.hasAttribute('data-thickness');
-preset(detail?12:28);
-if(detail)setTransparency(lastLevel);
+preset(16);
+setTransparency(0);
 $('shellControls').hidden=false;new ResizeObserver(draw).observe(c);document.body.dataset.loaded='ok'
 }
 try{run()}catch(e){document.querySelector('main').innerHTML='<img src="data:image/png;base64,PNG64"><div id="hint">静止画表示中。3D 表示には WebGL 2 が必要です。</div>';console.error(e)}

@@ -373,7 +373,7 @@ views['battery']=((-.98,-.16,.26),32,1450,870)
 views['wiring']=((-1,.32,.28),33,1450,870)
 views['mount']=((-.72,-1,.58),78,1440,1050)
 views['ramp']=((-.88,-1,.47),92,1440,960)
-views['ports']=((0,1,.07),139,1750,550)
+views['ports']=((0,1,-.64),121,1560,620)
 views['jack']=((.18,1,.14),92,1450,680)
 views['mcu']=((0,.10,-.97),92,1400,1040)
 views['touch']=((-.4,-.65,1.4),89,1280,1090)
@@ -454,7 +454,7 @@ for name in sys.argv[1:] or views:
     if name=='wiring':target=np.array([-1,-12,5])
     if name=='mount':target=np.array([0,-29,9])
     if name=='ramp':target=np.array([0,-36,13])
-    if name=='ports':target=np.array([0,-5,4])
+    if name=='ports':target=np.array([0,-7,-5])
     if name=='jack':target=np.array([0,-5,5])
     if name=='mcu':target=np.array([0,-29,-6])
     if name=='touch':target=np.array([0,-33,9])
@@ -464,7 +464,7 @@ for name in sys.argv[1:] or views:
                      'film':{'type':'hdrfilm','width':w,'height':h,'rfilter':{'type':'gaussian'}}},
            'sky':{'type':'constant','radiance':{'type':'rgb','value':[.68,.71,.77]}},
            'key':{'type':'directional','direction':[.45,-.32,-1],'irradiance':{'type':'rgb','value':[1.8,1.68,1.55]}}}
-    if name not in ['bottom','exploded','side','rear','mount','wiring','battery','mcu']:meshes['floor'].append(tm.creation.box([3000,3000,1]).apply_translation([0,0,-14.71]))
+    if name not in ['ports','bottom','exploded','side','rear','mount','wiring','battery','mcu']:meshes['floor'].append(tm.creation.box([3000,3000,1]).apply_translation([0,0,-14.71]))
     for k,objects in meshes.items():
         path=out/(k+'.ply')
         tm.util.concatenate(objects).export(path)
@@ -475,6 +475,7 @@ for name in sys.argv[1:] or views:
     if name=='battery':scene['key']['direction']=[1,.35,-.65]
     if name=='wiring':scene['key']['direction']=[1,.35,.3]
     if name=='mount':scene['key']['direction']=[.7,.8,-.65]
+    if name=='ports':scene['key']['direction']=[.15,-.64,1]
     if name=='mcu':scene['key']['direction']=[.3,-.24,.8]
     pixels=np.array(mi.render(mi.load_dict(scene),spp=10))
     img=Image.fromarray(np.uint8(np.clip(pixels,0,1)**(1/2.2)*255))

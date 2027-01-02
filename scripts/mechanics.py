@@ -191,6 +191,24 @@ def round_tadpole_tabs(plate,side,railx):
     return plate
 
 
+def scoop(x):
+    # Finger pad entering from below. Flare into the rear slot so it can
+    # follow a short plug outwards, retaining the floor under the SW6 socket.
+    from mcu_fit import USB_Z
+    finger=M.sphere(9.3,96).translate((x,1.90,USB_Z-10))
+    lead=M.batch_hull([box(x,y,-21,w,.1,12.6) for y,w in [(-3.0,23.0),(-.55,18.),(.20,16.)]])
+    lip=M.batch_hull([disk(x+i*6.5,y,-21,1.5,10.5) for i in (-1,1) for y in (0.,-4)])
+    return finger+lead+lip
+
+def port_shield(side,x):
+    # Build a ceiling back from the divider. Top remains below the moving PCB.
+    # Stop short of the left SW6 socket and the right R20 pads.
+    def roof(u,v,end):
+        return box(x+(u+v)/2,(end-1.45)/2,-4.30,v-u,end+1.45,1.98)
+    if side=='left':
+        return roof(-9.25,9.25,1.20)+roof(-9.25,2.85,4.20)+roof(-9.25,.40,8.70)
+    return roof(-8.55,9.25,9.45)
+
 def usb_throat(x):
     # Flared cheeks, round centre and a shallow pocket under the long plug.
     from mcu_fit import USB_Z as z
@@ -200,10 +218,10 @@ def usb_throat(x):
     opening=M.batch_hull([slit(-3,23),slit(-.55,18.0)])+M.batch_hull([slit(-.55,18.0),slit(.4,18.0)])
     centre=M.batch_hull([M.cylinder(18.5,4.67,4.67,96).rotate((90,0,0)).translate((x+u,3.5,z+v))
                          for u in (-.35,.35) for v in (-.35,.35)])
-    return opening+centre
+    return opening+centre+scoop(x)
 
 def jackcut(j):
-    return box(j,-5.1,-2.81,12.,8.2,12.)+box(j,-2.35,-.65,8.2,7.,7.)
+    return box(j,-5.75,-5.6,12.,8.5,15.)+box(j,-2.35,-.65,8.2,7.,7.)
 
 def half(side,straight=False):
     def emit(obj,name):
@@ -301,6 +319,10 @@ def half(side,straight=False):
     outer=outer^foot
     # Hollow the deeper rear wedge, leaving a flat optical seat and FFC route.
     rear_void=box(62-extx/2,24.7,-25,125.6+extx,50,16)^incline(bottom+2.4)
+    if side=='right':
+        # Give the shunt the same floor section as the existing rear recess.
+        jp=ps['JP1']
+        rear_void+=box(jp.x,jp.y,-25,9,6,16)^incline(bottom+2.4)
     # Retain a horizontal bed under the adapter even where it meets the rear recess.
     rear_void-=box(bx,by-25,-25,18,10,17)
     if side=='left':
@@ -314,6 +336,7 @@ def half(side,straight=False):
     tray+=disk(bx,by,0,r+4.65,5.9)-disk(bx,by,-1,r+2.8,8)-box(62,25,-1,126,120,8)
     # Rear-facing J1 on the switch side. Leave the slot open for
     # vertical assembly of the split case. Straight omits both jacks.
+    tray+=port_shield(side,mx)
     if not straight:tray-=jackcut(jx)
     tray-=usb_throat(mx)
     # Keep the full 4.5 mm component envelope even at the lower end of U1.

@@ -46,9 +46,9 @@ for i,s in enumerate(('left','right')):
         label(76,dy+25,'通過範囲',24,teal)
         label(1328,dy,'円筒モデル',24,'white','mm')
     for v in [face,-2.8]:
-        for a in range(-155,178,11):
+        for a in range(-190,178,11):
             d.line((X(v),dy+a,X(v),dy+a+5),fill=ink,width=2)
-    y=dy-108
+    y=dy-191
     d.line((X(face),y,X(-2.8),y),fill=ink,width=2)
     label((X(face)+X(-2.8))/2,y-20,f'{face+2.8:.2f}',25,ink,'mm')
     label(X(-2.8)+15,y,'ケース外面',21)
