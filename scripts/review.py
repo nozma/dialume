@@ -208,7 +208,7 @@ board=layout['controller_board']
 assert (board['part_number'],board['schematic_revision'])==('DEV-18288','v11')
 assert board['qwiic']=='unused' and board['decoder']=='SN74LVC138APWR'
 assert board['mount']['pins_per_header']==12 and board['mount']['headers_per_board']==2
-assert board['mount']['height_mm']==2.5 and board['mount']['drill_mm']==.85
+assert board['mount']['height_mm']==3.5 and board['mount']['drill_mm']==.85
 labels='GP0 GP1 GND GND GP2 GP3 GP4 GP5 GP6 GP7 GP8 GP9 RAW GND RST 3V3 GP29 GP28 GP27 GP26 GP22 GP20 GP23 GP21'.split()
 for side in ['left','right']:
     parts={p.ref:p for p in components(side)}

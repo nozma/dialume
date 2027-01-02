@@ -1,6 +1,6 @@
 # 試作 1 組の少量調達
 
-RGB 左右主基板を各 1 枚、センサー子基板 1D を 2 枚使う。[1 組分の総部品表](../hardware/prototype-bom.csv)は部品を数えるための資料で、工場向け BOM は基板別に分けてある。[予算表](../hardware/prototype-cost.csv)の円価格は掲載時の参考額。販売単位で切り上げ、表示・代表・参考価格のみの小計は約 25,069 円。仮予算や空欄の要見積項目、送料・輸入費用を含まず、総額は未確定。日本向けの海外発送も含む。掲載時の在庫と価格は各販売元で再確認する。
+RGB 左右主基板を各 1 枚、センサー子基板 1D を 2 枚使う。[1 組分の総部品表](../hardware/prototype-bom.csv)は部品を数えるための資料で、工場向け BOM は基板別に分けてある。[予算表](../hardware/prototype-cost.csv)の円価格は掲載時の参考額。販売単位で切り上げ、表示・代表・参考価格のみの小計は約 21,224 円。仮予算や空欄の要見積項目、送料・輸入費用を含まず、総額は未確定。日本向けの海外発送も含む。掲載時の在庫と価格は各販売元で再確認する。
 
 ## 発注前に優先する確認
 
@@ -13,7 +13,7 @@ RGB 左右主基板を各 1 枚、センサー子基板 1D を 2 枚使う。[1 
 | 部品・必要数 | 調達先と販売単位 | 選定条件 |
 |---|---|---|
 | SparkFun Pro Micro RP2040 16 MB ×2 | [スイッチサイエンス](https://www.switch-science.com/products/7441) 1 枚 2,332 円、確認時は在庫 1 枚。[DigiKey](https://www.digikey.jp/ja/products/detail/sparkfun-electronics/18288/15216111) は 1 枚から税込換算約 2,081 円、在庫表示あり | **DEV-18288**。左右とも 12 極×2 列、側面の + が RAW。[公式回路図 v11](https://cdn.sparkfun.com/assets/4/a/6/d/6/SparkFun_Pro_Micro_RP2040_Schematic.pdf)を照合。裏の USB パッドは配線しない |
-| 12P コンスルー ×4 | [遊舎工房](https://shop.yushakobo.jp/products/31) 1 本単位。12P 高さ 2.5 mm 選択時の価格と在庫を再確認 | XB-3-2.5-12P を 1 枚 2 本。[MAC8 適合条件](https://www.mac8sdk.co.jp/uploads/entry_meta/file_value/1117/mac8_2022r103_jp-xb.pdf)は接触側の仕上径 0.80～0.90 mm、厚さ 0.8～1.6 mm。主基板は指定 Ø0.85 mm で納品後に検査 |
+| 12P コンスルー ×4 | [スイッチサイエンス](https://www.switch-science.com/products/7448) 1 本 385 円、計 1,540 円 | XB-3-3.5-12P を 1 枚 2 本。[MAC8 適合条件](https://www.mac8sdk.co.jp/uploads/entry_meta/file_value/1117/mac8_2022r103_jp-xb.pdf)は接触側の仕上径 0.80～0.90 mm、厚さ 0.8～1.6 mm。主基板は指定 Ø0.85 mm で納品後に検査 |
 | XIAO 1.47″ IPS nRF52840 Plus ×1 | [スイッチサイエンス](https://www.switch-science.com/products/11439) 1 台 3,721 円、在庫表示あり | 100004242。ESP32 版の端子は転用しない。表示器側 USB 使用前は全電源を外して J3 を切り離す |
 | J3 ヘッダー・ソケット各 6 極 | 秋月の [6604P-40G-121](https://akizukidenshi.com/catalog/g/g101382/) 230 円と [6604S-40](https://akizukidenshi.com/catalog/g/g101591/) 150 円。各 40 極を 1 本、両方在庫表示あり | 各 6 極を切り出す。丸ピンの径と向き、端子加工、絶縁板は[表示器の手順](display.md)に従う。余りで嵌合を先に試す |
 | Tadpole D3.0 80A ×12 | [遊舎工房](https://shop.yushakobo.jp/products/12313) 14 個 990 円、在庫表示あり | 1 袋で左右各 6 個と予備 2 個。径と硬度をそろえる |
@@ -23,7 +23,7 @@ RGB 左右主基板を各 1 枚、センサー子基板 1D を 2 枚使う。[1 
 
 - [HanElectricity C41430893](https://jlcpcb.com/partdetail/HanElectricity-CPG151101S1116/C41430893) は Economic 対応の Extended 掲載品。38 個を裏面に実装する。工場の在庫、面付けと反転 LED の受理を発注時に確認する。
 - 分割型は表側の PJ320D 2 個と 4 極ストレート TRRS、一体型は [XB-3-2.5-4P](https://www.mac8sdk.co.jp/uploads/entry_meta/file_value/1117/mac8_2022r103_jp-xb.pdf) 2 本と接続基板 1 枚を用いる。
-- 通常部は MX 33 個。左 SW12・SW13 は −X 側の位置決め脚がスイッチ底面から 3.00 mm 以下、径 1.70 mm 以下のものを選ぶ。[FFC 試験条件](closure.md)を参照。
+- 通常部は MX 33 個。左 SW12・SW13 も一般的な 5 ピン MX を無加工で取り付ける想定。[FFC 試験条件](closure.md)を参照。
 
 ### 親指の Gateron Low Profile 3.0 ×5
 

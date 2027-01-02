@@ -55,7 +55,7 @@
       "removable": true,
       "header_type": "コンスルー",
       "pins_per_header": 12,
-      "height_mm": 2.5,
+      "height_mm": 3.5,
       "drill_mm": 0.85,
       "headers_per_board": 2
     }

@@ -27,9 +27,17 @@ def left_bends(a,t,off,d,cfg,strong=False):
         # Penalise distance from the socket bottom and the near vertical edge.
         xx,yy,zz=(np.concatenate([sw,sw.mean(axis=1)[:,None]],axis=1)-pos).reshape(-1,3).T
         corner=np.maximum(0,np.minimum.reduce((yy+54.12,zz+4.53,9.3-xx,-yy-46.)))
-        return np.r_[e[:3]-pos,e[3:]*6,l-length,np.maximum(0,Z-(-4.65+pos[2]))[:44]*.35,
+        # Keep the first bend away from the left locator of SW13. Include
+        # both edges and the projected envelope of the insulated strip.
+        # This is a fit target only. Check all actual spans and solids
+        # separately with mx_peg_fit.py and shim_check.py.
+        xx,yy,zz=(segments[:9,:,:]-pos).reshape(-1,3).T
+        tol=rule['allowance']
+        dist=np.hypot(np.maximum(0.,np.abs(xx-23.67)-tol),np.maximum(0.,np.abs(yy+47)-tol))
+        peg13=np.maximum(0,np.minimum(1.52-dist,zz+4.25))
+        return np.r_[peg13*.65,e[:3]-pos,e[3:]*6,l-length,np.maximum(0,Z-(-4.65+pos[2]))[:44]*.35,
                      np.minimum(0,Z-bed)*.12,corner*.10,(q-ref)*scales*.009,
-                     min(0.,q[-4]-1.425)*.13,q[-5]*.075,(q[-1]-lo[-1])*.022,(q[-3]-1.8)*.014]
+                     min(0.,q[-4]-1.35)*.40,q[-5]*.25,(q[-1]-lo[-1])*.022,(q[-3]-1.8)*.014]
     a=least_squares(obj,np.clip(a,lo,hi),bounds=(lo,hi),max_nfev=90 if strong else 27).x
     ref2=a.copy()
     def reg(q):

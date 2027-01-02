@@ -14,7 +14,7 @@
 
 **左右主基板は JLCPCB の標準条件で試作する。** 2 層 FR-4、板厚 1.60 mm。U1 は片側 12 ピン × 2 列の計 24 穴、ピッチ 2.54 mm、列間 15.24 mm。メッキ付き丸穴は [メーカー推奨の中心値](https://www.mac8sdk.co.jp/uploads/entry_meta/file_value/1117/mac8_2022r103_jp-xb.pdf) Ø0.85 mm を維持する。特殊公差の指定や個別保証の取得は不要。
 
-[XB-3-2.5-12P の適合条件](https://shop.yushakobo.jp/products/31) と [JLCPCB の一般公差](https://jlcpcb.com/capabilities/pcb-capabilities) を比較した。単位は mm。
+[XB-3-3.5-12P の適合条件](https://www.switch-science.com/products/7448) と [JLCPCB の一般公差](https://jlcpcb.com/capabilities/pcb-capabilities) を比較した。単位は mm。
 
 | 項目 | 現行指定 | 一般公差から計算した範囲 | コンスルー適合 |
 |---|---:|---:|---:|

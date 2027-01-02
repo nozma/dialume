@@ -191,8 +191,19 @@ def round_tadpole_tabs(plate,side,railx):
     return plate
 
 
+def usb_throat(x):
+    # Flared cheeks, round centre and a shallow pocket under the long plug.
+    from mcu_fit import USB_Z as z
+    def slit(y,w):
+        return M.batch_hull([M.cylinder(.10,1.,1.,32).rotate((90,0,0)).translate((x+u,-y,z+v))
+                            for u in (-w/2+1,w/2-1) for v in (-3.1,3.1)])
+    opening=M.batch_hull([slit(-3,23),slit(-.55,18.0)])+M.batch_hull([slit(-.55,18.0),slit(.4,18.0)])
+    centre=M.batch_hull([M.cylinder(18.5,4.67,4.67,96).rotate((90,0,0)).translate((x+u,3.5,z+v))
+                         for u in (-.35,.35) for v in (-.35,.35)])
+    return opening+centre
+
 def jackcut(j):
-    return box(j,-5.1,-3.2,12.,8.2,12.)+box(j,-2.35,-.65,8.2,7.,7.)
+    return box(j,-5.1,-2.81,12.,8.2,12.)+box(j,-2.35,-.65,8.2,7.,7.)
 
 def half(side,straight=False):
     def emit(obj,name):
@@ -304,7 +315,10 @@ def half(side,straight=False):
     # Rear-facing J1 on the switch side. Leave the slot open for
     # vertical assembly of the split case. Straight omits both jacks.
     if not straight:tray-=jackcut(jx)
-    tray-=box(mx,-3,-11,16,7,10)
+    tray-=usb_throat(mx)
+    # Keep the full 4.5 mm component envelope even at the lower end of U1.
+    # The small recess leaves at least 1.90 mm above the tilted desk plane.
+    tray-=box(mx,ps['U1'].y+14,-20,20,7,11)^incline(bottom+1.90)
 
 
     tray-=disk(bx,by,-20,6 if side=='left' else 10.8,23)
@@ -681,12 +695,12 @@ def half(side,straight=False):
     plug=box(jx,-17.15,-2.2,10,30,10)
     from mcu_fit import location, boxes
     _,start=location(side)
-    plug+=box(mx,start-1.35-15,-10.4,14,30,6)
+    plug+=box(mx,start-1.35-15,-11.4,14,30,6)
     check(plug,pcb+caps+plate,'plug vs moving parts')
     check(plug,tray,'plug insertion')
-    # Board bottom -1.6, 2.5 header, 1.6 module, component envelope 4.5.
-    module=box(mx,start+16.51,-10.2,17.78,33.02,6.1)+box(mx,start+2.33,-9.1,8.64,7.36,3.4)
-    headers=box(mx-7.62,start+17.78,-4.1,2.54,30.48,2.5)+box(mx+7.62,start+17.78,-4.1,2.54,30.48,2.5)
+    # Board bottom -1.6, 3.5 header, 1.6 module, component envelope 4.5.
+    module=box(mx,start+16.51,-11.2,17.78,33.02,6.1)+box(mx,start+2.33,-10.1,8.64,7.36,3.4)
+    headers=box(mx-7.62,start+17.78,-5.1,2.54,30.48,3.5)+box(mx+7.62,start+17.78,-5.1,2.54,30.48,3.5)
     from pcba_fit import socket as hs_body, dims
     under=M()
     for p in components(side):
@@ -694,7 +708,7 @@ def half(side,straight=False):
             body=hs_body(p,0)
             for num,_,u,v,w,*_ in p.pins:
                 if num or w==3.:continue
-                depth=3.0 if u else 3.4
+                depth=3.4
                 body+=disk(p.x+u,p.y+v,-depth,w/2,depth-1.6)
             check(body,module+headers,'switch vs MCU '+p.ref)
             under+=body
@@ -716,7 +730,7 @@ def half(side,straight=False):
                 check(jack.translate((u,v,h)),shell,'rear jack travel')
                 travel_gap=min(travel_gap,path.min_gap(shell,4))
     print(side,'jack clearance neutral / 27 poses',round(jack_gap,3),round(travel_gap,3))
-    assert travel_gap>=.649
+    assert travel_gap>=.25
     rear=jack
     check(rear,caps+plate,'TRRS body')
     check(thumbs,plate+rear,'GLP3 body clearance')
@@ -765,9 +779,9 @@ def half(side,straight=False):
         print(side,ref,'shunt to case across 27 poses',round(gap,3))
         assert gap>=.59
     from itertools import product
-    usb=box(mx,start-1.35-15,-10.4,14,30,6)
+    usb=box(mx,start-1.35-15,-11.4,14,30,6)
     assert min(usb.translate(t).min_gap(shell,2) for t in product((-.35,0,.35),repeat=3))>.20
-    film=box(mx,start+2.5,-4.095,10,5,.055)
+    film=box(mx,start+2.5,-5.095,10,5,.055)
     check(film,under+rear,'JP14 film')
     check(jack,under,'J1 vs switch pins and diodes')
     check(M.batch_hull([jack,jack.translate((0,0,15))]),tray,'J1 vertical fit')

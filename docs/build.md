@@ -106,3 +106,7 @@ python scripts/check_docs.py
 ```
 
 [通信診断](display.md#左-usb-状態の診断) は左右に同じ診断版を使う。実際の電源許可は [電源評価](power.md) に従う。
+
+## USB 通路の確認
+
+分割型と一体型のケース生成後に `python3 scripts/usb_access.py` を実行する。短いプラグ用の任意部品を出力し、直線プラグ、円筒、グリップの挿抜と指先の空間を検査する。日本語フォントファイルを環境変数 `JP_FONT` に指定して `python3 scripts/usb_section.py` を実行すると[断面図](../images/usb-access.png)を生成する。

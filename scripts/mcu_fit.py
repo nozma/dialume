@@ -3,7 +3,10 @@
 Dimensions in mm, x right, y toward the user, PCB face z=0. Electrical
 coordinates from SparkFun EAGLE; heights and overmoulds are fit assumptions.
 """
-from electronics import cfg
+from electronics import cfg,layout
+HEIGHT=layout['controller_board']['mount']['height_mm']
+assert HEIGHT==3.5
+USB_Z=-1.6-HEIGHT-1.6-1.7
 
 
 def location(side):
@@ -12,6 +15,11 @@ def location(side):
 
 
 def boxes(side):
+    for name,c,x,y,z,w,d,h in _reference(side):
+        dz=HEIGHT-2.5
+        yield name,c,x,y,z-dz,w,d,h+(dz if name=='Header' else 0)
+
+def _reference(side):
     """group, colour, center x/y, base z, width/depth/height."""
     x, y = location(side)
     yield 'MCU', 'spark', x, y+16.51, -5.70, 17.78, 33.02, 1.6

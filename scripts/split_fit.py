@@ -20,13 +20,13 @@ def verify(s):
     plate=read(s,'plate')
     # Probe the continuous rear wall except for the two working openings.
     wall=box(62,-1.85,-9.9,122,.2,14.9)
-    wall-=box(x,-2,-12,16.1,3,12)+box(j,-5.1,-3.2,12.1,8.2,12.)+box(j,-2.35,-.65,8.3,7.,7.)
+    wall-=cad.usb_throat(x)+box(j,-5.1,-3.2,12.1,8.2,12.)+box(j,-2.35,-.65,8.3,7.,7.)
     check(wall,wall-shell,'rear wall')
     def gap(a,b,travel=False):
         return min(a.translate(t).min_gap(b,5) for t in (product([-.35,0.,.35],repeat=3) if travel else [(0.,0.,0.)]))
     ox,oy=location(s)
     mcu=merge([box(u+x-ox,v+y-oy,z,w,d,h) for _,_,u,v,z,w,d,h in boxes(s)])
-    usb=box(x,y-16.35,-10.4,14,30,6)
+    usb=box(x,y-16.35,-11.4,14,30,6)
     jack=box(j,6.4,0,6.6,13,5.6)+box(j,-.9,0,5.5,2.5,5.6)
     plug=box(j,-17.15,-2.2,10,30,10)
     caps=merge([box(p.x,p.y,5.,18.3,18.3,16) for p in ps.values() if p.ref.startswith('SW')])
@@ -54,7 +54,7 @@ def verify(s):
             o=socket(p,0)
             for _,_,a,b,w,h,d,_ in p.pins:
                 if d and d!=3 and not (r in cfg['three_pin_mx'][s] and abs(a)==5.08):
-                    depth=3.0 if s=='left' and r in ('SW12','SW13') and a==-5.08 else 3.4
+                    depth=3.4
                     o+=disk(p.x+a,p.y+b,-depth,d/2,depth-1.6)
             sockets.append((r,o))
             neighbours.append(o)

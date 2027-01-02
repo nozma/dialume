@@ -169,7 +169,7 @@ def make(side,offset,explode=False):
                 if not d or d==3:continue
                 # Omit the plastic feet only at sites designated for three-pin MX.
                 if p.ref in cfg['three_pin_mx'][side] and abs(u)==5.08:continue
-                depth=3.0 if side=='left' and p.ref in ('SW12','SW13') and u==-5.08 else 3.4
+                depth=3.4
                 cyl('black',x+u,y+v,-depth,d/2,depth-1.6)
             group='Switches'
             low=(x,y) in thumbs
@@ -192,7 +192,7 @@ def make(side,offset,explode=False):
                 box(c,u,v,z+lift,w,d,h)
             group='MCU'
             for num,n,a,b,w,h,d,label in p.pins:
-                cyl('gold',x+a,y+b,lift-6.08,.76,.38)
+                cyl('gold',x+a,y+b,lift-7.08,.76,.38)
         if p.ref=='J1':
             box('black',x,y,0,6.6,13,5.6)
             cyl('board',x,-1.125,2.8,2.65,2.05,1)

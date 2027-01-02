@@ -56,7 +56,7 @@ def switch_under(p):
         if num or dr==3.:
             continue
         posts.remove((u,v,dr))
-        depth=3.4 if u==0 else 3.
+        depth=3.4
         features.append(disk(p.x+u,p.y+v,-depth,dr/2,depth-1.6))
     assert not posts,(p.ref,posts)
     return merge(features)

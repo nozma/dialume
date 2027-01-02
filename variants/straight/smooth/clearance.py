@@ -42,7 +42,7 @@ def verify_link(tray,lid):
         jb=ps['JB1']
         assert abs(jb.x+x-(left_x,right_x)[i])<.001 and np.allclose([jb.y+v for _,_,_,v,*_ in jb.pins],ys)
         m=ps['U1']
-        plug=box(m.x+x,m.y-32.86,-10.4,14,30,6)
+        plug=box(m.x+x,m.y-32.86,-11.4,14,30,6)
         g=min(plug.translate(t).min_gap(tray+lid,4) for t in poses)
         near=sorted((round(pcb.min_gap(obj.translate((x,0,0)),4),4),ref) for ref,obj in obstacles(s).items())
         print(s,'USB',g,'bridge to components',near[:5])

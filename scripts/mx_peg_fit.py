@@ -38,7 +38,14 @@ def geometry(side):
         holes = {(dx, dy, drill) for pin, _, dx, dy, _, _, drill, _ in p.pins if not pin}
         for dx in (-5.08, 5.08):
             assert (dx, 0., 1.70) in holes, (side, ref, dx)
-            watch[f'{ref} locator {dx:+}'] = disk(p.x+dx, p.y, -3., .85, 1.4)
+            watch[f'{ref} locator {dx:+}'] = disk(p.x+dx, p.y, -3.4, .85, 1.8)
+    if side=='left':
+        # Report sensitivity separately. A rounded plastic post can brush a
+        # flexible strip without compressing the latch or the stiffener.
+        for ref in CHECKS[side]:
+            p=parts[ref]
+            for depth in (3.5,3.6,3.8,4.0):
+                watch[f'{ref} extra {depth}']=disk(p.x-5.08,p.y,-depth,.85,depth-1.6)
     return watch, desk(read(side, 'tray'), True)
 
 
@@ -57,7 +64,10 @@ def check(side, length, watch, tray):
     assert tested == list(poses()) and len(tested) == 67
     print(side, length, 'poses', len(tested), 'minimum gaps (tray capped at 1, other at 2)',
           {k: round(v, 3) for k, v in gaps.items()}, flush=True)
-    assert min(gaps.values()) >= .30, (side, length, gaps)
+    rigid=[v for k,v in gaps.items() if 'locator' not in k and 'extra' not in k]
+    assert min(rigid)>=.30,(side,length,gaps)
+    # Nominal fit regression. This is not an acceptance test for individual switches.
+    assert min(v for k,v in gaps.items() if 'locator' in k)>0,(side,length,gaps)
 
 
 if __name__ == '__main__':

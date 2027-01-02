@@ -31,7 +31,7 @@ def linkfit(tray,lid):
     print('overlap', (link^tr).volume(),(link^tr).bounding_box())
     for i,s in enumerate(('left','right')):
         u=parts(s)['U1']
-        plug=box(u.x+i*147.8,u.y-32.86,-10.4,14,30,6)
+        plug=box(u.x+i*147.8,u.y-32.86,-11.4,14,30,6)
         port=box(u.x+i*147.8,1,-14,23,16,27)^(tray+lid)
         print(s,'USB',min(plug.translate(t).min_gap(port,3) for t in poses))
         for r,p in parts(s).items():
