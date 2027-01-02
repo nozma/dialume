@@ -15,7 +15,5 @@ with tempfile.TemporaryDirectory() as d:
     exec(code)
     for s in sides:
         for idx,k in enumerate(('R2','T','S','R1'),1):
-            pins[s,'JB',idx]=pins[s,'J1',k]
-    assert [pins['left','JB',k][1] for k in range(1,5)]==['TX5','DATA','GND','RX5']
-    assert [pins['right','JB',k][1] for k in range(1,5)]==['RX5','DATA','GND','TX5']
-    exec(code[code.index('count=0'):].replace("('T','R1','R2','S')","(1,2,3,4)").replace("'J1'","'JB'"))
+            assert pins[s,'JB1',str(idx)]==pins[s,'J1',k]
+    exec(code[code.index('count=0'):].replace("('T','R1','R2','S')","('1','2','3','4')").replace("'J1'","'JB1'"))

@@ -1,5 +1,5 @@
 """Geometric cable fit, without forces or spring-back."""
-from ffc import sweep, exit_limit
+from ffc import sweep, exit_limit, main_exit_limit
 from scipy.optimize import least_squares
 import numpy as np
 from itertools import product
@@ -9,10 +9,10 @@ LIFT_POSITIONS=41
 def left_bends(a,t,off,d,cfg,strong=False):
     s="left"
     rule=cfg["sensor"]["ribbon"]
-    lo=np.r_[np.tile([-1.10,-3.14,rule['min_radius'],.35],4),rule['min_exit_main']]
+    lo=np.r_[np.tile([-1.10,-3.14,rule['min_radius'],.35],4),main_exit_limit(s,rule)]
     lo[3]=exit_limit(s,rule,d)
     hi=np.r_[np.tile([1.10,3.14,9.,19.],4),16.]
-    hi[-1]=3.32;hi[-3]=1.825;lo[-5]=-.02-.017*max(0,t[2]-3.5);hi[-5]=.03
+    hi[-1]=lo[-1]+.02;hi[-3]=1.825;lo[-5]=-.02-.017*max(0,t[2]-3.5);hi[-5]=.03
     scales=np.r_[np.tile([2.,1.,.30,.20],4),.20]
     pos=np.array(t)-off
     length=cfg["sensor"]["free_length"][s]+d
@@ -29,7 +29,7 @@ def left_bends(a,t,off,d,cfg,strong=False):
         corner=np.maximum(0,np.minimum.reduce((yy+54.12,zz+4.53,9.3-xx,-yy-46.)))
         return np.r_[e[:3]-pos,e[3:]*6,l-length,np.maximum(0,Z-(-4.65+pos[2]))[:44]*.35,
                      np.minimum(0,Z-bed)*.12,corner*.10,(q-ref)*scales*.009,
-                     min(0.,q[-4]-1.425)*.13,q[-5]*.075,(q[-1]-3.3)*.022,(q[-3]-1.8)*.014]
+                     min(0.,q[-4]-1.425)*.13,q[-5]*.075,(q[-1]-lo[-1])*.022,(q[-3]-1.8)*.014]
     a=least_squares(obj,np.clip(a,lo,hi),bounds=(lo,hi),max_nfev=90 if strong else 27).x
     ref2=a.copy()
     def reg(q):
@@ -60,7 +60,7 @@ def cases(side,cfg,offset=(0.,0.,0.),length_delta=0.):
         return
     length=cfg['sensor']['free_length'][side]+length_delta
     rule=cfg['sensor']['ribbon']
-    lo=np.r_[np.tile([-1.10,-3.14,rule['min_radius'],.35],4),rule['min_exit_main']]
+    lo=np.r_[np.tile([-1.10,-3.14,rule['min_radius'],.35],4),main_exit_limit(side,rule)]
     lo[3]=exit_limit(side,rule,length_delta)
     hi=np.r_[np.tile([1.10,3.14,9.,19.],4),16]
     scales=np.r_[np.tile([2.,1.,.30,.20],4),.20]

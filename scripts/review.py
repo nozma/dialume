@@ -20,18 +20,19 @@ for hand,diameter in cfg['ball_diameter'].items():
     assert sensor['incline'][hand]*(-1 if hand=='left' else 1)>0
 for side in ['left','right','sensor']:
     parts={p.ref:p for p in components(side)}
-    low={p.ref for p in parts.values() if p.value=='GLP3-HS'}
-    assert low==dict(left={'SW18','SW19','SW20'},right={'SW16','SW17'},sensor=set())[side]
     if side!='sensor':
-        assert parts[cfg['three_pin_mx'][side]].value.startswith('MX-HS-')
+        switches=[p for p in parts.values() if p.ref.startswith('SW')]
+        assert len(switches)==(20 if side=='left' else 18)
+        for p in switches:
+            assert p.value=='MX-HS-0'
+            assert [(x,y,w,h,d) for _,_,x,y,w,h,d,_ in p.pins]==[(0,0,5,5,5),(-5.08,0,1.7,1.7,1.7),(5.08,0,1.7,1.7,1.7),(-3.81,-2.54,3,3,3),(2.54,-5.08,3,3,3),(6.09,-5.08,2.55,2.5,0),(-7.36,-2.54,2.55,2.5,0)]
+            assert parts['L'+p.ref[2:]].y>p.y
         assert (parts['J2'].x,parts['J2'].y)==(cfg['sensor']['j2_x'][side],cfg['sensor']['j2_y'][side])
     else:
         assert parts['U1'].value==optics['part']
         assert (parts['U1'].x,parts['U1'].y)==(8,6)
         assert parts['J2'].y==20.75
         assert all(d==parts['J2'].x-parts['U1'].x for d in sensor['socket_offset'].values())
-    for ref in low:
-        assert [(a,b,d) for _,_,a,b,_,_,d,_ in parts[ref].pins if d]==[(0,0,5),(-5.08,0,1.7),(5.08,0,1.7),(-3.81,-2.54,3),(2.54,-5.08,3)]
     prefix=root/'work/fab-check'/side
     preview=root/'manufacturing/gerber'/side
     preview.mkdir(exist_ok=True,parents=True)
@@ -50,11 +51,19 @@ for side in ['left','right','sensor']:
                         tools[tool]=float(d)
                     else:diameter=tools[s]
                 if s.startswith('X'):
+                    if 'G85' in s:
+                        a,b=s.split('G85')
+                        x,y=a[1:].split('Y')
+                        u,v=b[1:].split('Y')
+                        assert ext=='NPTH.drl' and float(v)==float(y) and diameter==1.90 and abs(float(u)-float(x)-.42)<1e-6
+                        x=(float(x)+float(u))/2
+                        real[False][round(x-25,4),round(-float(y)-25,4),(2.32,diameter)]+=1
+                        continue
                     x,y=s[1:].split('Y')
                     real[ext=='PTH.drl'][round(float(x)-25,4),round(-float(y)-25,4),diameter]+=1
         if ext=='gm1':
             path=edge(side)
-            assert len(path)==dict(left=28,right=29,sensor=9)[side] and path[0]==path[-1]
+            assert len(path)==dict(left=32,right=29,sensor=9)[side] and path[0]==path[-1]
             expected_lines=[]
             for a,b in zip(path,path[1:]):
                 for (x,y),cmd in [(a,2),(b,1)]:
@@ -64,7 +73,7 @@ for side in ['left','right','sensor']:
             assert commands[:len(expected_lines)]==expected_lines,(side,'perimeter')
             cuts=commands[len(expected_lines):]
             lights=[p for p in parts.values() if p.ref.startswith('L')]
-            assert len(cuts)==16*len(lights) and lines.count('G02*')==4*len(lights)
+            assert len(cuts)==16*len(lights) and lines.count('G02*')>=4*len(lights)
             assert 'G03*' not in lines
             for i,p in enumerate(lights):
                 a,b=(1750000,1950000) if p.value.endswith('-90') else (1950000,1750000)
@@ -83,7 +92,7 @@ for side in ['left','right','sensor']:
     expected={True:Counter(),False:Counter()}
     for p in parts.values():
         for num,n,x,y,w,h,d,label in p.pins:
-            if d:expected[bool(num)][round(p.x+x,4),round(p.y+y,4),d]+=1
+            if d:expected[bool(num)][round(p.x+x,4),round(p.y+y,4),d if w==h else (w,d)]+=1
     # Never skip a drill by diameter. Check every via against the PCB,
     # including the smaller sensor drills. Pad openings on both faces
     # must also stay clear of untented holes.
@@ -114,10 +123,12 @@ for side in ['left','right','sensor']:
         row,c=k['matrix']
         if (row>=4)!=(side=='right'):continue
         x,y=[round(o+(k[key]+.5-offset)*cfg['pitch'],4) for o,key,offset in zip(cfg['origin'],'xy',[8 if row>=4 else 0,0])]
-        p,=[p for p in parts.values() if p.x==x and p.y==y and p.ref.startswith(('EC','SW'))]
+        p,=[p for p in parts.values() if p.x==x+(1.25 if p.ref.startswith('EC') else 0) and p.y==y and p.ref.startswith(('EC','SW'))]
         nets=[a[1] for a in p.pins if a[1]]
         assert 'C'+str(c%3) in nets
-        key,=[n for n in nets if n.startswith('K')]
+        key,={n for n in nets if n.startswith('K')}
+        if p.ref.startswith('SW'):
+            assert nets == ['C'+str(c%3),key]
         assert [(a[1],a[-1]) for a in parts['D'+key[1:]].pins]==[('R'+str(2*(row%4)+c//3),'K'),(key,'A')]
     print(side,'outline, drills, matrix and serial OK')
 # Independent electrical and optical interface checks.

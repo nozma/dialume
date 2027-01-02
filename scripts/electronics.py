@@ -30,7 +30,7 @@ def edge(side):
     if side=='right':
         return [(0,0),(w,0),(w,h),(92,h),(92,56),(62,56),*arc[16:],(arc[-1][0],h),(0,h),(0,30.15),(-3.15,27),(-3.15,0),(0,0)]
     nx,ny=cfg["left_notch"]
-    return [(0,0),(w,0),(w,h),(arc[0][0],h),*arc[:17],(bx,56),(nx,56),(nx,ny),(19,ny),(19,h),(0,h),(0,0)]
+    return [(0,0),(w,0),(w,h),(arc[0][0],h),*arc[:17],(bx,56),(nx,56),(nx,ny),(19,ny),(19,65.6),(19.7,65.6),(19.7,71.6),(19,71.6),(19,h),(0,h),(0,0)]
 
 def sensor_parts():
     parts=[]
@@ -75,7 +75,7 @@ def on_back(side, part):
     """Side of the component body, including hand-fitted through-hole parts."""
     if side == 'sensor':
         return part.ref not in ('U1', 'J2')
-    return part.value.startswith(('MX-HS-','GLP3-HS')) or part.ref in ('U1','J1','J2','JP1','JP2','FB1') or part.ref.startswith(('U','C','R','D','Q','L'))
+    return part.value.startswith('MX-HS-') or part.ref in ('U1','JB1','J2','JP1','JP2','FB1') or part.ref.startswith(('U','C','R','D','Q','L'))
 
 
 def supply_body(ref):
@@ -172,9 +172,7 @@ def components(side):
     p=add('J1','PJ320D',x,6.4)
     # Jack opens towards the rear edge (rotate local -X into board -Y).
     for i,n,a,b in [('T','DATA',3.825,-3.25),('R1','RX5' if left else 'TX5',-.175,-3.25),('R2','TX5' if left else 'RX5',-3.175,-3.25),('S','GND',4.925,3.25)]:
-        # Rear-facing jack on the underside of both PCBs. Mirror X,
-        # keeping the longitudinal position and contact order unchanged.
-        p.pad(i,n,b,a,2.5,1.2,0)
+        p.pad(i,n,-b,a,2.5,1.2,0)
     for a in [-4.775,2.225]:p.hole(0,a,1.5)
     axial('JP2','OPEN-signal',100 if left else 20,35.5,'LINK','TEST',2.54)
     axial('JP1','OPEN-power',76 if left else 20,1.55 if left else 44.5,'RAW','VIN',2.54)
@@ -270,20 +268,14 @@ def components(side):
             i+=1;x,y=point(pt)
             a,b=diode(i,x,y,r,c)
             ref='SW'+str(i)
-            low=pt in board['thumb_keys']
-            angle=cfg['socket_rot'][side].get(ref,0)
-            mm=ref in cfg['pin_sockets'][side]
-            p=add(ref,'MX-3305' if mm else 'GLP3-HS' if low else 'MX-HS-'+str(angle),x,y)
-            p.hole(0,0,5 if low else 4.1)
-            for dx in [-5.08,5.08]:p.hole(*rotate_xy(dx,0,angle),1.7 if low else 1.75)
-            if mm:
-                p.pad(1,b,2.54,-5.08,2.4,drill=1.65)
-                p.pad(2,a,-3.81,-2.54,2.4,drill=1.65)
-                continue
-            for dx,dy in ((-3.81,-2.54),(2.54,-5.08)):p.hole(*rotate_xy(dx,dy,angle),3.0)
-            for pin,net,dx,dy in [(1,b,6.09,-5.08),(2,a,-7.36,-2.54)]:
-                w,h=(2.55,2.50) if angle%180==0 else (2.50,2.55)
-                p.pad(pin,net,*rotate_xy(dx,dy,angle),w,h,0)
+            # HanElectricity CPG151101S11-16, rear contacts, south RGB.
+            # KS-33B Grey Heron needs the larger centre opening.
+            p=add(ref,'MX-HS-0',x,y)
+            p.hole(0,0,5.)
+            for dx in (-5.08,5.08):p.hole(dx,0,1.70)
+            for dx,dy in ((-3.81,-2.54),(2.54,-5.08)):p.hole(dx,dy,3.)
+            p.pad(1,b,6.09,-5.08,2.55,2.50,0)
+            p.pad(2,a,-7.36,-2.54,2.55,2.50,0)
     for k,pt in enumerate(board.get('encoders',[]),1):
         i+=1;x,y=point(pt);r,c=cfg['push'][k-1]
         a,b=diode(i,x-14,y-6.6,r,c)
@@ -292,16 +284,22 @@ def components(side):
             p.pad(ch,'GND' if ch=='C' else 'E'+str(k)+ch,2.5*(j-1),7.5,1.9,drill=1.1)
         p.pad('S1',a,-2.5,-7,1.9,drill=1.1);p.pad('S2',b,2.5,-7,1.9,drill=1.1)
         for j,dx in enumerate([-5.6,5.6]):p.pad("MP"+str(j+1),"GND",dx,0,4.1,drill=3.1)
+        p.x+=board["encoder_spec"]["centre_offset_mm"][0]
+        p.pins=[(i,n,-v,u,w,h,d,l) for i,n,u,v,w,h,d,l in p.pins]
     if side=='right':
         mount=cfg['right_spacers']
         for i,(x,y) in enumerate(mount['xy_mm'].values(),1):
             add('H'+str(i),'M2-NPTH',x,y).hole(0,0,mount['bore_mm'])
     for p in parts:
-        if p.ref in cfg['socket_moves'][side]:p.x,p.y=cfg['socket_moves'][side][p.ref]
         if p.ref in ('Q1','U2','U3','U7','U8','U9','U10','U11'):
             p.pins=[(num,n,x,-y,w,h,d,label) for num,n,x,y,w,h,d,label in p.pins]
     import rgb_board
     rgb_board.install(side,parts,add,cfg)
+    bridge=add('JB1','STRAIGHT',cfg['bridge_x'][side],14.0)
+    for i,n in enumerate(['TX5' if left else 'RX5','DATA','GND','RX5' if left else 'TX5']):
+        bridge.pad(i+1,n,0,2.54*i,1.65,drill=.85)
+    for p in parts:
+        if p.ref in cfg['socket_moves'][side]:p.x,p.y=cfg['socket_moves'][side][p.ref]
     return parts
 
 def generate(side,parts,folder):
@@ -323,7 +321,7 @@ def generate(side,parts,folder):
         r=cfg['relief'][side]
         route.append(f'-1 {bx} {by} {r} 0 4')
     if side=='left':
-        route.extend(['-1 34.5625 70 31.725 28.6 2', f'-1 {(cfg["left_notch"][0]+19)/2} 68 {cfg["left_notch"][0]-18.4} {2*(68-cfg["left_notch"][1]+.3)} 2'])
+        route.extend(['-1 34.5625 70 31.725 28.6 2', '-1 22.7 58.6 8 14.5 2','-1 23.05 68.6 7.4 6 2','-1 22.7 78 8 13 2'])
     if side=='right':route.append('-1 77 70 30.6 28.6 2')
     pcb=['(kicad_pcb (version 20240108) (generator "dialume")','(general (thickness 1.6)) (paper "A4")',
          '(layers (0 "F.Cu" signal) (31 "B.Cu" signal) (34 "B.Paste" user "B.Paste") (35 "F.Paste" user "F.Paste") (36 "B.SilkS" user "B.Silkscreen") (37 "F.SilkS" user "F.Silkscreen") (38 "B.Mask" user) (39 "F.Mask" user) (44 "Edge.Cuts" user) (49 "F.Fab" user))',
@@ -342,8 +340,8 @@ def generate(side,parts,folder):
     for (x,y),(a,b) in zip(outline,outline[1:]):
         pcb.append(f'(gr_line(start {25+x} {25+y})(end {25+a} {25+b})(stroke(width 0.05)(type default))(layer "Edge.Cuts"))')
     if side!='sensor':
-        txt('RGB'+' '+side.upper(),6 if side=='left' else 100.5,56.8 if side=='left' else 66.5)
-        txt('ONE USB ONLY',cfg['mcu_center_x'][side]-1.0,1.25)
+        txt('MX 38',5 if side=='left' else 100.5,57.35 if side=='left' else 66.5)
+        txt('ONE USB ONLY',10 if side=='left' else 112,1.75)
         txt('TRRS OFF',9 if side=='left' else 98,65 if side=='left' else 69.5)
         txt('1 J2 1V8',cfg['sensor']['j2_x'][side] if side!='left' else 8,63 if side=='left' else 78)
         if side=='right':txt('1',-1.25,2.9)
@@ -402,17 +400,29 @@ def generate(side,parts,folder):
                 j3_escape.append((ids[n],ey))
             elif back and p.ref=='J2' and w==.3:
                 # Escape to 0.8 mm pitch before joining the coarse router grid.
-                spread=cfg['ffc_fanout'][side]
-                ex=p.x+spread[int(num)-1]
-                ey=p.y+4.4
-                if n:
-                    route.append(f'{ids[n]} {ex} {ey} 0.2 0.2 1')
-                    fanout.append(f'(segment(start {25+p.x+x} {25+p.y+2.45})(end {25+ex} {25+ey})(width 0.2)(layer "B.Cu")(net {ids[n]}))')
-                if num=='1':route.append(f'-1 {p.x+(-.3 if side=="left" else 0)} {p.y+2.4} 4 2.8 1')
+                if side=='left':
+                    ex=p.x-1.5+.6*(int(num)-1)
+                    ey=p.y-.75
+                    if n:
+                        route.append(f'{ids[n]} {ex} {ey} 0.2 0.2 1')
+                        fanout.append(f'(segment(start {25+p.x+x} {25+p.y+1.25})(end {25+ex} {25+ey})(width 0.2)(layer "B.Cu")(net {ids[n]}))')
+                    if num=='1':route.append(f'-1 {p.x} {p.y+1.45} 3.7 3.0 1')
+                else:
+                    spread=cfg['ffc_fanout'][side]
+                    ex=p.x+spread[int(num)-1]
+                    ey=p.y+4.4
+                    if n:
+                        route.append(f'{ids[n]} {ex} {ey} 0.2 0.2 1')
+                        fanout.append(f'(segment(start {25+p.x+x} {25+p.y+2.45})(end {25+ex} {25+ey})(width 0.2)(layer "B.Cu")(net {ids[n]}))')
+                    if num=='1':route.append(f'-1 {p.x+(-.3 if side=="left" else 0)} {p.y+2.4} 4 2.8 1')
             else:
                 route.append(f'{ids.get(n,-1)} {x+p.x} {y+p.y} {w} {h} {2 if d else int(back)}')
             kind='smd rect' if not d else 'thru_hole circle' if num else 'np_thru_hole circle'
             drill=f'(drill {d})' if d else ''
+            if not num and d and w!=h:
+                assert h==d and w>h
+                kind='np_thru_hole oval'
+                drill=f'(drill oval {w} {h})'
             layers='"*.Cu" "*.Mask"' if d else '"F.Cu" "F.Paste" "F.Mask"'
             if p.ref in ('J1','J2','R20','D91'):
                 layers=layers.replace(' "F.Paste"','')
@@ -478,7 +488,10 @@ def generate(side,parts,folder):
 
         elif p.ref=='D91':txt(p.ref,p.x,p.y+1.4)
         elif p.ref.startswith('D'):txt('K '+p.ref,p.x,p.y)
+        elif p.ref=='TP3':txt(p.value,p.x,1.45) if side=='left' else txt(p.value,p.x,p.y+2.1)
+        elif side=='right' and p.ref=='TP6':txt(p.value,p.x,p.y+2.1)
         elif side=='left' and p.ref=='TP6':txt(p.value,p.x-2.7,p.y)
+        elif side=='right' and p.ref=='TP2':txt(p.value,p.x,1.45)
         elif side=='right' and p.ref in ('TP1','TP3'):txt(p.value,p.x-2.5,p.y)
         elif p.ref.startswith('TP'):txt(p.value,p.x,p.y-2 if p.y>=2.8 else p.y+2)
         elif p.ref=='R1':txt(p.ref,p.x+3 if side=='left' else p.x,p.y if side=='left' else p.y+1.5)
@@ -495,7 +508,7 @@ def generate(side,parts,folder):
         elif p.ref=='R21':txt(p.ref,4.8,15.59)
         elif p.ref in ('C20','C21'):txt(p.ref,p.x+1.8,p.y+1.48)
         elif p.ref in ('C1','C2'):txt(p.ref,p.x,p.y+1.6)
-        elif p.ref=='JP2' and side=='left':txt('JP2',100,37.15)
+        elif p.ref=='JP2' and side=='left':txt('JP2',p.x,p.y+2.0)
         elif p.ref=='JP1' and side=='left':txt('JP1',p.x,p.y+2.0)
         elif p.ref.startswith(('R','JP','C')):txt(p.ref,p.x,p.y-1.75)
         elif side=='left' and p.ref=='SW12':txt(p.ref,2.5,57)

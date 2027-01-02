@@ -60,17 +60,13 @@ def ramp(right):
     assert out.volume()>1100
     return out
 @lru_cache(maxsize=1)
-def assembly():
+def generated():
     tray=M()
     cover=M()
     for i,s in enumerate(('left','right')):
-        tr=desk(read(s,'tray'),True)
-        x=cfg['trrs_x'][s]
-        tr+=box(x,-1.85,-11,14.3,1.9,17.25)
+        from mechanics import half
+        tr,lid,*_=half(s,straight=True)
         tray+=tr.translate((147.8*i,0,0))
-        lid=read(s,'cover')
-        lid-=box(x,-1.85,.5,12.1,2.02,5.9)
-        lid+=box(x,-1.85,6.4,14.3,1.9,1.0)
         lid=lid.translate((147.8*i,0,0))
         cover+=lid
     # Continue the original lower edge radius and the 2 degree desktop plane.
@@ -99,6 +95,16 @@ def assembly():
         for y in cfg['tadpole_y']:centre-=disk(x,y,4,1.525,6)
     cover+=centre
     return tray,cover
+@lru_cache(maxsize=1)
+def assembly():
+    """Use the actual project STL meshes in the viewer and assembly checks."""
+    solids=[]
+    for name in ("tray","cover"):
+        obj=tm.load(Path(__file__).with_name('smooth-'+name+'.stl'))
+        assert obj.is_volume and obj.body_count==1
+        local=M(Mesh(obj.vertices.astype("f"),obj.faces.astype("uint32")))
+        solids.append(desk(local,True))
+    return tuple(solids)
 def joined():return assembly()[0]
 def top():return assembly()[1]
 if __name__=='__main__':

@@ -1,12 +1,14 @@
 from body import *
-tray,lid=assembly()
+import sys
+regenerate="--generate" in sys.argv
+tray,lid=generated() if regenerate else assembly()
 assert abs((tray^lid).volume())<1e-4
 for name,o in [('tray',tray),('cover',lid)]:
     w=desk(o).to_mesh()
     m=tm.Trimesh(w.vert_properties[:,:3],w.tri_verts)
     assert m.is_volume and m.is_watertight and m.body_count==1
     print(name,'valid',m.extents.round(3))
-    m.export('smooth-'+name+'.stl')
+    if regenerate:m.export('smooth-'+name+'.stl')
     back=tm.load('smooth-'+name+'.stl')
     assert back.is_volume and back.body_count==1
 for i,s in enumerate(('left','right')):
@@ -28,9 +30,6 @@ for i,s in enumerate(('left','right')):
     print(s,'insert bores and support sockets OK')
     print('bearing stops',len((plate.translate((0,0,.01))^lid).decompose()))
     assert len((plate.translate((0,0,.01))^lid).decompose())==6
-    for name,part in [('rigid',shape(s,2.5)),('flex',sum(module(s),M()))]:
-        local=part.translate((x,0,0))
-        print(s,name,'case clearance',min(local.translate(p).min_gap(wall,3) for p in product([-.35,0,.35],repeat=3)))
     for p in product([-.35,0,.35],repeat=3):
         moved=tab.translate(p)
         assert abs((moved^wall).volume())<1e-5,(s,p,(moved^wall).volume(),(moved^wall).bounding_box())
@@ -39,3 +38,5 @@ for i,s in enumerate(('left','right')):
             stops=merge(box((127.6,138.95)[i],y,5,6,7,1) for y in cfg['tadpole_y'])
             assert ((moved^roof)-stops).volume()<1e-5
     print(s,'tab checks 27 poses OK')
+
+verify_link(tray,lid)

@@ -21,16 +21,15 @@ RGB 左右主基板を各 1 枚、センサー子基板 1D を 2 枚使う。[1 
 
 ### 交換式スイッチ 38 個
 
-- [HanElectricity C41430893](https://jlcpcb.com/partdetail/HanElectricity-CPG151101S1116/C41430893) は裏面 PCBA 候補。MX 29 個と親指 5 個で計 34 個。CPG151101S11-16 の同名品をメーカー違いで置き換えない。凹部を中央軸穴へ向ける。左 SW17 のみ 180°回転する。
-- 左 SW3・SW9、右 SW2・SW7 はコンスルー側の隙間を確保するため [Mill-Max 3305-0-15-80-47-27-10-0](https://www.digikey.jp/ja/products/detail/mill-max-manufacturing-corp/3305-0-15-80-47-27-10-0/13901970) を各 2 本、計 8 本。1 本売りの税込換算 89.10 円を参考にする。高さの異なる末尾違いに注意。主基板の穴径 1.65 mm は試作値。1 キーで嵌合、位置決め、底面の突き出し量を試してから残りを手実装する。
-- MX は計 33 個。左 SW12 と右 SW14 は 3 ピン品を使う。発光部が隠れない透過窓のある軸とキャップを選ぶ。交換は無通電でソケット裏を支え、親指用の[ガイドと試験片](../mechanical/README.md)で爪の掛かりと抜けやすさを確認する。
+- [HanElectricity C41430893](https://jlcpcb.com/partdetail/HanElectricity-CPG151101S1116/C41430893) は Economic 対応の Extended 掲載品。38 個を裏面に実装する。工場の在庫、面付けと反転 LED の受理を発注時に確認する。
+- 分割型は表側の PJ320D 2 個と 4 極ストレート TRRS、一体型は [XB-3-2.5-4P](https://www.mac8sdk.co.jp/uploads/entry_meta/file_value/1117/mac8_2022r103_jp-xb.pdf) 2 本と接続基板 1 枚を用いる。
+- 通常部は MX 33 個。左 SW12・SW13 は −X 側の位置決め脚がスイッチ底面から 3.00 mm 以下、径 1.70 mm 以下のものを選ぶ。[FFC 試験条件](closure.md)を参照。
 
 ### 親指の Gateron Low Profile 3.0 ×5
 
-[NuPhy の軸別仕様](https://pay.nuphy.com/products/gateron-low-profile-3-0-switches)で Red / Brown は最大 3.5 mm、Silver は最大 3.4 mm、Blush は 3.2 + 0.2 mm。現行の[親指開口](prototype.md#親指の-gateron-low-profile-30)は 3.4 mm 動作時に仮のキャップ裾とプレートが 0.3 mm 離れる想定。初期高さが同じ場合でも 3.5 mm では 0.2 mm に減る。Silver を寸法照合の第一候補とし、打鍵荷重や軸は未決定。実物の接点 2 本と位置決め脚、キャップ全押し・復帰時の隙間を照合する。
+親指 5 個は [Gateron Grey Heron KS-33BHB10B050NW-G13](https://www.gateron.com/u_file/2506/10/file/GATERONKS-33LowProfile30GreyHeronSwitch-KS-33BHB10B050NW-G13.pdf#page=8)。同じ KS-33 系でも接点配置が異なるため型番で選ぶ。全ストローク 3.40 mm でキャップの裾がプレートやハウジングに当たらず復帰することを確認する。
 
-- 国内量販店ではヨドバシの [Silver nano](https://www.yodobashi.com/product/100000001009892932/) が 36 個 3,660 円、在庫少。 [Red nano](https://www.yodobashi.com/product/100000001009892930/) は 36 個 2,930 円、取り寄せ。
-- [NuPhy Japan](https://jp.nuphy.com/products/gateron-low-profile-3-0-switches?variant=68268070338711) の Red nano は 36 個で表示 1,600 円、通常 2,000 円、在庫表示あり。[海外から発送](https://jp.nuphy.com/pages/shipping-policy)。他の軸は価格を再確認する。
+[メーカーの販売ページ](https://www.gateron.com/products/gateron-low-profile-grey-heron-switch)で型番・梱包数を照合する。国内の少量在庫と購入価格は未確認。
 
 ## センサーと FFC
 
@@ -44,8 +43,8 @@ RGB 左右主基板を各 1 枚、センサー子基板 1D を 2 枚使う。[1 
 
 | 確認箇所 | ケーブル仕様（mm） | 使用する条件（mm） |
 |---|---|---|
-| 全長 | 50 ±1.5 | 左 49.5～50.5 を優先して選別、右 48.5～51.5。長さは引っ張らず測る |
-| 補強板長 | 6 ±1.5 と仮定 | 両端各 4.5～7.5、最初の曲げに掛からない |
+| 全長 | 50 ±1.5 | 左 49.5～50.5 に選別、右 48.5～51.5。長さは引っ張らず測る |
+| 補強板長 | 6 ±1.5 と仮定 | 左主基板端は 4.5～6.0、他端は 4.5～7.5。全端とも曲げに掛からないこと |
 | 導体露出 | 4 ±1 | 両端各 3.5 以上。余分な露出が周囲に触れない |
 | 端末幅 | 3.50 ±0.08 | 3.50 ±0.07。中心ずれ・斜め挿入・ロック浮きなし |
 | 導体幅・厚み | 幅 0.30 ±0.03、端末厚 0.30 ±0.03 | FH12 は導体幅 0.30 ±0.03、端末厚 0.30 ±0.05。切断面とピッチも推奨図に照合 |
@@ -90,8 +89,8 @@ U2・U3・U7・U8・U16 は PCBA 候補。以下の小売単価は別途調達�
 
 | 基板 | 1 枚あたりの実装点数 | 部品種数（Extended） | 手作業・未実装 |
 |---|---:|---:|---|
-| [左](../manufacturing/pcba/left/BOM.csv) | 135 | 37（16） | [一覧](../manufacturing/pcba/left/manual.csv) |
-| [右](../manufacturing/pcba/right/BOM.csv) | 149 | 41（19） | [一覧](../manufacturing/pcba/right/manual.csv) |
+| [左](../manufacturing/pcba/left/BOM.csv) | 137 | 37（16） | [一覧](../manufacturing/pcba/left/manual.csv) |
+| [右](../manufacturing/pcba/right/BOM.csv) | 151 | 41（19） | [一覧](../manufacturing/pcba/right/manual.csv) |
 | [子基板](../manufacturing/pcba/sensor/BOM.csv) | 12 | 7（3） | [一覧](../manufacturing/pcba/sensor/manual.csv) |
 
 - U12 は [SN74LVC138APWR C485077](https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC138APWR/C485077)、U14 は [SN74LVC1T45DBVR C7843](https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC1T45DBVR/C7843)。いずれも左右各 1 個。電圧変換 IC の DIR と両電源の向きを確認する。

@@ -33,9 +33,8 @@ def install(s,parts,add,cfg):
     for i,k in enumerate(chains[s]):
         sw=by['SW'+str(k)]
         a=180 if (s=='left' and k in [1,2,3,4,5,6,13,14,15,16] or s=='right' and k in [1,2,3,4,5,11,12,13,14,15]) else 0
-        x,y=sw.x,sw.y+(-5.08 if s=='left' and k==17 else 5.08)
-        if s=='left' and k==12:x+=1.80;y=sw.y+5.8;a=90
-        if s=='left' and k==17:x+=1.35
+        x,y=sw.x,sw.y+5.08
+        if s=='left' and k==12:x+=1.80;y=sw.y+5.9;a=90
         if s=='left' and k==13:x+=1.55
         p=add('L'+str(k),'SK6812MINI-EA-'+str(a),x,y)
         for j,(dx,dy,n) in enumerate([(-2.775,-.755,'VLED'),(-2.775,.755,f'LED{i+1}' if i+1<len(chains[s]) else None),(2.775,.755,'GND'),(2.775,-.755,f'LED{i}')]):

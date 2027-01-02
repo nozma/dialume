@@ -11,7 +11,7 @@
 @media(max-width:460px){#shellControls{flex-wrap:wrap;gap:4px;font-size:12px}#shellControls input[type=range]{width:75px}#shellControls button{padding:4px 6px}}
 #shellControls[hidden]{display:none}
 </style>
-<header><div><strong>Dialume</strong><small>全38キー交換式の検討案　/　左20・右18　/　親指 GLP3　/　補助ケーブルなし　/　RGB 38灯　水色は光軸の目印</small></div><nav id="views"></nav></header>
+<header><div><strong>Dialume</strong><small>分割型　/　全38キー南向きMXソケット　/　親指 Grey Heron　/　RGB 38灯　水色は光軸の目印</small></div><nav id="views"></nav></header>
 <main><canvas></canvas><div id="hint">読み込み中…</div><aside><button id="out">−</button><button id="plus">＋</button><button id="reset">全体に戻す</button></aside></main>
 <article><div id="layers">
 <div id="shellControls" hidden>
@@ -19,7 +19,7 @@
   <input id="transparency" type="range" min="0" max="100" value="0" aria-label="上カバーと底ケース・球受けの透明度">
   <output id="percent" for="transparency">0%</output>
   <label title="視線に沿った樹脂の厚みと内壁の輪郭を強調"><input type="checkbox" id="thickness" checked disabled>厚みを強調</label>
-</div></div><footer><span>ドラッグで回転　ホイール・ピンチで拡大　右ドラッグで移動</span><span>外観検討用　基板・固定部は仮形状、橙はFFCの仮経路（実機未検証）</span></footer></article>
+</div></div><footer><span>ドラッグで回転　ホイール・ピンチで拡大　右ドラッグで移動</span><span>外観確認用　キーキャップ・実装部品は概形、橙はFFCの想定経路</span></footer></article>
 <script>
 const $=id=>document.getElementById(id),c=document.querySelector("canvas"),g=c.getContext("webgl2",{antialias:true,alpha:true,preserveDrawingBuffer:true});
 function run(){
@@ -178,7 +178,7 @@ function draw(){
   g.depthMask(true);
   g.depthFunc(g.LESS);
 }
-const presets=['俯瞰','上面','手前','背面','底面','左の内部','右の内部','カバー裏','左FFC','右FFC','タッチ液晶','右TRRS','一体型カバー','液晶の固定','液晶の接続','右プレート裏','左右TRRS','画面下の隙間','画面下のプレート','スペーサー位置','スペーサー側面','M2 ねじ裏面','左右プレート','液晶横のTadpole','電池コネクタ','左マイコン','右マイコン','JP14 と脚','RGB 表','RGB 裏'];
+const presets=['俯瞰','上面','手前','背面','底面','左の内部','右の内部','カバー裏','左FFC','右FFC','タッチ液晶','右TRRS','画面枠','液晶の固定','液晶の接続','右プレート裏','左右TRRS','画面下の隙間','画面下のプレート','スペーサー位置','スペーサー側面','M2 ねじ裏面','左右プレート','液晶横のTadpole','電池コネクタ','左マイコン','右マイコン','JP14 絶縁','RGB 表','RGB 裏'];
 function preset(i){
   const wiring=i===8||i===9, left=i===5||i===8;
   side=i<5||i===7?'':left?'left':'right';
@@ -211,13 +211,13 @@ function preset(i){
   if(i>=25&&i<=27){
     side=i===25?'left':'right';
     yaw=i===27?0:Math.PI;pitch=i===27?1.25:-1.35;
-    center=i===27?[72.875,-4,-41]:[i===25?-94.25:72.875,-6,-19];
+    center=i===27?[34.8,-4,-32]:[i===25?-37.8:34.8,-6,-16];
     size=i===27?30:82;
     const show=i===27?['MCU','Insulation','Pins']:['MCU','Insulation','Electronics','Pins','Jumper','RGB'];
     for(let k in layers)$(k).checked=show.includes(k);
   }
   document.querySelectorAll('nav button').forEach((v,j)=>v.classList.toggle('on',i===j));
-  $('hint').textContent=i===28?'スイッチ本体を非表示にしています。水色は発光面の位置。明るさと透過は実機で確認します。':i===29?'裏面の白は反転実装 LED、金色の端子は 1 番 VDD。紫はホットスワップソケット。':i===27?'右 SW2 の下に JP14。緑の絶縁フィルムを非表示にすると、USB パッドが見えます。隙間は実測してください。':i>=25?'基板裏。青のボタンが BOOT、黒が RESET。紫は共通ソケット、マイコン下の4キーは金色の丸ピン。':i===24?'橙はガラスから全厚12.6 mmを見込んだ電池コネクタの仮形状。基板まで1.225 mm、プレートまで1.0 mm。プレートとXIAO本体は非表示。':i===23?'液晶横の 2 点は独立した形状。端子用の長穴と画面下の面は維持。':i===22?'取付穴は片側 6 点、直径 3 mm。各タブの先端は R1.5、標準の付け根は R2.5。':i===21?'基板裏から M2×3 なべねじを締結。ケースに入れる前に作業します。':i===19?'プレートを外した表示。A・B の黄銅スペーサーと上側の M2×3 低頭ねじ。':i===20?'右基板 1G とプレートの間は 3.50 mm。黄銅は識別色で表示。':i===17?'主基板と表示基板の間隔は8.80 mm。裏面部品は公開基板データを参照した仮形状。':i===18?'中央に別体の支持座用の穴 2 個、手前に液晶用の貫通穴 2 個。奥の切り欠きは USB と TP4〜6 用。':i===16?'奥側から見た左右の TRRS。どちらも基板裏に実装。抜き差しは両側とも無給電で。':i===15?'左右とも厚さ 1.50 mm の平板。中央の支持座は着脱式。画面の下を面でつなぎ、Tadpole の位置を維持。':i===14?'上は 6604P-40G-121、下は 6604S-40。薄緑の絶縁板は 0.55 mm の例。実際は板間距離から自然に嵌合した高さを引いて決めます。プレートは非表示。':i===13?'液晶をプレートに固定。手前は黄銅柱 3.5 mm、中央は別体の樹脂座。XIAO を非表示にすると支持部が見えます。':i===12?'ガラスは中立で 0.275 mm 突出、周囲は片側 1.00 mm。画面の周囲と右上カバーは一体成形。':i===11?'右側を背面から表示。TRRSは主基板の裏面。プラグの想定外径は10 mm以内。':i===10?'右TRRSは基板裏・奥向き。「液晶の固定」で支持部を確認できます。表示は仮画像。':wiring?(left?'左 50 mm・SW12':'右 50 mm・SW14')+' は3ピンMX。橙は反対面接点のFFC。灰色は端子・ダイオードの仮形状。':i===7?'金色が熱圧入インサート。表示を外すと止まり穴が見えます。':side?'「下段ベアリング・軸」を外すと一体化した溝が見えます':'左 Ø25 mm　/　右 Ø34 mm';
+  $('hint').textContent=i===28?'スイッチ本体を非表示にしています。水色は発光面の位置。明るさと透過は実機で確認します。':i===29?'裏面の白は反転実装 LED、金色の端子は 1 番 VDD。紫はホットスワップソケット。':i===27?'右マイコンの JP14。緑の絶縁フィルムを非表示にすると、USB パッドが見えます。隙間は実測してください。':i>=25?'基板裏。青のボタンが BOOT、黒が RESET。紫は全キー共通のMXソケット。マイコンは基板をケースから取り出して下側へ抜きます。':i===24?'橙はガラスから全厚12.6 mmを見込んだ電池コネクタの仮形状。基板まで1.225 mm、プレートまで1.0 mm。プレートとXIAO本体は非表示。':i===23?'液晶横の 2 点は独立した形状。端子用の長穴と画面下の面は維持。':i===22?'取付穴は片側 6 点、直径 3 mm。各タブの先端は R1.5、標準の付け根は R2.5。':i===21?'基板裏から M2×3 なべねじを締結。右マイコンを挿す前に作業します。':i===19?'プレートを外した表示。A・B の黄銅スペーサーと上側の M2×3 低頭ねじ。':i===20?'右基板とプレートの間は 3.50 mm。黄銅は識別色で表示。':i===17?'主基板と表示基板の間隔は8.80 mm。裏面部品は公開基板データを参照した仮形状。':i===18?'中央に別体の支持座用の穴 2 個、手前に液晶用の貫通穴 2 個。奥は USB、TRRS と TP4 の逃げ。手前に TP5、TP6 の小穴があります。':i===16?'奥側から見た左右の端子。上段がTRRS、下段がUSB。TRRSの抜き差しは両側とも無給電で。':i===15?'左右とも厚さ 1.50 mm の平板。中央の支持座は着脱式。画面の下を面でつなぎ、Tadpole の位置を維持。':i===14?'上は 6604P-40G-121、下は 6604S-40。薄緑の絶縁板は 0.55 mm の例。実際は板間距離から自然に嵌合した高さを引いて決めます。プレートは非表示。':i===13?'液晶をプレートに固定。手前は黄銅柱 3.5 mm、中央は別体の樹脂座。XIAO を非表示にすると支持部が見えます。':i===12?'ガラスは中立で 0.275 mm 突出、周囲は片側 1.00 mm。画面の周囲と右上カバーは一体成形。':i===11?'右側を背面から表示。TRRSは主基板の表面。プラグの想定外径は10 mm以内。':i===10?'右TRRSは基板表・奥向き。「液晶の固定」で支持部を確認できます。表示は仮画像。':wiring?(left?'左 50 mm・SW12とSW13の左位置決め脚は基板上面から3 mm以内':'右 50 mm・SW14は5ピンMX')+'。橙は反対面接点のFFC。灰色は端子・ダイオードの仮形状。':i===7?'金色が熱圧入インサート。表示を外すと止まり穴が見えます。':side?'「下段ベアリング・軸」を外すと一体化した溝が見えます':'左 Ø25 mm　/　右 Ø34 mm';
   draw()
 }
 presets.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>preset(i);$('views').append(b)});

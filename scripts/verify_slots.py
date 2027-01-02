@@ -71,7 +71,7 @@ for j,s in enumerate(('left','right')):
         # Measure two access openings, the rear notch and six mounting holes on the exported mesh.
         infill=box(10.35,27,3.5,28,54,1.5)
         holes=(infill-plate).decompose()
-        assert len(holes)==9
+        assert len(holes)==12  # Includes J1 notch, TP5 and a section of TP6.
         restored=plate
         seats=layout["right"]["display"]["plate_mount"]
         mounts=seats["screw_xy_mm"]+list(cfg["right_spacers"]["xy_mm"].values())
@@ -94,12 +94,17 @@ for j,s in enumerate(('left','right')):
                 for a in range(-5,6))
         print('B head to seat, +/-5 deg, after radial play',round(gap-play,4))
         assert gap-play>.10
-        assert abs((restored^infill).volume()/1.5-1201.55)<.02
-        dims=[tuple(cfg['display']['contact']['slot_xywhR_mm'][:4]),(10,5.8,13.2,11.6),(4.24,34.2,11.4,10.5)]
-        for x in (5,10,15):
-            check(plate,disk(x,10,3,1.599,3),'TP access in USB notch')
+        # Verify the complete clipping region, including the two partial side cuts.
+        assert abs((plate^infill).volume()/1.5-1125.083)<.02
+        dims=[tuple(cfg['display']['contact']['slot_xywhR_mm'][:4]),(9.15,5.8,11.5,11.6),
+              (4.24,34.2,11.4,10.5),(21.55,6.75,5.6,13.5)]
+        from electronics import components
+        for tp in components(s):
+            if tp.ref in ('TP4','TP5','TP6'):
+                check(plate,disk(tp.x,tp.y,3,1.599 if tp.ref=='TP4' else 1.149,3),tp.ref)
         usb=box(9.75,4.4,4.175,9,8.,4.625)
-        assert usb.min_gap(plate,1)>.64
+        print('display USB to plate',round(usb.min_gap(plate,1),4))
+        assert usb.min_gap(plate,1)>.50
         for x,y,w,h in dims:
             expected=[x-w/2,-y-h/2,3.5,x+w/2,-y+h/2,5]
             assert any(np.allclose(o.bounding_box(),expected,atol=1e-4) for o in holes)

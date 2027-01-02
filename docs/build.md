@@ -20,6 +20,7 @@ python3 scripts/render_layout.py
 python3 scripts/electronics.py
 python3 scripts/schematic.py
 python3 scripts/templates.py
+python3 scripts/led_fit_view.py
 python3 scripts/j3_fit.py
 python3 scripts/sensor_power.py
 python3 scripts/lm18.py
@@ -28,9 +29,9 @@ work/env/bin/python scripts/verify_slots.py
 work/env/bin/python scripts/spacers.py
 work/env/bin/python scripts/flat_plates.py
 sh scripts/check.sh
-python3 scripts/led_fit_view.py
+python scripts/mx_peg_fit.py
+python scripts/split_fit.py
 python3 scripts/glp_guide.py
-python3 scripts/pcba_fit.py --full
 ```
 
 - 入力は layout/dialume.json と hardware/design.json。外形、配線グリッド、配線順、印刷クリアランスには Rev.1 専用の定数もある。変更時は自動配線の成否と周囲の形状を再確認する。座標は公称 124 mm 幅の左奥基準（右の J3 部は X=−3.15 mm まで張り出す）。KiCad 上では XY とも 25 mm 加算。templates.py は各基板の原寸図、表示回路の実装図と J3 の原寸図と断面図を生成する。
@@ -97,11 +98,6 @@ python scripts/test_power_budget.py
 python scripts/test_link_probe.py
 python scripts/test_boot_chord.py
 python scripts/ball_trial.py
-python scripts/shim_check.py
-python scripts/shim_check.py --side left --length 49.5
-python scripts/shim_check.py --side left --length 50.5
-python scripts/shim_check.py --side right --length 48.5
-python scripts/shim_check.py --side right --length 51.5
 python scripts/trial_view.py
 python scripts/compare_stock.py
 python scripts/prototype_bom.py

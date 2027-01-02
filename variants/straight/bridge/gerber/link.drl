@@ -1,0 +1,21 @@
+M48
+; FORMAT={-:-/ absolute / metric / decimal}
+; #@! TF.GenerationSoftware,Kicad,Pcbnew,10.0.9
+; #@! TF.FileFunction,MixedPlating,1,2
+FMAT,2
+METRIC
+; #@! TA.AperFunction,Plated,PTH,ComponentDrill
+T1C0.850
+%
+G90
+G05
+T1
+X42.25Y-36.0
+X42.25Y-38.54
+X42.25Y-41.08
+X42.25Y-43.62
+X72.6Y-36.0
+X72.6Y-38.54
+X72.6Y-41.08
+X72.6Y-43.62
+M30

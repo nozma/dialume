@@ -6,6 +6,7 @@
     1,
     1
   ],
+  "socket": {"part": "C41430893", "count": 38, "led_side": "south"},
   "thumb_switch": {
     "type": "Gateron Low Profile 3.0",
     "reference": "KS-33BHB10B050NW-G13",
@@ -175,6 +176,7 @@
       ]
     ],
     "encoder_spec": {
+      "centre_offset_mm": [1.25, 0],
       "compatibility": "EC12",
       "reference_part": "Bourns PEC12R-4222F-S0024",
       "reference_detents_per_turn": 24,

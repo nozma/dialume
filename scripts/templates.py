@@ -17,8 +17,8 @@ def main_template(side):
             return 105 + (width/2-x if back else x-width/2)
         def box(x, y, w, h, fill, stroke='none'):
             svg.append(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" fill="{fill}" stroke="{stroke}" stroke-width=".14"/>')
-        title='B.Cu    /    UNDERSIDE    /    PCBA + U1, J1, J2, D91' if back else (
-              'F.Cu    /    SWITCHES + '+('J3' if side=='right' else 'EC1, EC2'))
+        title='B.Cu    /    UNDERSIDE    /    PCBA + U1, J2, D91' if back else (
+              'F.Cu    /    SWITCHES + J1 (split) + '+('J3' if side=='right' else 'EC1, EC2'))
         label(105,top-4,title,3.5)
         points=' '.join(f'{xx(x)},{top+y}' for x,y in edge(side))
         svg.append(f'<polygon points="{points}" fill="#f3f8f8" stroke="{ink}" stroke-width=".16"/>')
@@ -42,16 +42,18 @@ def main_template(side):
                 if back:label(x,y+.36,p.ref,1.13)
             if p.ref in ('H1','H2'):
                 svg.append(f'<circle cx="{x}" cy="{y}" r="2" fill="none" stroke="{alert}" stroke-width=".15"/>')
-            if back and p.ref=='J1':
+            if not back and p.ref=='J1':
                 box(x,y,6.6,13,'none','#8297a7')
                 box(x,y-7.3,5.5,2.5,'none','#8297a7')
+            if back and p.ref=='JB1':label(x,y-1.7,'JB1',1.3)
             if back and p.ref=='U1':
                 box(x,y,17.78,33.02,'none','#8297a7')
                 label(x,y,'U1',2)
             if not back and p.ref.startswith('SW'):
-                w=layout['thumb_switch']['plate_clearance_mm'] if p.value=='GLP3-HS' else 14.1
+                thumbs=[tuple(point(q)) for q in layout[side]['thumb_keys']]
+                w=layout['thumb_switch']['plate_clearance_mm'] if (p.x,p.y) in thumbs else 14.1
                 box(x,y,w,w,'none','#8297a7')
-                kind=' 3P' if p.ref==cfg['three_pin_mx'][side] else ' LP' if p.value=='GLP3-HS' else ' MM' if p.value=='MX-3305' else ''
+                kind=' LP' if (p.x,p.y) in thumbs else ''
                 # Keep references clear of the two socket holes.
                 turn=cfg['socket_rot'][side].get(p.ref,0)
                 label(x+(3.35 if turn else -3.35),y+(5.8 if turn else -5.1),p.ref+kind,1.30)
@@ -65,7 +67,7 @@ def main_template(side):
                     svg.append(f'<circle cx="{px}" cy="{py}" r="{d/2}" fill="white" stroke="{ring}" stroke-width=".08"/>')
                 elif back==rear:
                     box(px,py,w,h,color)
-            if back and p.ref in ('J1','J2'):
+            if (not back and p.ref=='J1') or (back and p.ref=='J2'):
                 label(x,y+.7 if p.ref=='J1' else y+.24,p.ref,1.8 if p.ref=='J1' else 1.3)
             if back and p.ref in ('U2','U3','U4','U5','U6','U7','U8','U9','U10','U11','U12','U13','U14','U15','U16'):
                 label(x,y+.29,p.ref,.78)
@@ -76,10 +78,10 @@ def main_template(side):
         label(105,124,'Orange = J3 pin 1, GP0, IC and LED pin 1, J2 pin 1, diode cathodes and R20 (DNP).',2.9,alert)
         label(105,131,'J3 from top: X5 / GND / X3 / GND / XRX / XTX.   Leave R20 out and JP1, JP2 open.',3)
     else:
-        label(105,124,'J1 underside, opening toward rear.   T = DATA   /   R1 = RX5   /   R2 = TX5   /   S = GND',2.9,alert)
+        label(105,124,'J1 on top, opening toward rear.   T = DATA   /   R1 = RX5   /   R2 = TX5   /   S = GND',2.9,alert)
         label(105,131,'Orange = GP0, IC and LED pin 1, J2 pin 1 and diode cathodes. Leave JP1 and JP2 open.',3)
-    label(105,138,'Turn the board left to right to compare both faces. Check J1 on the underside.')
-    label(105,145,'MM = Mill-Max 3305    /    LP = GLP3 + guide    /    3P = 3-pin MX    /    L = RGB aperture',2.7)
+    label(105,138,'Turn the board left to right to compare both faces. Split: J1 on top.   Straight: JB1 below, omit J1.')
+    label(105,145,'MX = 5-pin socket    /    LP = Grey Heron + guide    /    L = RGB aperture',2.7)
     label(105,247,'J2 pin 1 = 1.8 V only   •   '+('X3 is separate from main 3V3   •   ' if side=='right' else '')+'Do not power up.',3,alert)
     svg.append('<path d="M55 258v6m0 -3h100m0 -3v6M18 35h6m-3 0v100m-3 0h6" fill="none" stroke="#173546" stroke-width=".23"/>')
     label(105,271,'Both bars must measure 100 mm. Disable fit to page.',3.3)

@@ -17,7 +17,7 @@ def plates(s):
 def stock():
     for side in ('left','right'):
         board=next(p for p in components(side) if p.ref=='U1')
-        assert len(board.pins)==26 and all(p[6]==.85 for p in board.pins)
+        assert len(board.pins)==24 and all(p[6]==.85 for p in board.pins)
         for group in (('tray','cover','trim'),('ball-trial-base','ball-trial-top')):
             parts=[trimesh.load(root/'mechanical'/f'{side}-{p}.stl') for p in group]
             assert all(m.is_volume for m in parts)

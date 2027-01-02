@@ -31,7 +31,7 @@ def paths(side):
             if n not in rails:continue
             for a in nodes[n]:
                 if d and hypot(p.x+dx-a[0],p.y+dy-a[1])>w/2:continue
-                if abs(p.x+dx-a[0])<=w/2 and abs(p.y+dy-a[1])<=h/2 and (d or a[2]=='B'):
+                if abs(p.x+dx-a[0])<=w/2 and abs(p.y+dy-a[1])<=h/2 and (d or a[2]==('F' if p.ref=='J1' else 'B')):
                     connect((p.ref,k),a,0)
     def path(start,end):
         start,end=tuple(start.split('.')),tuple(end.split('.'))

@@ -11,7 +11,7 @@ from collections import defaultdict
 # from the top. Looking at the *component* side reverses the relative turn.
 def placement(side,p,code):
     dx=dy=0
-    if p.value.startswith(('MX-HS-','GLP3-HS')):
+    if p.value.startswith('MX-HS-'):
         turn=cfg['socket_rot'][side].get(p.ref,0)
         dx,dy=rotate_xy(-.635,-3.81,turn)
         angle=(-turn)%360
@@ -51,6 +51,7 @@ for side in ('left','right','sensor'):
     rows=defaultdict(list);cpl=[];skip=[];packages={}
     for p in components(side):
         if p.ref.startswith(('TP','H')):continue
+        if p.ref in ('JB1','J1'):skip.append((p.ref,p.value,'manual, Straight only' if p.ref=='JB1' else 'manual, split only, front'));continue
         if p.ref=='R20':skip.append((p.ref,p.value,'DNP - do not bridge'));continue
         if p.ref in ['J1','J2','U1','D91'] or not on_back(side,p) or not any(not a[6] and a[0] for a in p.pins):
             skip.append((p.ref,p.value,'open jumper' if p.ref in ('JP1','JP2') else 'manual'));continue

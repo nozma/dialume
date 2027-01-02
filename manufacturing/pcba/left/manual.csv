@@ -1,11 +1,10 @@
 Ref,Value,Disposition
 U1,DEV-18288,manual
-J1,PJ320D,manual
+J1,PJ320D,"manual, split only, front"
 JP2,OPEN-signal,open jumper
 JP1,OPEN-power,open jumper
 D91,PESD3V3S1BA,manual
 J2,FH12-6S-0.5SH,manual
-SW3,MX-3305,manual
-SW9,MX-3305,manual
 EC1,PEC12R-4222F-S0024,manual
 EC2,PEC12R-4222F-S0024,manual
+JB1,STRAIGHT,"manual, Straight only"

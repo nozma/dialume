@@ -7,7 +7,7 @@ import numpy as np
 import shapely as sh
 import trimesh
 
-from electronics import components
+from electronics import components,point,layout
 
 OUT = Path(__file__).resolve().parents[1] / 'mechanical'
 
@@ -60,8 +60,9 @@ def dxf(poly):
 def verify_mx(poly,side):
     """Every main switch needs its own closed cutout, including left SW13."""
     holes = [sh.Polygon(ring) for ring in poly.interiors]
+    thumbs={tuple(point(k)) for k in layout[side]['thumb_keys']}
     for switch in components(side):
-        if not switch.value.startswith('MX-'):
+        if not switch.value.startswith('MX-') or (switch.x,switch.y) in thumbs:
             continue
         x,y = switch.x,-switch.y
         opening = sh.box(x-7.05,y-7.05,x+7.05,y+7.05)
@@ -109,6 +110,6 @@ if __name__=='__main__':
     switch_coupon()
     export('left-MX-tab-test',2,{3:1})
     export('left-plate',25,{3:6})
-    export('right-plate',30,{3:6,2.3:4,2:2})
-    export('right-display-plate-test',8,{2.3:4,2:2})
+    export('right-plate',32,{3:6,2.3:6,2:2})
+    export('right-display-plate-test',9,{2.3:5,2:2})
     export('right-M2-test',1,{2.3:1})

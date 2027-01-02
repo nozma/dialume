@@ -11,6 +11,7 @@ mi.set_variant('llvm_ad_rgb')
 T=mi.ScalarTransform4f
 out=root/'work'/'views'
 out.mkdir(exist_ok=True,parents=True)
+(root/'images').mkdir(exist_ok=True)
 palette=dict(spark='B62433',film='9EB453',blue='238BEA',yellow='FFDD28',battery='FF8354',spacer='D9A343',fastener='C1CEDB',case='233444',rail='34495C',plate='7C9199',pcb='135651',cap='F2ECDC',alt='9EBCBD',metal='BAC4CA',gold='E6B461',black='141E29',board='28323B',ball='D26239',screen='091A23',pixel='64F6EA',rubber='D99A4F',floor='E5E9E8')
 def rgb(key):
     return {'type':'rgb','value':[(v/255)**2.2 for v in bytes.fromhex(palette[key])]}
@@ -129,16 +130,17 @@ def make(side,offset,explode=False):
     group='Guide'
     guide=tm.load(root/'mechanical'/f'{side}-glp-guide.stl')
     put(guide,'rail',0,0,15 if explode else 0)
+    thumbs={tuple(pt(k)) for k in data['thumb_keys']}
     for p in parts:
         group='Electronics'
         x,y=p.x,p.y
         for num,n,a,b,w,h,d,label in p.pins:
             if num:
-                if p.ref=='J3':
+                if p.ref in ('J3','JB1'):
                     for z in (0,-1.6):
                         put(tm.creation.annulus(d/2,w/2,.04),'gold',x+a,y+b,z)
                 elif d:cyl('gold',x+a,y+b,0,w/2,.08)
-                else:box('metal',x+a,y+b,-1.7,w,h,.1)
+                else:box('metal',x+a,y+b,0 if p.ref=='J1' else -1.7,w,h,.1)
         if p.ref.startswith('L'):
             group='RGB'
             u,v=(2.8,3.2) if p.value.endswith('-90') else (3.2,2.8)
@@ -152,27 +154,25 @@ def make(side,offset,explode=False):
             continue
         if p.ref.startswith('SW'):
             group='Pins'
-            if p.value.startswith(('MX-HS-','GLP3-HS')):
-                ang=cfg['socket_rot'][side].get(p.ref,0)
-                contour=[(-6.1,-4.85),(-5.85,-5.8),(-5.2,-6.52),(-4.15,-6.76),(4.25,-6.76),(4.8,-6.25),(4.8,-3.2),(4.3,-2.7),(-.5,-2.7),(-1.25,-2.45),(-2.05,-1.36),(-2.76,-.9),(-5.66,-.9),(-6.1,-1.35)]
-                poly=Polygon([(a,-b) for a,b in [rotate_xy(i,j,ang) for i,j in contour]])
-                palette['purple']='903BB4'
-                for _,_,u,v,w,h,d,_ in p.pins:
-                    if d==3:
-                        poly-=Point(u,-v).buffer(1.05,quad_segs=12)
-                        cyl('gold',x+u,y+v,-3.43,1,1.79)
-                    elif not d:box('metal',x+u,y+v,-3.12,w*.87,h*.75,1.4)
-                put(tm.creation.extrude_polygon(poly,1.85,engine='earcut'),'purple',x,y,-3.55)
+            assert p.value=='MX-HS-0'
+            ang=0
+            contour=[(-6.1,-4.85),(-5.85,-5.8),(-5.2,-6.52),(-4.15,-6.76),(4.25,-6.76),(4.8,-6.25),(4.8,-3.2),(4.3,-2.7),(-.5,-2.7),(-1.25,-2.45),(-2.05,-1.36),(-2.76,-.9),(-5.66,-.9),(-6.1,-1.35)]
+            poly=Polygon([(a,-b) for a,b in [rotate_xy(i,j,ang) for i,j in contour]])
+            palette['purple']='903BB4'
+            for _,_,u,v,w,h,d,_ in p.pins:
+                if d==3:
+                    poly-=Point(u,-v).buffer(1.05,quad_segs=12)
+                    cyl('gold',x+u,y+v,-3.43,1,1.79)
+                elif not d:box('metal',x+u,y+v,-3.12,w*.87,h*.75,1.4)
+            put(tm.creation.extrude_polygon(poly,1.85,engine='earcut'),'purple',x,y,-3.55)
             for number,_,u,v,w,h,d,label in p.pins:
-                if not d or (d==3 and p.value.startswith(('MX-HS-','GLP3-HS'))):continue
-                if not number and abs(u)==5.08 and p.ref==cfg['three_pin_mx'][side]:continue
-                if number and p.value=='MX-3305':
-                    put(tm.creation.annulus(.47,.735,2.42),'gold',x+u,y+v,-1.21)
-                    put(tm.creation.annulus(.47,.98,.25),'gold',x+u,y+v,.125)
-                    cyl('metal',x+u,y+v,-3.3,.36,3.65)
-                else:cyl('metal' if number else 'black',x+u,y+v,-3.8,d/2,2.2)
+                if not d or d==3:continue
+                # Omit the plastic feet only at sites designated for three-pin MX.
+                if p.ref in cfg['three_pin_mx'][side] and abs(u)==5.08:continue
+                depth=3.0 if side=='left' and p.ref in ('SW12','SW13') and u==-5.08 else 3.4
+                cyl('black',x+u,y+v,-depth,d/2,depth-1.6)
             group='Switches'
-            low=p.value=='GLP3-HS'
+            low=(x,y) in thumbs
             if low:
                 box('black',x,y,0,14,14,2.5)
                 box('black',x,y,2.5,14.6,14.6,3.1)
@@ -182,7 +182,9 @@ def make(side,offset,explode=False):
             put((low_key if low else key).copy(),'alt' if low or x==114.25 else 'cap',
                 x,y,(8.7 if low else 9.35)+(71 if explode else 0))
         if p.ref=='U1':
-            from mcu_fit import boxes
+            from mcu_fit import boxes,location
+            ox,oy=location(side)
+            assert abs(x-ox)<.001 and abs(y-oy-16.51)<.001
             from shapely.geometry import Point
             lift=-16 if explode else 0
             for item,c,u,v,z,w,d,h in boxes(side):
@@ -192,9 +194,9 @@ def make(side,offset,explode=False):
             for num,n,a,b,w,h,d,label in p.pins:
                 cyl('gold',x+a,y+b,lift-6.08,.76,.38)
         if p.ref=='J1':
-            box('black',x,6,-6.88,6.3,12,5.2)
-            cyl('board',x,-.95,-4.35,2.6,2.1,1)
-            cyl('screen',x,-2.05,-4.35,1.8,.1,1)
+            box('black',x,y,0,6.6,13,5.6)
+            cyl('board',x,-1.125,2.8,2.65,2.05,1)
+            cyl('screen',x,-2.16,2.8,1.8,.08,1)
         if p.ref.startswith('JP'):
             for a in [-1.27,1.27]:
                 box('black',x+a,y,-3.6,2.5,2.5,2)
@@ -202,7 +204,8 @@ def make(side,offset,explode=False):
                 cyl('metal',x+a,y,0,.925,1)
             # Optional shunt envelope only. Isolate both links at bring-up.
             group='Jumper'
-            box('board',x,y,-9.6,5.4,2.8,5.95)
+            height=7 if side=='left' and p.ref=='JP1' else 8
+            box('board',x,y,-1.6-height,5.4,2.8,height-2.05)
         if p.ref=='J2':
             group='Sensor'
             box('black',x,y-.95,-3.9,8.6,5.9,2.3)
@@ -221,10 +224,12 @@ def make(side,offset,explode=False):
                 box('metal',x,y+p.pins[0][3]*.70,-1.68-h,w,.36,.08)
             elif p.value=='1N4148W':
                 box('metal',x+p.pins[0][2]*.70,y,-1.68-h,.36,d,.08)
-    for position in data.get('encoders',[]):
-        x,y=pt(position)
+    for encoder in (p for p in parts if p.ref.startswith('EC')):
+        x,y=encoder.x,encoder.y
         group='Electronics'
-        box('metal',x,y,0,12.4,13.4,6)
+        box('metal',x,y,0,13.4,12.4,6)
+        for _,_,a,b,w,h,d,_ in encoder.pins:
+            cyl('metal',x+a,y+b,-3.8,.4 if d<2 else .95,2.2)
         cyl('metal',x,y,6,3,16.5)
         z=10+(70 if explode else 0)
         group='Caps'
@@ -377,8 +382,8 @@ for name in sys.argv[1:] or views:
     meshes=collections.defaultdict(list)
     (direction,span,w,h)=views[name]
     if name=='mcu':
-        make('left',-30)
-        make('right',-74)
+        make('left',-cfg['mcu_center_x']['left']-13)
+        make('right',-cfg['mcu_center_x']['right']+13)
     elif name in ('battery','wiring'):make('right',0)
     elif name=='mount':make('right',-10)
     elif name=='ramp':make('right',-8)
@@ -451,7 +456,7 @@ for name in sys.argv[1:] or views:
     if name=='ramp':target=np.array([0,-36,13])
     if name=='ports':target=np.array([0,-5,4])
     if name=='jack':target=np.array([0,-5,5])
-    if name=='mcu':target=np.array([3,-27,-8])
+    if name=='mcu':target=np.array([0,-29,-6])
     if name=='touch':target=np.array([0,-33,9])
     view=T.look_at(origin=target+np.array(direction)*550,target=target,up=[0,1,0] if direction[2] in [1,-1] else [0,0,1])
     scene={'type':'scene','integrator':{'type':'path','max_depth':4},

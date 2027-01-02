@@ -1,6 +1,6 @@
 # Dialume 試作仕様
 
-**発注・通電保留。** [センサー](sensor.md) ／ [組立順・FFC](closure.md) ／ [電源](power.md) ／ [検査](build.md)。左右主基板 RGB、共通子基板は Rev.1D、左右上カバー・左底ケースは Rev.1G。J2は1.8 V専用。
+**発注・通電保留。** [センサー](sensor.md) ／ [組立順・FFC](closure.md) ／ [電源](power.md) ／ [検査](build.md)。左右主基板 RGB、共通子基板は Rev.1D。分割型と一体型で主基板を共用。J2は1.8 V専用。
 
 | 工程 | 成果物 | 合格条件 |
 | --- | --- | --- |
@@ -28,7 +28,9 @@
 | 右タッチ液晶 | [J3](display.md#接続と操作) は奥から X5 / GND / X3 / GND / XRX / XTX。GP2（XREQ）と GP3（XARM）の両方が High で U11 が XON を出力、UART1 は GP8 TX → D11、GP9 RX ← D12。X3 は表示側の 3.3 V で、主基板の 3V3 と分離 |
 | 左右の球 | J2 ピン順 1V8 / SCLK GP0 / SDIO GP1 / MOTION（主基板 NC） / CS GP21 / GND |
 | センサー信号変換 | U6の2DIR、両バンク共通OE_Nは左GP2・GP3、右GP6・GP7。右にはエンコーダなし |
-| TRRS | 左右とも基板裏・奥向き。Tip データ、Ring1 右→左、Ring2 左→右、Sleeve GND。GP23 の [PIO 半二重](https://docs.qmk.fm/drivers/serial)。音響機器・TRS ケーブルに接続禁止。各側 R1 220 Ω 直列、D91 は [PESD3V3S1BA](https://www.nexperia.com/product/PESD3V3S1BA) でデータ線から GND へ。静電気対策であり継続的な 5 V 誤印加には対応しない |
+| 左右接続 | 分割時は左右とも J1 表面・奥向き。Tip DATA、Ring1 右→左、Ring2 左→右、Sleeve GND。一体時は左右 JB1 のみを使う |
+
+一体型は[橋基板](../variants/straight/bridge/link.kicad_pcb)の TOP を主基板側に向け、XB-3-2.5-4P 2 本を橋側だけにはんだ付けする。JB1 の第 1 ピンは左 (122.25, 14.00)、右 (4.80, 14.00) mm。主基板の原点間は 147.80 mm、端子中心間は 30.35 mm。左右の主基板裏から各 4 穴に挿す。奥から 1～4 番を同番号で結び、左 TX5・DATA・GND・RX5、右 RX5・DATA・GND・TX5。接続前は無給電で 4 経路の導通と隣接短絡なしを確認。左右の J1 は取り付けない。
 
 給電は [電源設計と電圧予算](power.md) を参照。両側の JP1 と JP2 は試験開始時に開放。[チェックシート D](checklist.html#order) の合格前は発注しない。E は納品後に実施する。
 
@@ -57,9 +59,9 @@
 
 [必要数と実装位置](../hardware/prototype-bom.csv) ／ [少量調達の候補・照合点](sourcing.md) ／ [購入単位と予算](plan.md#試作-1-組の予算)。基板別の定数・パッケージは [左](../hardware/left/parts.csv)・[右](../hardware/right/parts.csv)・[子基板](../hardware/sensor/parts.csv) の各部品表を参照。
 
-- [全 38 キー交換式](rgb.md)。MX 33 個のうち左 SW12 と右 SW14 は 3 ピン必須。GLP3 は 5 個。1N4148W（C81598）はキーとダイヤル用 40 本と右 D92 の計 41 本。
+- 全 38 キーに [C41430893](rgb.md) を使用。通常 33 個は MX、親指 5 個は Grey Heron。左 SW12・13 は [FFC との隙間](closure.md)を確認する。
 - EC12 互換 2 個、ノブ径 15.2 mm 以下。[PEC12R 図面](https://www.bourns.com/docs/Product-Datasheets/PEC12R.pdf#page=4) を基準に信号穴 Ø1.1、固定脚は中心 ±5.6 の丸めっき穴 Ø3.1。実物の脚の最大対角、ガタ、D21・D22 との絶縁を確認。
-- J1 は左右とも裏面。PJ-320D の極順は実ケーブルで照合。JP1・JP2 は 2.54 mm ピッチ 2 極、裏面でシャント込み高さ 8 mm 以下。TP は部品不要。
+- 分割時の J1 は左右とも表面に手実装。PJ320D の極順は実ケーブルで照合。JP1・JP2 は 2.54 mm ピッチ 2 極、裏面でシャント込み高さ 8 mm 以下、左 JP1 は 7 mm 以下。右 TP5・TP6 は丸穴で、部品は付けない。
 - 右 **R20 は未実装**。両側 R4 は 82 kΩ、右 R22 は 210 kΩ ±1% 以下。主基板 C1～C6 は無極性 X7R 10 V 以上、C14 は左 220 nF／右 2.2 µF。容量は DC バイアス後の実効値で判定する。子基板の同名部品と区別する。
 
 ## 一体型の支持位置
@@ -92,7 +94,7 @@ CADでは各支点で他2点を残したまま、ケース・基板・キー・�
 
 ## 親指の Gateron Low Profile 3.0
 
-左 SW18〜20、右 SW16〜17。19 mm ピッチとマトリクスを維持。[KS-33B 図面 8 ページ](https://www.gateron.com/u_file/2506/10/file/GATERONKS-33LowProfile30GreyHeronSwitch-KS-33BHB10B050NW-G13.pdf#page=8) を参照。軸の種類は未指定。図の PCB Layout を 180° 回転し、中心 Ø5、左右 X±5.08 に Ø1.7、接点 (2.54,−5.08) と (−3.81,−2.54) に Ø3.0。ソケットは裏面実装。仕上がり穴径・脚・向きは原寸図で照合。
+左 SW18〜20、右 SW16〜17 は [Grey Heron KS-33BHB10B050NW-G13](https://www.gateron.com/u_file/2506/10/file/GATERONKS-33LowProfile30GreyHeronSwitch-KS-33BHB10B050NW-G13.pdf#page=8)。中央穴 Ø5.00、左右の位置決め穴 Ø1.70、間隔 10.16 mm。MX 用ソケットと専用低背ガイドを組み合わせる。
 
 親指の連続開口内に左右専用の [ガイド](thumb.md) を取り付ける。爪部は 14 mm 角、厚さ 1.20 mm、下面逃げ 15.30 mm 角。厚み 0.10 mm の絶縁両面テープ込みで PCB 上面から 2.50 mm。
 

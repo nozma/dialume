@@ -127,12 +127,12 @@
     <circle cx="210" cy="310" r="58.6316" fill="#2c3c50" stroke="none" />
     <circle cx="210" cy="310" r="52.6316" fill="#61758f" stroke="none" />
     <circle cx="193.158" cy="290.526" r="10" fill="#94a7bc" stroke="none" />
-    <circle cx="480" cy="120" r="32" fill="#85390f" stroke="none" />
-    <circle cx="480" cy="120" r="28.48" fill="#ef893d" stroke="none" />
-    <line x1="480" y1="91.2" x2="480" y2="105.28" stroke="#54250e" stroke-width="4.4" stroke-linecap="round" />
-    <circle cx="480" cy="200" r="32" fill="#85390f" stroke="none" />
-    <circle cx="480" cy="200" r="28.48" fill="#ef893d" stroke="none" />
-    <line x1="480" y1="171.2" x2="480" y2="185.28" stroke="#54250e" stroke-width="4.4" stroke-linecap="round" />
+    <circle cx="485.263" cy="120" r="32" fill="#85390f" stroke="none" />
+    <circle cx="485.263" cy="120" r="28.48" fill="#ef893d" stroke="none" />
+    <line x1="485.263" y1="91.2" x2="485.263" y2="105.28" stroke="#54250e" stroke-width="4.4" stroke-linecap="round" />
+    <circle cx="485.263" cy="200" r="32" fill="#85390f" stroke="none" />
+    <circle cx="485.263" cy="200" r="28.48" fill="#ef893d" stroke="none" />
+    <line x1="485.263" y1="171.2" x2="485.263" y2="185.28" stroke="#54250e" stroke-width="4.4" stroke-linecap="round" />
   </g>
   <g id="right" transform="translate(642 42)" stroke-width="1.44">
     <circle cx="260" cy="330" r="88.3789" fill="#dce4eb" stroke="none" />

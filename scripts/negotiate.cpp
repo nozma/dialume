@@ -50,7 +50,7 @@ int main(int argc,char **argv){
     while(cin>>id>>x>>y>>w>>h>>z){
         if(z==3)continue;
 #ifndef SENSOR
-        if(z==2 && w==h && w<=4.1 && w>=1.6) {
+        if(z==2 && ((w==h && w<=4.1 && w>=1.6) || (id<0 && (w==5 || (w==2.32 && h==1.90))))) {
             int p=at(round(x*5),round(y*5),0);
             plated[p]=true;
             if(id>0)pads[id].push_back(p);
@@ -58,7 +58,7 @@ int main(int argc,char **argv){
             for(int k=-21;k<=21;k++)for(int j=-3;j<=3;j++)escapeZone[p+k+j*W]=escapeZone[p+k+j*W+N]=id;
             for (int i=max(0,X(p)-16);i<=min(W-1,X(p)+16);++i)
             for (int j=max(0,Y(p)-16);j<=min(H-1,Y(p)+16);++j){
-                double d=hypot(.2*i-x,.2*j-y)-w*.5;
+                double d=hypot(max(0.,abs(.2*i-x)-(w-h)*.5),.2*j-y)-h*.5;
                 if(d<(id<0?.424:.37)){mark(block[at(i,j,0)],id);mark(block[at(i,j,1)],id);}
                 if(d<.60) mark(via[at(i,j,0)],-1);
             }
@@ -124,8 +124,8 @@ int main(int argc,char **argv){
     for(int i=1;i<=n;i++)nets.push_back(i);
     mt19937 rng(argc>1?atoi(argv[1]):93);
     static int pressure[3*N],history[3*N],visited[2*N],localVia[N];
-    for(int iter=0;iter<450;iter++){
-    if(iter)shuffle(nets.begin(),nets.end(),rng);
+    for(int iter=0;iter<800;iter++){
+    shuffle(nets.begin(),nets.end(),rng);
     int pen=min(2500,28+10*iter);
     for(int net:nets){
         for(int k:keep[net])--pressure[k];
@@ -173,7 +173,7 @@ int main(int argc,char **argv){
                 for(int d:{1,-1,W,-W,W+1,W-1,-W+1,-W-1}){
                     int b=p+d;if(block[b]&&block[b]!=net)continue;
                     bool diag=abs(d)!=1&&abs(d)!=W;
-                    push(b,distN[p]+history[b]+pen*pressure[b]+(escapeZone[b]&&escapeZone[b]!=net?260:0)+(diag?14:10)+(parentN[p]>=0&&p-parentN[p]!=d?8:0),p);
+                    push(b,distN[p]+history[b]+pen*pressure[b]+(escapeZone[b]&&escapeZone[b]!=net?75:0)+(diag?14:10)*(net==(n==100?32:10)?3:1)+(parentN[p]>=0&&p-parentN[p]!=d?8:0),p);
                 }
                 if(!via[p%N]&&localVia[p%N]!=net+iter*1000){
                     int b=p<N?p+N:p-N;
@@ -207,18 +207,18 @@ int main(int argc,char **argv){
         bool hit=false;
         for(int k:keep[net])--pressure[k];
         for(int p:use[net])if(pressure[p]){
-            history[p]+=min(48,10+iter);hit=true;bad++;
+            history[p]+=min(250,15+2*iter);hit=true;bad++;
             if(iter>20 && iter%10==0)cerr<<"collision "<<net<<" "<<X(p)*.2<<" "<<Y(p)*.2<<" "<<p/N<<endl;
         }
         for(int k:keep[net])++pressure[k];
         if(hit)conflict.push_back(net);
     }
     cerr<<iter<<" "<<conflict.size()<<" "<<bad<<endl;
-    if(!bad || iter==449){
+    if(!bad || iter==799){
         for(auto &s:lines)cout<<s;
         return bad?1:0;
     }
-    if(iter%150!=149)nets=conflict;
+    if(iter%45!=44)nets=conflict;
     else {nets.clear();for(int net=1;net<=n;net++)nets.push_back(net);}
     }
 }

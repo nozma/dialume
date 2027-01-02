@@ -22,22 +22,11 @@ for i,s in enumerate(('left','right')):
         if p.ref=='U1':rect(p.x,p.y,17.78,33.02,'MCU',3)
         if p.ref.startswith('EC'):circ(pt(p.x,p.y,12),7.6,'KNOB',5)
     circ(pt(*point(layout[s]['trackball']),cfg['sensor']['centre_z'][s]),cfg['ball_diameter'][s]/2,'BALL',5)
-    x=cfg['trrs_x'][s]
-    for y in (1.625,8.625):circ(pt(x,y),.75,'J1_NPTH',8)
-    for u,v in ((-3.25,3.225),(-3.25,6.225),(-3.25,10.225),(3.25,11.325)):rect(x+u,v,2.5,1.2,'J1_EXISTING',8)
-    for k in range(4):
-        for r in (.425,.825):circ(pt(x+1.9,1.75+2.54*k),r,'JB_PROPOSAL',2)
-    rect(x+.55,5.56,6,10.5,'ADAPTER',3,-4.1)
     for y in [12,40.5,77]:circ(pt((127.6,-8.85)[i],y,1),2.5,'TADPOLE',6)
-    f=(128.6,-9.85)[i]
-    for y in (3,28,62):circ(pt(f,y,1),3.5,'BOSS',1)
-    rect(f,19.5,13,7,'CASE_CHANNEL',4,-7.5)
-    rect((f+x)/2,19.5,abs(f-x)+4,5.4,'FLEX_SPACE',2,-7.5)
-    # Outline of the 0.8 mm single-PCB option in a separate layer
-    xx=x+1.90
-    end=(133.275,-14.525)[i]
-    rect(xx,11.255,4.6,21.89,'RIGID_ARM',5,-4.1)
-    rect((xx+end)/2,19.5,abs(end-xx),5.4,'RIGID_BEAM',5,-4.1)
-    rect((133,-14.25)[i],42.6,0.05,90.8,'INNER_FACE',7,0)
+    p=next(p for p in components(s) if p.ref=='JB1')
+    for _,_,x,y,w,h,d,_ in p.pins:
+        for r in (d/2,w/2):circ(pt(p.x+x,p.y+y),r,'JB1',2)
+from link import outline
+poly([point3(0,0,x,y,-4.1) for x,y in outline+[outline[0]]],'BRIDGE',5)
 emit(0,'ENDSEC',0,'EOF')
 Path('straight.dxf').write_text('\n'.join(out)+'\n')

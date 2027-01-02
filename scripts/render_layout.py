@@ -70,6 +70,7 @@ def draw_half(side, offset):
     disk(group, bx, by, r, "#61758f")
     disk(group, bx-.32*r, by-.37*r, .19*r, "#94a7bc")
     for x, y in data.get("encoders", []):
+        x += data["encoder_spec"]["centre_offset_mm"][0] / 19
         radius = preview["knob_diameter"]/2
         disk(group, x, y, radius, "#85390f")
         disk(group, x, y, radius*.89, "#ef893d")

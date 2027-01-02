@@ -20,6 +20,9 @@ if __name__=='__main__':
     code=code.replace("out=root/'work'/'views'","out=Path('render-work')").replace("if p.ref=='J1':","if False:")
     base=code[:code.index("for name in sys.argv")]
     exec(base)
+    import tempfile
+    scratch=tempfile.TemporaryDirectory(dir=out)
+    out=Path(scratch.name)
     name="top"
     meshes=defaultdict(list)
     for s in ['left','right']:make(s,0)
@@ -58,4 +61,6 @@ if __name__=='__main__':
         correction=tm.transformations.translation_matrix((0,0,-14.2))
         for obj in sum(meshes.values(),[]):obj.apply_transform(correction)
         target[2]-=14.2
-        exec(textwrap.dedent(render).replace('spp=10','spp=24'))
+        exec(textwrap.dedent(render).replace('spp=10','spp=20'))
+        (out/(name+'-small.png')).replace(Path('render-work')/(name+'-small.png'))
+    scratch.cleanup()

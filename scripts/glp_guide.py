@@ -54,7 +54,7 @@ def check(side):
     perimeter=rect(xs[0]-9.25,BACK,xs[-1]+9.25,FRONT)
     assert Polygon(edge(side)).contains(perimeter)
     print('edge distance mm',round(perimeter.distance(Polygon(edge(side)).exterior),3))
-    selected=[p for p in components(side) if p.value=='GLP3-HS']
+    selected=[p for p in components(side) if p.value=='MX-HS-0' and p.y==Y and p.x in xs]
     assert sorted((p.x,p.y) for p in selected)==[(x,Y) for x in xs]
     for p in selected:
         bores={(u,v,d) for _,_,u,v,_,_,d,_ in p.pins if d}
@@ -114,7 +114,7 @@ def coupons():
     seat=blank(1.60)
     parts={p.ref:p for p in components('left')}
     sw=parts['SW20']
-    assert sw.value=='GLP3-HS' and sw.x==x and sw.y==Y
+    assert sw.value=='MX-HS-0' and sw.x==x and sw.y==Y
     for _,_,u,v,_,_,d,_ in sw.pins:
         if d:seat-=disk(u,v,-1,d/2,4)
     led=parts['L20']

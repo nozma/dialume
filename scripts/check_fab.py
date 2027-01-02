@@ -64,8 +64,18 @@ def read_output(side):
 def flashes(lines, mask):
     tools, pads = {}, Counter()
     for s in lines:
-        if s.startswith('%ADD'):
-            number, shape, w, h = re.fullmatch(r'%ADD(\d+)([CR]),([\d.]+)(?:X([\d.]+))?\*%', s).groups()
+        if s.startswith('%ADD') and 'FreePoly0' in s:
+            from dual_window import shape
+            from shapely.geometry import Polygon
+            fields=''.join(lines).split('%AMFreePoly0*')[1].split('*')[0].split(',')
+            assert fields[:2]==['4','1']
+            n=int(fields[2])
+            xy=[float(f) for f in fields[3:3+(n+1)*2]]
+            macro=Polygon([(5.80+x,-6.10-y) for x,y in zip(xy[::2],xy[1::2])])
+            assert macro.symmetric_difference(Polygon(shape())).area<.00005
+            tools[s[4:].split('FreePoly0')[0]]='U',2.2,.90
+        elif s.startswith('%ADD'):
+            number, shape, w, h = re.fullmatch(r'%ADD(\d+)([CRO]),([\d.]+)(?:X([\d.]+))?\*%', s).groups()
             tools[number] = shape, float(w), float(h or w)
         elif re.fullmatch(r'D\d+\*', s):
             tool = tools[s[1:-1]]
@@ -79,9 +89,28 @@ def flashes(lines, mask):
 
 def clearance(a, b):
     # Distance between circles or unrotated rectangles, including mixed pairs.
+    if 'U' in (a[2],b[2]):
+        from shapely.geometry import Polygon,Point,box,LineString
+        from dual_window import shape
+        def outline(p):
+            x,y,k,w,h=p
+            if k=='U':return Polygon([(x+u-5.8,y+v+6.10) for u,v in shape()])
+            if k=='C':return Point(x,y).buffer(w/2)
+            if k=='O':return LineString([(x-(w-h)/2,y),(x+(w-h)/2,y)]).buffer(h/2)
+            return box(x-w/2,y-h/2,x+w/2,y+h/2)
+        # The right toe deliberately joins pad 3 to make one shared land.
+        p,q=(a,b) if a[2]=='U' else (b,a)
+        if abs(q[0]-p[0]-2.3)<1e-5 and q[2]=='R' and q[3]==2.4 and 1.34<q[1]-p[1]<1.58:
+            assert outline(p).distance(outline(q))<1e-6
+            return 100.
+        if abs(a[0]-b[0])+abs(a[1]-b[1])>10:return 5.
+        return outline(a).distance(outline(b))
     x, y, r = abs(a[0]-b[0]), abs(a[1]-b[1]), 0.
     for _, _, shape, w, h in (a, b):
-        if shape == 'C':
+        if shape == 'O':
+            x -= (w-h)/2
+            r += h/2
+        elif shape == 'C':
             r += w/2
         else:
             x -= w/2
@@ -116,7 +145,7 @@ def check_board(side, bom):
                 assert row['Mount_side']==face, (side,ref,face)
                 if side=='sensor':
                     assert face==('B' if ref.startswith(('R','C')) else 'F')
-                elif (ref.startswith('SW') and row['Value']=='MX-3305') or ref.startswith('EC') or ref=='J3':
+                elif ref.startswith('EC') or ref in ('J1','J3'):
                     assert face=='F', (side,ref)
                 else:
                     assert face=='B', (side,ref)
@@ -124,8 +153,8 @@ def check_board(side, bom):
             assert refs[ref] == s.split('"')[3], (side, ref)
         elif s.startswith('(pad '):
             kind, shape, dx, dy, width, height = re.match(
-                r'\(pad "[^"]*" (\w+) (rect|circle)\(at (\S+) ([^)]+)\)\(size (\S+) ([^)]+)\)', s).groups()
-            key = (round(cx+float(dx), 6), round(cy+float(dy), 6), shape[0].upper(), float(width), float(height))
+                r'\(pad "[^"]*" (\w+) (rect|circle|oval|custom)\(at (\S+) ([^)]+)\)\(size (\S+) ([^)]+)\)', s).groups()
+            key = (round(cx+float(dx), 6), round(cy+float(dy), 6), ('U' if shape=='custom' else shape[0].upper()), float(width), float(height))
             for face in 'FB':
                 if kind != 'smd' or f'"{face}.Cu"' in s:
                     if kind != 'np_thru_hole':
@@ -139,7 +168,7 @@ def check_board(side, bom):
         elif s.startswith('(via('):
             x, y, w = map(float, re.match(r'\(via\(at (\S+) ([^)]+)\)\(size ([^)]+)\)', s).groups())
             for face in 'FB':
-                pads[face+'_Cu'][x, y, 'C', w, w] += 1
+                pads[face+'_Cu'][round(x,6), round(y,6), 'C', w, w] += 1
     assert board_parts == Counter(refs.keys()), (side, 'footprint list')
     if side == 'right':
         assert refs.pop('J3') == 'XIAO6'

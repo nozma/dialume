@@ -18,9 +18,9 @@ for i,side in enumerate(sides):
                 assert (side,ref)==('right','R20')
             items[value][i].append(ref)
 
-notes={'1N4148W':'右 D92 を含む','PESD3V3S1BA':'D91 手実装。双方向 SOD323、型番と実装寸法を要確認','OPEN-power':'JP1 2P とシャント、初期開放',
+notes={'1N4148W':'右 D92 を含む','PESD3V3S1BA':'D91 手実装。双方向 SOD323、型番と実装寸法を要確認','OPEN-power':'JP1 2P とシャント、初期開放、左は装着高7 mm以下',
        'OPEN-signal':'JP2 2P とシャント、初期開放',**{f'MX-HS-{a}':f'HanElectricity C41430893 ソケット、上面図で反時計回り{a}°' for a in (0,90,180)},
-       'GLP3-HS':'親指用 C41430893 候補','MX-3305':'端子の取付位置4か所。必要な端子8本は操作欄に計上','FH12-6S-0.5SH':'(55) 下接点。4個とも手実装',
+       'FH12-6S-0.5SH':'(55) 下接点。4個とも手実装',
        'DNP-0R-0805':'右 R20 未実装・短絡禁止','PMW3610DM-SUDU':'手はんだ。LM18-LSIとセットの場合はレンズを重複購入しない',
        '10u-0805':'子基板 C4 VCP、X7R ±10%、6.3～16 V、例 GRM21BR71A106KA73L',
        '3u3-0805':'子基板 C7 VDD、16 V、0805B335K160NT、実効容量とESR確認',
@@ -28,7 +28,7 @@ notes={'1N4148W':'右 D92 を含む','PESD3V3S1BA':'D91 手実装。双方向 SO
        '10n-0402':'子基板、X7R ±10%、16 V、例 GRM155R71C103KA01D',
        '1u-0402':'子基板 C8、CL05A105KA5NQNC、25 V X5R ±10%',
        '210k-0805':'±1%以内、右 U7 の電流制限抵抗',
-       'PJ320D':'両側とも裏面','DEV-18288':'SparkFun Pro Micro RP2040 16 MB。RAW・F1・D2 と現物の版を照合',
+       'STRAIGHT':'JB1 位置のみ。分割時は未実装。一体時はJ1と排他。接続基板別途','PJ320D':'分割時のみ両側とも表面、手実装','DEV-18288':'SparkFun Pro Micro RP2040 16 MB。RAW・F1・D2 と現物の版を照合',
        'SN74LVC138APWR':'U12 TSSOP-16'}
 extra=[
 ('基板','左右の主基板','各1','RGB 38灯・全キー交換式・左右専用'),('基板','共通子基板 1D',2,'1.8 V 専用'),
@@ -37,10 +37,10 @@ extra=[
 ('機構','ガイド固定用絶縁両面テープ',1,'厚み0.10 mm。組付け上面の高さ2.50 mmを確認'),
 ('接続','12P コンスルー 2.5 mm',4,'主基板はØ0.85 mm丸穴・板厚1.60 mm、納品後に嵌合と全端子を検査'),
 ('接続','JP14ポリイミド粘着フィルム',2,'10 × 5 mm、粘着層込み0.06 mm以下'),
-('接続','TRRS 4極ストレート',1,'極性と抵抗を確認'),('接続','USB-C データケーブル',1,'PC接続は片側のみ'),
-('操作','Mill-Max 3305-0-15-80-47-27-10-0',8,'MX-3305の4スイッチ分。型番と穴径を発注前確認'),('操作','Gateron Low Profile 3.0',5,'ハウジング確認'),('操作','MX スイッチ',33,'左 SW12・右 SW14 は 3 ピン。左 SW17の裾を確認'),('操作','1U キャップ MX',33,''),('操作','1U キャップ GLP3',5,'低背・干渉確認'),
+('接続','TRRS 4極ストレート',1,'極性と抵抗を確認'),('接続','USB-C データケーブル',1,'PC接続は片側のみ。根元16 mmは幅14 mm・厚さ6 mm以下を想定'),
+('操作','Gateron Low Profile 3.0',5,'Grey Heron KS-33BHB10B050NW-G13、低背キャップ'),('操作','MX スイッチ',33,'標準例。5ピン可。左SW12・13は位置決め脚長3.00 mm以下を確認'),('操作','1U キャップ MX',33,''),('操作','1U キャップ GLP3',5,'低背・干渉確認'),
 ('操作','EC12 ノブ',2,'外径15.2 mm以下'),('光学','LM18-LSI',2,'IC とのセットの場合は重複購入不要'),
-('光学','05-06-D-0050-A-4-06-4-G',2,'GCT 6極 0.5 mm 異面 50 mm、左49.5～50.5／右48.5～51.5 mm。両端露出3.5以上、補強4.5～7.5 mm、端末寸法と全線導通を確認'),
+('光学','05-06-D-0050-A-4-06-4-G',2,'GCT 6極 0.5 mm 異面 50 mm、左49.5～50.5／右48.5～51.5 mm。両端露出3.5以上、補強4.5～7.5 mm（左主基板側のみ6.0 mm以下の選別が必要）、端末寸法と全線導通を確認'),
 ('光学','球 25 mm／34 mm','各1','左25／右34'),('光学','DDL-415ZZ',6,''),
 ('光学','軸ピン Ø1.5 × 6 mm',6,''),('光学','絶縁固定材・抜け止めテープ',1,'固定後の総厚0.10 mm基準'),
 ('表示','XIAO IPS nRF52840 Plus',1,'100004242、標準は給電停止'),
@@ -57,7 +57,7 @@ for angle in (0,90,180):
     notes['SK6812MINI-EA-'+str(angle)]=f'OPSCO、上面視で基準から反時計回り{angle}°。1番VDDは基準姿勢で左上。CPL候補{(180-angle)%360}°'
 with (hardware/'catalog.csv').open(encoding='utf-8-sig') as source:
     catalog={row['value']:row for row in csv.DictReader(source)}
-assert set(catalog)<=set(items)
+assert not set(catalog)-set(items)
 rows=[]
 for name,(l,r,s) in sorted(items.items()):
     qty=0 if name.startswith('DNP') else len(l)+len(r)+2*len(s)
@@ -71,8 +71,8 @@ for name,(l,r,s) in sorted(items.items()):
 qty={r[1]:r[2] for r in rows}
 assert sum(q for k,q in qty.items() if k.startswith('SK6812MINI-EA-'))==38
 assert qty['DEV-18288']==qty['SN74LVC138APWR']==2
-assert [qty[f'MX-HS-{a}'] for a in (0,180)]==[28,1] and qty['MX-3305']==4
-assert [qty[k] for k in ('GLP3-HS','1N4148W','1N4148W-90','FH12-6S-0.5SH','PMW3610DM-SUDU','DNP-0R-0805')]==[5,39,2,4,2,0]
+assert qty['MX-HS-0']==38
+assert [qty[k] for k in ('1N4148W','1N4148W-90','FH12-6S-0.5SH','PMW3610DM-SUDU','DNP-0R-0805')]==[39,2,4,2,0]
 assert all(qty[k]==2 for k in ('TPS631000DRLR','LM66100DCKR-90','DFE252012P-1R0M=P2','6TPE330MAP','82k-0805','130k-0603','15k-0603'))
 assert qty['22uF-V-0805']==6 and qty['210k-0805']==1
 with (hardware/'prototype-bom.csv').open('w',encoding='utf-8-sig',newline='') as stream:

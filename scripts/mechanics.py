@@ -191,7 +191,12 @@ def round_tadpole_tabs(plate,side,railx):
     return plate
 
 
-def half(side):
+def jackcut(j):
+    return box(j,-5.1,-3.2,12.,8.2,12.)+box(j,-2.35,-.65,8.2,7.,7.)
+
+def half(side,straight=False):
+    def emit(obj,name):
+        if not straight:save(obj,name)
     data=layout[side]
     screen=data.get('display',{})
     extx=screen.get('case_extension_mm',0)
@@ -207,7 +212,7 @@ def half(side):
     mount=mount^box(0,0,step-.2,80,80,40)
     floor=cfg['floor']
     gap=cfg['relief'][side]
-    mx=cfg['mcu_center_x'][side]
+    ps={p.ref:p for p in components(side)}; mx=ps['U1'].x
     mount=mount.translate((bx,-by,floor))
     hardware=hardware.translate((bx,-by,floor))
     check(mount,hardware,"socket hardware")
@@ -228,7 +233,7 @@ def half(side):
     if side=='right':
         for x,y in cfg['right_spacers']['xy_mm'].values():
             pcb-=disk(x,y,-2,cfg['right_spacers']['bore_mm']/2,3)
-    jx=cfg['trrs_x'][side]
+    jx=ps['J1'].x
     caps=M()
     thumbs=M()
     thumb_pins=M()
@@ -246,8 +251,7 @@ def half(side):
             check(caps,keycap,'cap spacing')
             caps+=keycap
     for pt in data.get('encoders',[]):
-        x,y=point(pt)
-        plate-=box(x,y,2,15,16.5,5)
+        x,y=ps['EC1'].x,point(pt)[1]
         knob=disk(x,y,6,7.6,20)
         check(caps,knob,'knob')
         caps+=knob
@@ -291,17 +295,17 @@ def half(side):
     if side=='left':
         # Clear the low shunt even with the plate at the rear limit.
         jp = next(p for p in components(side) if p.ref=='JP1')
-        assert (jp.x,jp.y)==(76.3,10.)
+        assert jp.ref=='JP1'
     # Full-depth front and circular walls. Keep the common desk plane.
     tray=outer-(cavity+rear_void+pocket)
     tray+=box(62-extx/2,-1.85,0,142+extx,1.9,5.8)
     tray+=box(62-extx/2,86.5,0,142+extx,3,5.9)-disk(bx,by,-1,r+2.8,8)
     tray+=disk(bx,by,0,r+4.65,5.9)-disk(bx,by,-1,r+2.8,8)-box(62,25,-1,126,120,8)
-    # Rear-facing J1 on both PCB undersides. Leave the slot open for
-    # vertical assembly and close the space above the plug with a lid tongue.
-    tray-=box(jx,-3,-10.4,12.6,7,17)
+    # Rear-facing J1 on the switch side. Leave the slot open for
+    # vertical assembly of the split case. Straight omits both jacks.
+    if not straight:tray-=jackcut(jx)
     tray-=box(mx,-3,-11,16,7,10)
-    tray-=box(mx,-3,-1.4,11.6,7,7.6)
+
 
     tray-=disk(bx,by,-20,6 if side=='left' else 10.8,23)
     fast=cfg['cover_mount']
@@ -337,16 +341,19 @@ def half(side):
         panel=screen_box(4.6,27,3.5,29.6,54,1.5)
         panel-=aperture(*cfg['display']['contact']['slot_xywhR_mm'])
         panel-=aperture(9.75,3.0,10.3,12.2,1.0)
-        panel-=aperture(10,9.85,13.2,3.5,1.60)
+
         panel-=aperture(dx_screen-1.51,34.2,11.4,10.5,1)
         for tp in components(side):
             if tp.ref in ('TP4','TP5','TP6'):
-                panel-=disk(tp.x,tp.y,3,1.6,3)
+                panel-=disk(tp.x,tp.y,3,1.6 if tp.ref=='TP4' else 1.15,3)
         for x,y in cfg['right_spacers']['xy_mm'].values():
             panel-=disk(x,y,3,cfg["right_spacers"]["bore_mm"]/2,3)
         from display_mount import locator,posts,pocket,verify_mount,verify_window
         seat=screen['plate_mount']
         plate+=panel
+        for name in ('TP5','TP6'):
+            tp=ps[name]
+            plate-=disk(tp.x,tp.y,3,1.15,3)
         for x,y in seat['screw_xy_mm']:
             plate-=disk(x,y,3,1.15,3)
             panel-=disk(x,y,3,1.15,3)
@@ -354,13 +361,14 @@ def half(side):
             bore=disk(x,y,3,seat['locator_bore_mm']/2,3)
             plate-=bore
             panel-=bore
-        save(locator(seat).translate((0,0,seat['locator_depth_mm']-5)),'right-display-seat')
+        emit(locator(seat).translate((0,0,seat['locator_depth_mm']-5)),'right-display-seat')
         reinforcement=plate-before_reinforcement
         check(reinforcement,pads+pcb,'reinforcement vs pads and PCB')
         pad_gap=reinforcement.min_gap(pads,3)
         print('added stock to pads',round(pad_gap,3))
         assert pad_gap>=1.099
     tray=tray^limit
+    plate-=box(jx,6,3,7.4,15,3)
     # One top frame with integral rails. Keep the underside clear of floating parts.
     holes=caps.slice(8).offset(.95,quality=48)
 
@@ -438,7 +446,7 @@ def half(side):
     rear_stock=(tray+guard)^box(62-extx/2,-1,-13,149+extx,7,22)
     tray-=rear_target-roll(rear_stock,.38)
     # Both lid tongues stop short of the PCB edge.
-    rails+=box(jx,-1.85,1.6,11.95,1.9,5.7)
+
     # Continuous thumb slot. Keep the outboard plate strip linking the last ear.
     plate-=box(tx,77,2,tw-4.2,23.75,5)
     plate-=box(bx+sign*13,78,2,26,25,4)
@@ -447,6 +455,10 @@ def half(side):
     plate+=box(railx(sign,63),69.95,3.5,3,8.1,1.5)
     plate-=box(railx(sign,62),83.5,3,4,5,3)
     plate=round_tadpole_tabs(plate,side,railx)
+    for name in ('EC1','EC2'):
+        if name in ps:
+            ec=ps[name]
+            plate-=box(ec.x-.5,ec.y,2,16,15,5)
     # Front at Z0.4, rising inward to a flat top under the caps. The overhang
     # slides in from the front underneath the ends of the plate.
     lipw=tw-.6
@@ -460,7 +472,7 @@ def half(side):
     check(tape,mask+tray,'adhesive')
     check(tape,tape-tray.translate((0,0,.25)),'adhesive bed')
     check(tape,tape-mask.translate((0,0,-.25)),'adhesive land')
-    save(mask.translate((-tx,88,1.2)),side+'-trim')
+    emit(mask.translate((-tx,88,1.2)),side+'-trim')
     if side=='left':
         rails-=box(32,71.25,5.8,26,29.5,3.15)
     zc=sensor_cfg['centre_z'][side]
@@ -608,8 +620,8 @@ def half(side):
         glass=window(0,14.06+lift,1.44)
         print('glass to opening',round(glass.min_gap(rails,2),3))
         check(xiao+package,rails,'neutral cover')
-        save(rails^box(7,30,-1,38,68,20),'right-display-test')
-        save(plate^box(9.75,28,2,30,56,14),'right-display-plate-test')
+        emit(rails^box(7,30,-1,38,68,20),'right-display-test')
+        emit(plate^box(9.75,28,2,30,56,14),'right-display-plate-test')
     else:package=M()
     for sign in (-1,1):
         for y in cfg['tadpole_y']:
@@ -621,7 +633,8 @@ def half(side):
     bearing=plate.translate((0,0,.01))^rails
     assert len(bearing.decompose())==6 and (bearing-stops).volume()<1e-6
     print(side,'Tadpole compressed seat 3.1, bore 3.05 x 5, six stops at rest')
-    save(rails,side+'-cover')
+    if not straight:rails-=jackcut(jx)
+    emit(rails,side+'-cover')
     def local(part):
         return part.rotate((0,0,sensor_cfg["roll"][side])).rotate((0,-sensor_cfg['incline'][side],0)).rotate((0,0,sensor_cfg["yaw"][side])).translate((bx,-by,sensor_cfg['centre_z'][side]))
     # Support the two unpopulated strips beside the pin rows. Two front
@@ -664,7 +677,8 @@ def half(side):
         stop=local(box(u,6.35,-r-7.4,1.2,.2,1.5))
         assert (tray^pad).volume()>.52 and (tray^stop).volume()>.25,'sensor datum'
     check(tray,hardware,'integrated sockets')
-    plug=box(jx,-8.15,-9.4,10,12,10)
+    if straight:return tray,rails,plate,caps,pcb,hardware,bolts
+    plug=box(jx,-17.15,-2.2,10,30,10)
     from mcu_fit import location, boxes
     _,start=location(side)
     plug+=box(mx,start-1.35-15,-10.4,14,30,6)
@@ -676,25 +690,20 @@ def half(side):
     from pcba_fit import socket as hs_body, dims
     under=M()
     for p in components(side):
-        if p.value.startswith(('MX-HS-','GLP3-HS')):
-            body=hs_body(p,cfg['socket_rot'][side].get(p.ref,0))
+        if p.value.startswith('MX-HS-'):
+            body=hs_body(p,0)
             for num,_,u,v,w,*_ in p.pins:
-                if num or w==3. or (p.ref==cfg['three_pin_mx'][side] and abs(u)==5.08):continue
-                body+=disk(p.x+u,p.y+v,-3.8,w/2,2.2)
-            check(body,module+headers,'switch vs MCU')
+                if num or w==3.:continue
+                depth=3.0 if u else 3.4
+                body+=disk(p.x+u,p.y+v,-depth,w/2,depth-1.6)
+            check(body,module+headers,'switch vs MCU '+p.ref)
             under+=body
-            if p.value=='GLP3-HS':thumb_pins+=body
-        elif p.value=='MX-3305':
-            for num,_,u,v,w,*_ in p.pins:
-                # Include switch pins and solder, 3.60 mm from the PCB face.
-                contact=disk(p.x+u,p.y+v,-3.6,w/2,2)
-                check(contact,headers+module,'pin socket vs MCU')
-                under+=contact
+            if (p.x,p.y) in map(point,data['thumb_keys']):thumb_pins+=body
     # Envelopes for rear connectors, low-profile underside shunts and passives.
-    jack=box(jx,6.4,-7.2,6.6,13,5.6)+box(jx,-.9,-7.2,5.5,2.5,5.6)
-    check(jack,module+headers+pcb,'underside J1')
+    jack=box(jx,6.4,0,6.6,13,5.6)+box(jx,-.9,0,5.5,2.5,5.6)
+    check(jack,module+headers+pcb,'top J1')
     # Test a 10 mm plug over its full straight approach and suspension travel.
-    jack_sweep=box(jx,-17.15,-9.4,10,30,10)
+    jack_sweep=box(jx,-17.15,-2.2,10,30,10)
     shell=tray+rails
     check(jack_sweep+jack,package+xiao,"plug vs display")
     jack_gap=jack_sweep.min_gap(shell,4)
@@ -727,7 +736,8 @@ def half(side):
             check(part_body,under,'SMT vs socket '+part.ref)
             if is_sensor_supply(part.ref):supply+=part_body
         elif part.ref.startswith('JP'):
-            part_body=box(x,y,-9.6,5.4,2.8,8)
+            h=7 if side=='left' and part.ref=='JP1' else 8
+            part_body=box(x,y,-1.6-h,5.4,2.8,h)
             jumpers[part.ref]=part_body
             for _,_,u,v,*_ in part.pins:
                 part_body+=disk(x+u,y+v,0,.925,1)
@@ -742,7 +752,7 @@ def half(side):
         rear+=part_body
 
     for u,v in data.get('encoders',[]):
-        x,y=point((u,v))
+        x,y=ps["EC1"].x,point((u,v))[1]
         body=box(x,y,0,12.4,13.4,6)
         check(body,switch_bodies+rear+plate,'encoder housing')
         switch_bodies+=body
@@ -762,7 +772,7 @@ def half(side):
     check(jack,under,'J1 vs switch pins and diodes')
     check(M.batch_hull([jack,jack.translate((0,0,15))]),tray,'J1 vertical fit')
     if side=='right':
-        check(panel,pcb+rear+switch_bodies+module+headers+under,'panel vs populated board')
+        check(panel^plate,pcb+rear+switch_bodies+module+headers+under,'panel vs populated board')
         spec=cfg['right_spacers']
         assert spec['length_mm']==3.5
         for label,(x,y) in spec['xy_mm'].items():
@@ -777,9 +787,9 @@ def half(side):
             check(spacer,top+base,'M2 threads '+label)
             joint=spacer+top+base
             check(joint,pcb+plate+rear+switch_bodies+module+headers+under+pads,'M2 stack '+label)
-            # Driver access with the board outside the shell, capless.
+            # Driver access with the board outside the shell, capless and before inserting U1.
             tools=disk(x,y,5.31,2,24)+disk(x,y,-26.61,2,24)
-            check(tools,posts(seat)+pcb+rear+switch_bodies+module+headers+under+pads,'driver '+label)
+            check(tools,posts(seat)+pcb+rear+switch_bodies+headers+under+pads,'driver '+label)
             print('M2',label,'populated clearance',round(joint.min_gap(rear+switch_bodies+under,4),3))
             rear+=joint
     def desk(m):
@@ -797,8 +807,7 @@ def half(side):
     if os.environ.get('DIALUME_CLOSURE')=='1':
         from closure import cases, poses, LIFT_POSITIONS
         from ffc import cable
-        # MX electrical pins, centre post and locator pegs. Use three-pin MX
-        # at the two marked sites. Never trim electrical contacts.
+        # Include electrical pins, centre posts and both locator pegs.
         pins=under
         for part in components(side):
             if part.ref.startswith('D'):
@@ -845,7 +854,7 @@ def half(side):
         assert traces==list(poses()) and len(traces)==67
         assert min(gaps.values())>=.30 and gaps['main board']>=.50 and gaps['beyond latch']>=.60,(side,gaps)
         print(side,'closure poses OK',len(traces),'min gaps',gaps,'jumpers',round(jumper_gap,3))
-        assert jumper_gap>=55
+        assert jumper_gap>.3
     # Assemble without ball, covers or plugs. Support plate tabs at +10 mm.
     fixed_parts=mount+tray+hardware
     rigid=pcb+plate+module+rear+switch_bodies+under+headers

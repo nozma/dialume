@@ -70,10 +70,12 @@ for side in ['left','right']:
         m=led_map[row][c]
         assert (row%4,c)!=(3,2)
         x,y=[round(o+(k[key]+.5-offset)*cfg['pitch'],4) for o,key,offset in zip(cfg['origin'],'xy',[8 if row>=4 else 0,0])]
-        p,=[p for p in parts.values() if p.x==x and p.y==y and p.ref.startswith(('EC','SW'))]
+        p,=[p for p in parts.values() if p.x==x+(1.25 if p.ref.startswith('EC') else 0) and p.y==y and p.ref.startswith(('EC','SW'))]
         nets=[a[1] for a in p.pins if a[1]]
         assert 'C'+str(c%3) in nets
-        key,=[n for n in nets if n.startswith('K')]
+        key,={n for n in nets if n.startswith('K')}
+        if p.ref.startswith('SW'):
+            assert nets == ['C'+str(c%3),key]
         diode=parts['D'+key[1:]]
         assert [a[1] for a in diode.pins]==['R'+str(2*(row%4)+c//3),key]
         checked.add(diode.ref)

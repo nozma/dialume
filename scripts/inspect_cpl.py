@@ -257,10 +257,14 @@ def board(side):
         require(model.keys()==lands.keys(),side,ref,'footprint pin map')
         for k,(u,v,w,h,face,_) in model.items():
             require(face=='F' and lands[k][:4]==(u,-v,w,h),side,ref,k,'backside mirror mismatch')
-        if val.startswith(('MX-HS-','GLP3-HS')):
-            pat=[(6.09,-5.08),(-5.08,-6.09),(-6.09,5.08)]
-            rot=pat.index(lands['1'][:2])*90
-            require((val==f'MX-HS-{rot}' or (val=='GLP3-HS' and rot==0)),side,ref,'socket angle')
+        if val.startswith('MX-HS-'):
+            require(val=='MX-HS-0' and catalog[val]=='C41430893',side,ref,'socket part')
+            for pin,pos in [('1',(6.09,-5.08)),('2',(-7.36,-2.54))]:
+                require(tuple(lands[pin][:4])==(*pos,2.55,2.50),side,ref,'socket land',pin)
+            holes=re.findall(r'np_thru_hole circle\(at (\S+) ([^)]+)\).*?\(drill ([^)]+)\)',block)
+            require(sorted(tuple(map(float,h)) for h in holes)==sorted([
+                (0,0,5),(-5.08,0,1.7),(5.08,0,1.7),(-3.81,-2.54,3),(2.54,-5.08,3)]),
+                side,ref,'MX switch hole pattern')
             mid=[(a+b)/2 for a,b in zip(lands['1'][:2],lands['2'][:2])]
             angles=bottom_angles(side,ref,catalog[val],lands,mid)
             active[ref]=(val,x+mid[0],-y-mid[1],angles)
@@ -276,7 +280,7 @@ def board(side):
         for num,net in [(8,'RA'),(9,'RB'),(23,'RC'),(19,'LED_EN'),(24,'LED_DATA'),(20,'C2'),(21,'C1'),(22,'C0')]:
             require(nets['U1'][str(num)]==net,side,num,'RP2040 signal mismatch')
         require(('D92' in active)==(side=='right'),side,'identification diode mismatch')
-    require(len(active)=={'left':137,'right':151,'sensor':12}[side],side,'unexpected number of SMD footprints',len(active))
+    require(len(active)=={'left':139,'right':153,'sensor':12}[side],side,'unexpected number of SMD footprints',len(active))
     return active
 
 def inspect(side,active,catalog,pcba):
@@ -309,7 +313,7 @@ def inspect(side,active,catalog,pcba):
         require(b['Comment']==cat['mpn'],side,ref,'part comment',b['Comment'],val)
         package={'1N4148W-90':'1N4148W','22uF-V-0805':'22uF-0805','LM66100DCKR-90':'LM66100DCKR'}.get(val,val)
         if val.startswith('SK6812MINI-EA-'):package='SK6812MINI-EA'
-        if val.startswith(('MX-HS-','GLP3-HS')):package='CPG151101S11-16'
+        if val.startswith('MX-HS-'):package='CPG151101S11-16'
         require(b['Footprint']==package and val==board_refs[ref],side,ref,'footprint mismatch')
         require(cat['category'] in ('Basic','Extended') and cat['stock']!='0',side,ref,'unavailable/unconfirmed outsourced part',val)
         if not cat['stock']:warnings.add(val)

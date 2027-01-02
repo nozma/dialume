@@ -6,7 +6,7 @@ from mechanics import (sensor_cfg as s, cfg, layout, point, optics, check,
                        components, edge, M, CS, box, disk, outlet_zone)
 from closure import cases
 from ffc import cable
-from pcba_fit import socket, dims
+from pcba_fit import switch_under, dims
 
 def evaluate(side,length_delta=0.):
     x,y=point(layout[side]['trackball'])
@@ -16,19 +16,14 @@ def evaluate(side,length_delta=0.):
     pins=M()
     for part in components(side):
         if part.ref.startswith('SW'):
-            hs=part.value.startswith(('MX-HS-','GLP3-HS'))
-            if hs:pins+=socket(part,cfg['socket_rot'][side].get(part.ref,0))
-            for num,_,u,v,w,*_ in part.pins:
-                if hs and (num or w==3.):continue
-                if not num and abs(u)==5.08 and part.ref==cfg['three_pin_mx'][side]:
-                    continue
-                pins+=disk(part.x+u,part.y+v,-3.8,w/2,2.2)
+            pins+=switch_under(part)
         elif dims(part):
             w,d,h=dims(part)
             pins+=box(part.x,part.y,-1.6-h,w,d,h)
     lower=desk(read(side,'tray'),True)
     upper=read(side,'cover')
     plate=read(side,'plate')
+    assembly=board+plate+pins
     sensor,lead=optics(side,r)
     a,b=map(radians,(s['incline'][side],s['yaw'][side]))
     axis=np.array([-sin(a)*cos(b),-sin(a)*sin(b),cos(a)])
@@ -42,7 +37,7 @@ def evaluate(side,length_delta=0.):
         count=0
         for shift,curve in cases(side,cfg,off,length_delta):
             strip=cable(side,cfg,curve,np.array(shift)-off,length_delta).translate(off)
-            check(unit,(board+plate+pins).translate(shift),'moving electronics')
+            check(unit,assembly.translate(shift),'moving electronics')
             gaps=np.minimum(gaps,[strip.min_gap(obj,1.) for obj in
                                   (lower,pins.translate(shift),board.translate(shift),free_board.translate(shift))])
             count+=1

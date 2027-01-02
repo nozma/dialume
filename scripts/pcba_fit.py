@@ -3,7 +3,7 @@ from itertools import product,combinations
 import sys
 from manifold3d import OpType
 from mechanics import M, box,disk,cfg,components,link_hardware,optics,point,layout
-from mcu_fit import boxes
+from mcu_fit import boxes, verify_header
 from ball_trial import read,desk
 from electronics import rotate_xy,supply_body,is_sensor_supply,on_back
 from closure import cases,LIFT_POSITIONS
@@ -43,6 +43,24 @@ def socket(p,angle):
     shape.append(disk(p.x+u,p.y+v,-3.9,2.14,2.30))
     return merge(shape)
 
+def switch_under(p):
+    """South-facing socket, centre post and both uncut locating pins.
+
+    Depths are measured from the top of a 1.6 mm PCB. The two electrical
+    contacts enter the socket instead of extending through to the case.
+    """
+    assert p.value=='MX-HS-0',p.ref
+    features=[socket(p,0)]
+    posts={(0.,0.,5.),(-5.08,0.,1.7),(5.08,0.,1.7)}
+    for num,_,u,v,_,_,dr,_ in p.pins:
+        if num or dr==3.:
+            continue
+        posts.remove((u,v,dr))
+        depth=3.4 if u==0 else 3.
+        features.append(disk(p.x+u,p.y+v,-depth,dr/2,depth-1.6))
+    assert not posts,(p.ref,posts)
+    return merge(features)
+
 def led_windows(side):
     """Check the generated Edge.Cuts against package, switch and PCB pad geometry."""
     import re
@@ -52,6 +70,7 @@ def led_windows(side):
     from shapely.ops import unary_union
     parts={p.ref:p for p in components(side)}
     outline=Polygon(edge(side))
+    thumbs={tuple(point(k)) for k in layout[side]['thumb_keys']}
     def rect(x,y,w,d):
         return rectangle(x-w/2,y-d/2,x+w/2,y+d/2)
     pads={}
@@ -85,7 +104,8 @@ def led_windows(side):
             if name==p.ref:continue
             nearest.append((hole.distance(pad),p.ref,name))
         sw=parts['SW'+p.ref[1:]]
-        if sw.value=='GLP3-HS':
+        assert sw.value=='MX-HS-0' and y>sw.y
+        if (sw.x,sw.y) in thumbs:
             # Gateron KS-33B p.8 PCB layout, rotated 180 degrees.
             aperture=rect(sw.x+.34,sw.y+5.15,4.60,2.20)
             assert aperture.contains(Point(x,y).buffer(1.0))
@@ -95,7 +115,7 @@ def led_windows(side):
 def evaluate(s,full=False):
     # All gaps saturate at 1 mm, a lower bound for larger clearances.
     led_windows(s)
-    smd={}; oth={}; holes={}; faults=[]
+    smd={}; oth={}; holes={}; switches={}; faults=[]
     for p in components(s):
         x,y=p.x,p.y
         if dims(p):
@@ -103,18 +123,28 @@ def evaluate(s,full=False):
             smd[p.ref]=box(x,y,-1.6-h,w,d,h)
             if not on_back(s,p) and p.ref!='R20': faults.append((p.ref,'F.Cu'))
             continue
-        if p.ref in ['J1','J2']:
-            if p.ref=='J1':oth[p.ref]=box(x,y,-7.2,6.6,13,5.6)+box(x,-.9,-7.2,5.5,2.5,5.6)
-            else:
-                oth[p.ref]=box(x,y-.95,-3.9,8.6,5.9,2.3)
-                for sign in (-1,1):oth[p.ref]+=box(x+sign*2.575,y-4.15,-3.9,.75,.5,2.3)
-        elif p.ref.startswith('JP'):oth[p.ref]=box(x,y,-9.6,5.4,2.8,8)
+        if p.ref.startswith('SW'):
+            switches[p.ref]=switch_under(p)
+        elif p.ref=='U1':
+            verify_header(s,p)
+        elif p.ref=='J1':
+            assert not on_back(s,p)
+            oth[p.ref]=box(x,y,0,6.6,13,5.6)+box(x,-.9,0,5.5,2.5,5.6)
+        elif p.ref=='J2':
+            oth[p.ref]=box(x,y-.95,-3.9,8.6,5.9,2.3)
+            for sign in (-1,1):oth[p.ref]+=box(x+sign*2.575,y-4.15,-3.9,.75,.5,2.3)
+        elif p.ref.startswith('JP'):
+            height=7 if s=='left' and p.ref=='JP1' else 8
+            oth[p.ref]=box(x,y,-1.6-height,5.4,2.8,height)
+        elif p.ref=='JB1':
+            # Straight variant only. Check the mating header against the
+            # components shared with the split variant, not against J1.
+            oth[p.ref]=box(x,y+3.81,-4.1,2.54,10.16,2.5)
         elif p.ref.startswith('H'):
             oth[p.ref]=link_hardware(x,y)[2]
         else:
             for i,(num,net,dx,dy,w,d,dr,label) in enumerate(p.pins):
                 if not dr:continue
-                if not num and abs(dx)==5.08 and p.ref==cfg['three_pin_mx'][s]:continue
                 holes[f'{p.ref}.{i}']=disk(x+dx,y+dy,-3.8,w/2,2.2)
     for i,(name,colour,x,y,z,w,d,h) in enumerate(boxes(s)):
         oth[f'{name}{i}']=box(x,y,z,w,d,h)
@@ -127,8 +157,11 @@ def evaluate(s,full=False):
                 print('CLASH',s,n,m,g,'volume',v,(a^b).bounding_box(),flush=True);faults.append((n,m))
         return (round(g,4),n,m)
     near=[gap(a,b,n,m) for (n,a),(m,b) in combinations(smd.items(),2)]
-    for d in (oth,holes):
+    assert len(switches)==(20 if s=='left' else 18)
+    for d in (oth,holes,switches):
         near.extend(gap(a,b,n,m) for n,a in smd.items() for m,b in d.items())
+    near.extend(gap(a,b,n,m) for n,a in switches.items() for m,b in oth.items())
+    near.extend(gap(a,b,n,m) for (n,a),(m,b) in combinations(switches.items(),2))
     print('nearest',sorted(near)[:15],flush=True)
     union=merge(smd.values())
     tray=desk(read(s,'tray'),True)
@@ -141,14 +174,15 @@ def evaluate(s,full=False):
         for key,(x,y) in cfg['right_spacers']['xy_mm'].items():
             driver=disk(x,y,-26.61,2,24)
             print('driver',key,gap(union,driver,key,'driver'))
-    # Conservative approach envelopes from below with unit off the tray.
+    # Probe hand-solder joints from their actual side with the PCB out.
     # Probe a 1.0 mm tip by its normal approach, only against SMD parts.
     access={}
     for p in components(s):
-        if p.ref.startswith(('EC','SW','TP','J3','J1')):
+        if p.ref.startswith(('EC','TP','J3','J1','J2','JP','JB')):
             for i,(num,net,dx,dy,w,d,dr,label) in enumerate(p.pins):
                 if not num:continue
-                tool=disk(p.x+dx,p.y+dy,-20,.5,18.4)
+                top=on_back(s,p) if dr else not on_back(s,p)
+                tool=disk(p.x+dx,p.y+dy,0 if top else -20,.5,18.4)
                 access[p.ref+'.'+str(num)]=gap(union,tool,p.ref,num)
     print('normal tip approach vs SMT',min(access.values()))
     if s=='right':

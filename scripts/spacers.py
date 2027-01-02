@@ -45,6 +45,15 @@ def clearances():
             continue
         if p.ref.startswith('SW'):
             items.append((p.ref,rectangle(p.x,p.y,15.6,15.6)))
+        elif p.ref=='U1':
+            # The module sits under screw B. Check both header rows and vertical clearance.
+            from mcu_fit import boxes
+            from mechanics import link_hardware
+            for _,_,cx,cy,z,w,h,t in boxes('right'):
+                solid=box(cx,cy,z,w,h,t)
+                for sx,sy in centres.values():
+                    shaft,top,base=link_hardware(sx,sy)
+                    assert (shaft+top+base).min_gap(solid,2)>.5
         elif p.ref.startswith(('U','Q')):
             items.append((p.ref,rectangle(p.x,p.y,3.8,3.1)))
         elif p.ref.startswith(('R','C')) or p.ref=='D91':

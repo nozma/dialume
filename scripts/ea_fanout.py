@@ -16,7 +16,8 @@ def fanout(parts,ids,pcb,route):
                 assert n==m
             else:b=(by['U15'].x+dest[0],by['U15'].y+dest[1])
             x,y=a;u,v=b
-            pcb.append(f'(segment(start {25+x:.6f} {25+y:.6f})(end {25+u:.6f} {25+v:.6f})(width {width})(layer "B.Cu")(net {ids[n]}))')
+            size=.24 if dest=="C36.1" else width
+            pcb.append(f'(segment(start {25+x:.6f} {25+y:.6f})(end {25+u:.6f} {25+v:.6f})(width {size})(layer "B.Cu")(net {ids[n]}))')
             steps=ceil(hypot(x-u,y-v)/.10)
             for i in range(steps+1):
                 route.append(f'{ids[n]} {x+(u-x)*i/steps} {y+(v-y)*i/steps} {width} {width} 6')
@@ -26,10 +27,11 @@ def fanout(parts,ids,pcb,route):
     link('U15.3',(-.25,1.37),(-.675,1.795),'FB1.1',width=.28)
     link('U15.4',(-1.05,.74),(-1.84,-.05),'C35.2',width=.30)
     link('U15.5',(-1.25,-.74),width=.20)
+    y=by["U15"].y-.74
     x=by['U15'].x-1.25
-    pcb.append(f'(via(at {25+x} 43.71)(size 0.6)(drill 0.30)(layers "F.Cu" "B.Cu")(net {ids["BOOST_EN"]}))')
-    route.append(f'{ids["BOOST_EN"]} {x} 18.71 .60 .60 0')
-    route.append(f'{ids["BOOST_EN"]} {x} 18.71 .60 .60 6')
+    pcb.append(f'(via(at {25+x} {25+y})(size 0.6)(drill 0.30)(layers "F.Cu" "B.Cu")(net {ids["BOOST_EN"]}))')
+    route.append(f'{ids["BOOST_EN"]} {x} {y} .60 .60 0')
+    route.append(f'{ids["BOOST_EN"]} {x} {y} .60 .60 6')
     link('U15.6','U15.7',width=.3)
     link('U15.6',(-.25,-1.46),(-.845,-2.055),'R37.1',width=.3)
     link('U15.8','R37.2','R36.1',width=.24)
