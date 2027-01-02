@@ -12,7 +12,7 @@ T=mi.ScalarTransform4f
 out=root/'work'/'views'
 out.mkdir(exist_ok=True,parents=True)
 (root/'images').mkdir(exist_ok=True)
-palette=dict(spark='B62433',film='9EB453',blue='238BEA',yellow='FFDD28',battery='FF8354',spacer='D9A343',fastener='C1CEDB',case='233444',rail='34495C',plate='7C9199',pcb='135651',cap='F2ECDC',alt='9EBCBD',metal='BAC4CA',gold='E6B461',black='141E29',board='28323B',ball='D26239',screen='091A23',pixel='64F6EA',rubber='D99A4F',floor='E5E9E8')
+palette=dict(spark='B62433',film='9EB453',blue='238BEA',yellow='FFDD28',battery='FF8354',spacer='D9A343',fastener='C1CEDB',case='EDEFF1',lid='F1F3F5',rail='34495C',plate='7C9199',pcb='135651',cap='F2ECDC',alt='9EBCBD',metal='BAC4CA',gold='E6B461',black='141E29',board='28323B',ball='FAFAFA',screen='091A23',pixel='64F6EA',rubber='D99A4F',floor='BAC4C9')
 def rgb(key):
     return {'type':'rgb','value':[(v/255)**2.2 for v in bytes.fromhex(palette[key])]}
 def rounded_cap():
@@ -82,7 +82,7 @@ def make(side,offset,explode=False):
         if axis:m.apply_transform(tm.transformations.rotation_matrix(math.pi/2,[1,0,0]))
         put(m,c,x,y,z+h/2 if not axis else z)
     def pt(v):return [q+u*cfg['pitch'] for q,u in zip(cfg['origin'],v)]
-    for f,c in [('tray','case'),('trim','case'),('cover','rail'),('plate','plate')]:
+    for f,c in [('tray','case'),('trim','case'),('cover','lid'),('plate','plate')]:
         group={'tray':'Base','plate':'Plate','trim':'Cover','cover':'Cover'}[f]
         m=tm.load(root/'mechanical'/(side+'-'+f+'.stl'))
         if f=='tray':
@@ -469,7 +469,7 @@ for name in sys.argv[1:] or views:
         path=out/(k+'.ply')
         tm.util.concatenate(objects).export(path)
         mat={'type':'diffuse','reflectance':rgb(k)}
-        if k in ('ball','black','metal','cap','alt','rail','screen'):
+        if k in ('ball','black','metal','cap','alt','rail','lid','screen'):
             mat={'type':'roughplastic','diffuse_reflectance':rgb(k),'alpha':.15 if k in ['metal','ball'] else .29}
         scene[k]={'type':'ply','filename':str(path),'face_normals':k!='ball','bsdf':mat}
     if name=='battery':scene['key']['direction']=[1,.35,-.65]

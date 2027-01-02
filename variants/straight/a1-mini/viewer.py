@@ -4,7 +4,7 @@ from electronics import root
 from base64 import b64encode
 import collections,textwrap
 items3=[]
-palette={'tray':'455c70','lid':'688699','keypiece':'fa941c'}
+palette={'tray':'EDEFF1','lid':'F1F3F5','keypiece':'fa941c'}
 for name,m in zip(('tray','cover'),assembly()):
     a,b,keys=pair(name,m)
     for obj,side in [(a,'left'),(b,'right')]+[(k,'key') for k in keys]:
@@ -41,7 +41,6 @@ function preset(i){
  setTransparency(i===6?75:0);
 }
 """+src[src.index('presets.forEach'):]
-src=src.replace('preset(detail?12:28);','preset(0);')
 src=src.replace('GLB64',b64encode(viewer_bytes).decode()).replace('PNG64',b64encode(Path('assembly-small.png').read_bytes()).decode())
 Path('A1-mini.html').write_text(src)
 assert len(doc['nodes'])==6

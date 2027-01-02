@@ -20,11 +20,11 @@ def addmesh(m,g,col):
     w.apply_translation([-133.275,-2.8,-14.2])
     items3.append(('both',g,col,w))
 for ss,g,c,m in baseitems:
-    if g=='Base' or (g=='Cover' and c=='rail'):continue
+    if g=='Base' or (g=='Cover' and c=='lid'):continue
     obj=m.copy().apply_transform(pose(int(ss=='right'),0)@deskpose()).apply_translation([0,0,-14.2])
     items3.append((ss,g,c,obj))
 addmesh(joined(),'Base','case')
-addmesh(top(),'Cover','rail')
+addmesh(top(),'Cover','lid')
 palette['bridge']='00BBA3'
 addmesh(shape(),'Rigid','bridge')
 export=textwrap.dedent(code[code.index('        data=[(side,g,palette'):code.index('        s=tm.load(\'work/Dialume.glb')]).replace('work/Dialume.glb','smooth.glb')
@@ -47,7 +47,7 @@ function preset(i){
  setTransparency(0); draw();
 }
 """+src[src.index('presets.forEach'):]
-src=src.replace('preset(detail?12:28);','preset(0);').replace('<html lang="ja">','<html lang="ja" data-thickness>')
+src=src.replace('<html lang="ja">','<html lang="ja" data-thickness>')
 src=src.replace('GLB64',b64encode(viewer_bytes).decode()).replace('PNG64',b64encode(Path('render-work/smooth0-small.png').read_bytes()).decode())
 Path('smooth.html').write_text(src)
 for n in doc['nodes']:

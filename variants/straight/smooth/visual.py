@@ -43,12 +43,12 @@ if __name__=='__main__':
         a=0;name='smooth'+arg
         meshes=defaultdict(list)
         for ss,g,c,m in saved:
-            if g=='Base' or (g=='Cover' and c=='rail'):continue
+            if g=='Base' or (g=='Cover' and c=='lid'):continue
             i=int(ss=='right')
             m=m.copy().apply_transform(pose(i,a)@deskpose())
             meshes[c].append(m)
         meshes['case'].append(tray.copy())
-        meshes['rail'].append(lid.copy())
+        meshes['lid'].append(lid.copy())
         dims=tm.util.concatenate(sum(meshes.values(),[])).bounds
         print(a,dims.round(2),flush=True)
         w,h=1728,856

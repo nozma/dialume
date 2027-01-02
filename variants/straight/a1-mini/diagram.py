@@ -7,7 +7,7 @@ from electronics import root
 from split import *
 mi.set_variant('llvm_ad_rgb')
 T=mi.ScalarTransform4f
-palette={'tray':'455c70','lid':'688699','keypiece':'fa941c','floor':'e7edef'}
+palette={'tray':'EDEFF1','lid':'F1F3F5','keypiece':'fa941c','floor':'BAC4C9'}
 def rgb(k):
     return {'type':'rgb','value':[(v/255)**2.2 for v in bytes.fromhex(palette[k])]}
 if __name__=='__main__':
