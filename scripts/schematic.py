@@ -22,11 +22,11 @@ def draw(side):
     if side=='sensor':
         note(18,26,'PMW3610 / LM18-LSI  |  1V8 ONLY / left RGB / right RGB  |  verify supply timing and cable orientation before power')
     else:
-        note(18,26,'ONE USB ONLY. TRRS: T=DATA, R1=R to L, R2=L to R, S=GND. Power off to connect. JP1/JP2 solder links: open for test.',1.6)
+        note(18,26,'ONE USB ONLY. TRRS: T=DATA, R1=R to L, R2=L to R, S=GND. Power off to connect. RAW and GP23 links are fixed.',1.6)
         note(18,36,'01    RP2040  /  LINK  /  SENSOR')
         note(18,147,'DEV-18288    U1 pads 2-13: J3.12-1   /   15-26: J4.1-12.   Evaluation only. U12 drives R0 through R7.',1.6)
         note(18,159,'02    SWITCH MATRIX   /   COL2ROW   /   DIODE K TO ROW')
-        note(18,380,'03    J1 TOP OR JB1 BOTTOM / ENCODER PUSH SWITCHES' if side=='left' else '03    J1 TOP OR JB1 BOTTOM / XIAO / R20 OPEN - NO USB ON DISPLAY / J3: TP7 TP8 TP13 TP14 TP15 TP16')
+        note(18,380,'03    J1 TOP OR JB1 BOTTOM / ENCODER PUSH SWITCHES' if side=='left' else '03    J1 TOP OR JB1 BOTTOM / XIAO / R20 0R FITTED - NO USB ON DISPLAY / J3: TP7 TP8 TP13 TP14 TP15 TP16')
         note(18,434,'04    SENSOR POWER AND LEVEL SHIFT  /  BOTTOM  /  1V8 ONLY')
         note(18,551,'J2 PIN 1 = 1V8 ONLY. NEVER CONNECT A 3V3 SENSOR HARNESS OR A PREVIOUS BOARD REVISION.',1.8)
         note(18,562,'C14: LEFT 220 nF / RIGHT 2.2 uF. U6: 1DIR HIGH, 2DIR SELECTS SDIO. BOTH OUTPUT ENABLES ACTIVE LOW.',1.8)
@@ -92,10 +92,10 @@ def draw(side):
                 opts='(justify '+('right' if sign<0 else 'left')+')'
                 sheet.append(f'(global_label "{n}" (shape passive)(at {at} {180 if sign<0 else 0}){fx(1.12,opts)}(uuid "{u}"))')
             else:sheet.append(f'(no_connect(at {at})(uuid "{u}"))')
-        bom='no' if ref in ('JP1','JP2') else 'yes'
+        bom='yes'
         symbols[ident]=f'(symbol "{ident}"(pin_names(offset 1))(in_bom {bom})(on_board yes){props}(symbol "{val}_0_1" {geom})(symbol "{val}_1_1" {" ".join(pins)}))'
         props=prop('Reference',ref,x,y-height-3.81)+prop('Value',val,x,y-height-1.27)+prop('Footprint',fp,x,y,'hide')
-        dnp = ('(dnp yes)' if ref=='R20' else '(dnp no)') if side=='right' else ''
+        dnp = '(dnp no)' if side=='right' else ''
         sheet.append(f'(symbol(lib_id "{ident}")(at {x} {y} 0)(unit 1)(in_bom {bom})(on_board yes){dnp}(uuid "{e.uid(side,"sch"+ref)}"){props}(instances(project "dialume"(path "/{root}"(reference "{ref}")(unit 1)))))')
     syms='\n'.join(symbols.values())
     (folder/'dialume.kicad_sch').write_text(prefix+'\n(lib_symbols\n'+syms+')\n'+'\n'.join(sheet)+'\n(sheet_instances(path "/"(page "1"))))\n')

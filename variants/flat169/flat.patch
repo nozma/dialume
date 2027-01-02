@@ -406,15 +406,14 @@
      if side=='left':
          # Through the top for insertion, stop above the screw head seat.
          tray-=box(-1.015,62.55,-2.4,2.18,16.5,8.2)
-@@ -928,7 +918,7 @@
+@@ -928,6 +918,6 @@
          assert traces==list(poses()) and len(traces)==67
          # 0.16 mm envelope per face. Check rigid edges separately from
          # rounded switch locators (see mx_peg_fit.py for the length sweep).
 -        assert min(gaps['floor'],gaps['main board'],gaps['beyond latch'])>=.25,(side,gaps)
 +        assert min(gaps['floor'],gaps['main board'],gaps['beyond latch'])>=.30,(side,gaps)
          assert gaps['switches and diodes']>=.16,(side,gaps)
-         print(side,'closure poses OK',len(traces),'min gaps',gaps,'jumpers',round(jumper_gap,3))
-         assert jumper_gap>.3
+         print(side,'closure poses OK',len(traces),'min gaps',gaps)
 --- a/scripts/usb_access.py
 +++ b/scripts/usb_access.py
 @@ -72,11 +72,12 @@

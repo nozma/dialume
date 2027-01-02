@@ -108,7 +108,7 @@ const uniform=x=>g.getUniformLocation(p,x);
 function upload(i,loc){const a=doc.accessors[i],v=doc.bufferViews[a.bufferView],q=offset+v.byteOffset;g.bindBuffer(v.target,g.createBuffer());g.bufferData(v.target,data.subarray(q,q+v.byteLength),g.STATIC_DRAW);if(loc>=0){g.enableVertexAttribArray(loc);g.vertexAttribPointer(loc,3,g.FLOAT,false,0,0)}return a.count}
 const models=doc.nodes.map(node=>{let [side,group]=node.name.split('_'),m=doc.meshes[node.mesh].primitives[0],vao=g.createVertexArray();g.bindVertexArray(vao);upload(m.attributes.POSITION,0);upload(m.attributes.NORMAL,1);let count=upload(m.indices,-1);return {side,group,count,vao,rgb:doc.materials[m.material].pbrMetallicRoughness.baseColorFactor.slice(0,3)}});
 let yaw,pitch,size,center,dx,dy,side;
-const layers={RGB:'RGB 38灯',Guide:'親指の低背ガイド',Spacer:'黄銅スペーサー・ねじ',Leads:'液晶の丸ピン',Socket:'J3 ソケット',Seat:'J3 絶縁板（仮 0.55 mm）',Retainer:'液晶の支持座・絶縁材',RetainerScrews:'液晶の黄銅柱・ねじ',Display:'XIAO',Battery:'電池コネクタ（全厚12.6 mm想定）',Caps:'キーキャップ・ノブ',Ball:'ボール',Cover:'上カバー',Plate:'プレート・Tadpole',Electronics:'主基板・実装部品',Switches:'スイッチ本体',Jumper:'はんだジャンパー（開放）',MCU:'DEV-18288・コンスルー',Insulation:'JP14 絶縁フィルム',Upper:'上段ベアリング',Holder:'下段ベアリング・軸',Sensor:'子基板・レンズ',Supply:'1.8 V電源・信号変換',Flex:'FFC',Pins:'MXソケット・脚・ダイオード',Base:'底ケース・球受け',Insert:'インサート',Screw:'固定ねじ'};
+const layers={RGB:'RGB 38灯',Guide:'親指の低背ガイド',Spacer:'黄銅スペーサー・ねじ',Leads:'液晶の丸ピン',Socket:'J3 ソケット',Seat:'J3 絶縁板（仮 0.55 mm）',Retainer:'液晶の支持座・絶縁材',RetainerScrews:'液晶の黄銅柱・ねじ',Display:'XIAO',Battery:'電池コネクタ（全厚12.6 mm想定）',Caps:'キーキャップ・ノブ',Ball:'ボール',Cover:'上カバー',Plate:'プレート・Tadpole',Electronics:'主基板・実装部品',Switches:'スイッチ本体',MCU:'DEV-18288・コンスルー',Insulation:'JP14 絶縁フィルム',Upper:'上段ベアリング',Holder:'下段ベアリング・軸',Sensor:'子基板・レンズ',Supply:'1.8 V電源・信号変換',Flex:'FFC',Pins:'MXソケット・脚・ダイオード',Base:'底ケース・球受け',Insert:'インサート',Screw:'固定ねじ'};
 for(let [k,v] of Object.entries(layers)){let el=document.createElement('label');el.innerHTML='<input type=checkbox id="'+k+'" checked>'+v;$('layers').append(el);$(k).onchange=draw}
 const shell=models.filter(isCase),parts=models.filter(x=>!isCase(x));
 function isCase(x){return x.group==='Cover'||x.group==='Base'}
@@ -216,7 +216,7 @@ function preset(i){
     yaw=i===27?0:Math.PI;pitch=i===27?1.25:-1.35;
     center=i===27?[34.8,-4,-32]:[i===25?-37.8:34.8,-6,-16];
     size=i===27?30:82;
-    const show=i===27?['MCU','Insulation','Pins']:['MCU','Insulation','Electronics','Pins','Jumper','RGB'];
+    const show=i===27?['MCU','Insulation','Pins']:['MCU','Insulation','Electronics','Pins','RGB'];
     for(let k in layers)$(k).checked=show.includes(k);
   }
   if(i===30||i===31){

@@ -121,7 +121,7 @@ def evaluate(s,full=False):
         if dims(p):
             w,d,h=dims(p)
             smd[p.ref]=box(x,y,-1.6-h,w,d,h)
-            if not on_back(s,p) and p.ref!='R20': faults.append((p.ref,'F.Cu'))
+            if not on_back(s,p): faults.append((p.ref,'F.Cu'))
             continue
         if p.ref.startswith('SW'):
             switches[p.ref]=switch_under(p)
@@ -133,10 +133,6 @@ def evaluate(s,full=False):
         elif p.ref=='J2':
             oth[p.ref]=box(x,y-.95,-3.9,8.6,5.9,2.3)
             for sign in (-1,1):oth[p.ref]+=box(x+sign*2.575,y-4.15,-3.9,.75,.5,2.3)
-        elif p.ref.startswith('JP'):
-            from electronics import JUMPER_SIZE
-            w,d,h=JUMPER_SIZE
-            oth[p.ref]=box(x,y,-1.6-h,w,d,h)
         elif p.ref=='JB1':
             # Straight variant only. Check the mating header against the
             # components shared with the split variant, not against J1.
@@ -149,7 +145,7 @@ def evaluate(s,full=False):
                 holes[f'{p.ref}.{i}']=disk(x+dx,y+dy,-3.8,w/2,2.2)
     for i,(name,colour,x,y,z,w,d,h) in enumerate(boxes(s)):
         oth[f'{name}{i}']=box(x,y,z,w,d,h)
-    print(s,'SMD count incl. R20 placeholder, excluding J1/J2',len(smd),'front:',faults,flush=True)
+    print(s,'SMD count excluding J1/J2',len(smd),'front:',faults,flush=True)
     def gap(a,b,n,m):
         g=a.min_gap(b,1)
         if g<1e-5:
@@ -179,7 +175,7 @@ def evaluate(s,full=False):
     fixtures=union+oth['J2']+merge(socket(p,0) for p in components(s) if p.ref.startswith('SW'))
     access={}
     for p in components(s):
-        if p.ref.startswith(('EC','TP','J3','J1','JP','JB')):
+        if p.ref.startswith(('EC','TP','J3','J1','JB')):
             for num,net,dx,dy,w,d,dr,label in p.pins:
                 if not num:continue
                 top=on_back(s,p) if dr else not on_back(s,p)
@@ -188,9 +184,6 @@ def evaluate(s,full=False):
     print('normal tip approach vs PCBA',min(access.values()))
     if s=='right':
         print('C1 vs header',gap(smd['C1'],oth['Header2'],'C1','header'))
-    for n in (1,2):
-        jump=oth['JP'+str(n)]
-        print('JP',n,gap(union,jump,'smd',str(n)))
     x,y=point(layout[s]['trackball'])
     r=cfg['ball_diameter'][s]/2
     board,lead=optics(s,r)

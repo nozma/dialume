@@ -336,9 +336,8 @@ def half(side,straight=False):
     # Hollow the deeper rear wedge, leaving a flat optical seat and FFC route.
     rear_void=box(62-extx/2,24.7,-25,125.6+extx,50,16)^incline(bottom+2.4)
     if side=='right':
-        # Continue the rear recess under the power link with the same floor thickness.
-        jp=ps['JP1']
-        rear_void+=box(jp.x,jp.y,-25,9,6,16)^incline(bottom+2.4)
+        # Continue the rear recess behind the display with the same floor thickness.
+        rear_void+=box(20,49.25,-25,9,6,16)^incline(bottom+2.4)
     # Retain a horizontal bed under the adapter even where it meets the rear recess.
     rear_void-=box(bx,by-25,-25,18,10,17)
     # Full-depth front and circular walls. Keep the common desk plane.
@@ -774,7 +773,7 @@ def half(side,straight=False):
             check(body,module+headers,'switch vs MCU '+p.ref)
             under+=body
             if (p.x,p.y) in map(point,data['thumb_keys']):thumb_pins+=body
-    # Envelopes for rear connectors, underside solder links and passives.
+    # Envelopes for rear connectors and underside passives.
     jack=box(jx,6.4,0,6.6,13,5.6)+box(jx,-.9,0,5.5,2.5,5.6)
     check(jack,module+headers+pcb,'top J1')
     # Test a 10 mm plug over its full straight approach and suspension travel.
@@ -801,7 +800,6 @@ def half(side,straight=False):
         for key in row:
             if key not in data['thumb_keys']:switch_bodies+=box(*point(key),0,14,14,3.5)
     supply=M()
-    jumpers={}
     for part in components(side):
         x,y=part.x,part.y
         if dims(part):
@@ -810,13 +808,6 @@ def half(side,straight=False):
             check(part_body,module+headers,'SMT vs MCU '+part.ref)
             check(part_body,under,'SMT vs socket '+part.ref)
             if is_sensor_supply(part.ref):supply+=part_body
-        elif part.ref.startswith('JP'):
-            from electronics import JUMPER_SIZE
-            w,d,h=JUMPER_SIZE
-            part_body=box(x,y,-1.6-h,w,d,h)
-            jumpers[part.ref]=part_body
-            check(part_body,module+headers,'jumper vs MCU')
-            check(part_body,under,'jumper vs sockets')
         elif part.ref=='J2':
             part_body=box(x,y-.95,-3.9,8.6,5.9,2.3)
             socket_body=part_body
@@ -831,13 +822,6 @@ def half(side,straight=False):
         check(body,switch_bodies+rear+plate,'encoder housing')
         switch_bodies+=body
 
-    from itertools import product
-    assert set(jumpers)=={'JP1','JP2'}
-    for ref,jumper in jumpers.items():
-        gap=min(jumper.translate(t).min_gap(shell,4) for t in product((-.35,0,.35),repeat=3))
-        check(jumper,under,ref+' vs underside')
-        print(side,ref,'solder link to case across 27 poses',round(gap,3))
-        assert gap>=.59
     from itertools import product
     usb=box(mx,start-1.35-15,-11.4,14,30,6)
     assert min(usb.translate(t).min_gap(shell,2) for t in product((-.35,0,.35),repeat=3))>.20
@@ -906,7 +890,6 @@ def half(side,straight=False):
         free_board=pcb-outlet_zone(side)
         gaps={'floor':1.,'switches and diodes':1.,'main board':1.,'beyond latch':1.}
         traces=[]
-        jumper_gap=100.
         rigid_drop=pcb+plate+module+headers+rear+switch_bodies+pins+pads
         lower=tray+hardware
         moving=pcb+pins+module+headers+rear+plate+pads
@@ -914,8 +897,6 @@ def half(side,straight=False):
             ribbon=cable(side,cfg,a,shift)
             check(ribbon,stationary,('FFC fixed',side,shift))
             check(ribbon,moving.translate(shift),('FFC moving',side,shift))
-            for jumper in jumpers.values():
-                jumper_gap=min(jumper_gap,ribbon.min_gap(jumper.translate(shift),100))
             if i==0: seated_cable=ribbon
             if i<LIFT_POSITIONS:
                 check(rigid_drop.translate(shift),lower,('populated board descent',side,shift))
@@ -930,8 +911,7 @@ def half(side,straight=False):
         # rounded switch locators (see mx_peg_fit.py for the length sweep).
         assert min(gaps['floor'],gaps['main board'],gaps['beyond latch'])>=.25,(side,gaps)
         assert gaps['switches and diodes']>=.16,(side,gaps)
-        print(side,'closure poses OK',len(traces),'min gaps',gaps,'jumpers',round(jumper_gap,3))
-        assert jumper_gap>.3
+        print(side,'closure poses OK',len(traces),'min gaps',gaps)
     # Assemble without ball, covers or plugs. Support plate tabs at +10 mm.
     fixed_parts=mount+tray+hardware
     rigid=pcb+plate+module+rear+switch_bodies+under+headers

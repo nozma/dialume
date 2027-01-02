@@ -1,4 +1,5 @@
 value,mpn,code,category,stock,price,source,note
+0R-0805,0805W8F0000T5E,C17477,Basic,,,https://jlcpcb.com/partdetail/0805W8F0000T5E/C17477,0 ohm 125mW 0805 chip jumper
 10k-0603,0603WAF1002T5E,C25804,Basic,47400656,0.0017,https://jlcpcb.com/partdetail/C25804,-55℃~+155℃ 100mW 10kΩ 75V Thick Film Resistor ±1% ±100ppm/℃ 0603
 10k-0805,0805W8F1002T5E,C17414,Basic,,,https://jlcpcb.com/partdetail/C17414,-55℃~+155℃ 10kΩ 125mW 150V Thick Film Resistor ±1% ±100ppm/℃ 0805
 220R-0805,0805W8F2200T5E,C17557,Basic,,,https://jlcpcb.com/partdetail/18245-0805W8F2200T5E/C17557,-55℃~+155℃ 125mW 150V 220Ω Thick Film Resistor ±1% ±100ppm/℃ 0805

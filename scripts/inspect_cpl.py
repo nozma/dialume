@@ -120,6 +120,7 @@ def verify_pattern(side,ref,val,lands):
         if side!='sensor' and val=='100nF-0402': sep,w,h=.50,.56,.62
         if side!='sensor':
             power={
+                'R20':('0R-0805','VLED','XF'),
                 'R30':('47k-0603','RA','GND'), 'R31':('47k-0603','RB','GND'),
                 'R32':('47k-0603','RC','GND'), 'R33':('47k-0603','LED_EN','GND'),
                 'R34':('470R-0603','LED_BUF','LED0'),
@@ -174,7 +175,7 @@ def verify_pattern(side,ref,val,lands):
     if ref=='Q1':
         count(3)
         pin(1,-.95,-1.05,.7,1.1,'3V3')
-        pin(2,.95,-1.05,.7,1.1,'TEST')
+        pin(2,.95,-1.05,.7,1.1,'LINK')
         pin(3,0,1.05,.7,1.1,'BUS')
         return None
     if ref=='J2':
@@ -203,8 +204,8 @@ def verify_pattern(side,ref,val,lands):
         if ref=='U16':require(lands['4'][5].startswith('unconnected-'),side,ref,'NC')
         return None
     pin_nets={
-        'U2': 'VIN GND VIN - ILIM TX5',
-        'U3': 'RX5 GND VIN - GND VIN',
+        'U2': 'RAW GND RAW - ILIM TX5',
+        'U3': 'RX5 GND RAW - GND RAW',
         'U4': '3V3 GND 3V3 - RAW1V8',
         'U5': 'RAW1V8 GND ON_DELAY CT 1V8 1V8',
         'U6': '3V3 3V3 DIR SCLK CS SDIO UNUSE_A GND GND UNUSE_B SD_L CS_L SCK_L OE_N OE_N 1V8',
@@ -246,16 +247,7 @@ def board(side):
         nets[ref]={num:net for num,net in re.findall(r'^\(pad "([^"]+)" .*?\(net \d+ "([^"]+)"\)',block,re.M)}
         for line in block.splitlines():
             if line.startswith('(pad ') and ' smd ' in line:
-                require(('.Paste"' in line)==(ref not in ('R20','J1','JP1','JP2')),side,ref,'solder paste mismatch')
-        if ref in ('JP1','JP2'):
-            require(f'(gr_text "{ref}" ' in pcb and any(f'(gr_text "{ref}" ' in line and '(layer "B.SilkS")' in line and '(justify mirror)' in line for line in pcb.splitlines()),side,ref,'underside marking')
-            require('exclude_from_pos_files exclude_from_bom' in block and block.count('(pad ')==2,side,ref,'solder jumper')
-            pair=('RAW','VIN') if ref=='JP1' else ('LINK','TEST')
-            require(lands=={str(i+1):(x,0,.95,1.5,'B',pair[i]) for i,x in enumerate((-.6,.6))},side,ref,'bottom open lands')
-            continue
-        if ref=='R20':
-            require(' dnp exclude_from_pos_files' in block,side,'R20 DNP flag')
-            continue
+                require(('.Paste"' in line)==(ref!='J1'),side,ref,'solder paste mismatch')
         if not lands or ref=='J1':continue
         head=block.splitlines()[0]
         mount='F' if side=='sensor' else 'B'
@@ -283,6 +275,7 @@ def board(side):
             if ref=='J2':
                 require(catalog[val]=='C202118',side,ref,'FH12 part')
                 mid=(0.,(lands['1'][1]+lands['MP1'][1])/2)
+            if ref=='R20':require(side=='right' and catalog[val]=='C17477',side,ref,'display link')
             if ref=='D91': require(catalog[val]=='C51450',side,ref,'TVS part')
             if angles is None:angles=placement_angles(side,ref,catalog[val],lands,mid)
             active[ref]=(val,x,-y-mid[1],angles)
@@ -294,7 +287,7 @@ def board(side):
         for num,net in [(8,'RA'),(9,'RB'),(23,'RC'),(19,'LED_EN'),(24,'LED_DATA'),(20,'C2'),(21,'C1'),(22,'C0')]:
             require(nets['U1'][str(num)]==net,side,num,'RP2040 signal mismatch')
         require(('D92' in active)==(side=='right'),side,'identification diode mismatch')
-    require(len(active)=={'left':139,'right':153,'sensor':13}[side],side,'unexpected number of SMD footprints',len(active))
+    require(len(active)=={'left':139,'right':154,'sensor':13}[side],side,'unexpected number of SMD footprints',len(active))
     return active
 
 def inspect(side,active,catalog,pcba):
@@ -316,8 +309,6 @@ def inspect(side,active,catalog,pcba):
         require(board_refs[ref]==entry['Value'],side,ref,'manual value mismatch')
         face,action=entry['Disposition'].split(' - ',1)
         require({'front':'F','back':'B'}.get(face)==faces[ref],side,ref,'wrong assembly face')
-        if ref=='R20':require('DNP' in action,side,ref,'R20 must remain unpopulated')
-        if ref in ('JP1','JP2'):require('leave open' in action,side,ref,'open during test')
         if ref=='J1':require('split only' in action,side,ref)
         if ref=='JB1':require('Straight only' in action and 'bridge only' in action,side,ref)
         if ref=='U1' and side!='sensor':require('removable' in action,side,ref)
@@ -327,6 +318,8 @@ def inspect(side,active,catalog,pcba):
     for ref,b in bom.items():
         val,x,y,angles=active[ref]
         cat=catalog[val]
+        if ref=='R20':
+            require((cat['mpn'],cat['category'])==('0805W8F0000T5E','Basic'),side,ref,'0 ohm selection')
         code=b['LCSC Part #']
         require(code==cat['code'] and re.fullmatch(r'C[1-9]\d*',code),side,ref,'bad LCSC number',code,val)
         require(b['Comment']==cat['mpn'],side,ref,'part comment',b['Comment'],val)

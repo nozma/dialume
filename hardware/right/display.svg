@@ -140,7 +140,7 @@
 <text x="62" y="986" font-size="18" text-anchor="start" fill="#def4f4">J3 socket installs from the front.</text>
 <text x="62" y="1018" font-size="18" text-anchor="start" fill="#def4f4">The pin tails are shown from below.</text>
 <text x="62" y="1050" font-size="18" text-anchor="start" fill="#def4f4">Battery disconnected during testing.</text>
-<text x="500" y="170" font-size="24" text-anchor="start" fill="#a23321">R20   /   LEAVE OPEN</text>
+<text x="500" y="170" font-size="24" text-anchor="start" fill="#a23321">R20   /   0R FITTED</text>
 <text x="500" y="204" font-size="17" text-anchor="start" fill="#183646">Orange marks pin 1 of J3 and each IC.</text>
 <text x="500" y="235" font-size="17" text-anchor="start" fill="#183646">White numbers show the J3 pin order.</text>
 <text x="500" y="272" font-size="17" text-anchor="start" fill="#14706c">J3    X5   /   GND   /   X3   /   GND   /   XRX   /   XTX</text>
@@ -155,7 +155,7 @@
 <text x="500" y="456" font-size="18" text-anchor="start" fill="#14706c">U11</text>
 <text x="573" y="456" font-size="17" text-anchor="start" fill="#183646">SN74LVC1G08DBVR</text>
 <text x="500" y="506" font-size="18" text-anchor="start" fill="#a23321">R20</text>
-<text x="573" y="506" font-size="17" text-anchor="start" fill="#183646">DNP-0R-0805</text>
+<text x="573" y="506" font-size="17" text-anchor="start" fill="#183646">0R-0805</text>
 <text x="500" y="538" font-size="18" text-anchor="start" fill="#14706c">R21</text>
 <text x="573" y="538" font-size="17" text-anchor="start" fill="#183646">47k-0805</text>
 <text x="500" y="570" font-size="18" text-anchor="start" fill="#14706c">R22</text>

@@ -5,14 +5,14 @@
 | 設計 | 基板製造用の 1 セット | 片面実装候補 | 工場実装から外すもの |
 |---|---|---|---|
 | 左主基板 | [left](gerber/left/) | [BOM](pcba/left/BOM.csv)・[CPL](pcba/left/CPL.csv) | [手作業](pcba/left/manual.csv) |
-| 右主基板 | [right](gerber/right/) | [BOM](pcba/right/BOM.csv)・[CPL](pcba/right/CPL.csv) | [手作業・未実装](pcba/right/manual.csv) |
+| 右主基板 | [right](gerber/right/) | [BOM](pcba/right/BOM.csv)・[CPL](pcba/right/CPL.csv) | [手作業](pcba/right/manual.csv) |
 | センサー子基板 1F | [sensor](gerber/sensor/) | [BOM](pcba/sensor/BOM.csv)・[CPL](pcba/sensor/CPL.csv) | [手作業](pcba/sensor/manual.csv) |
 
 ## ファイルの扱い
 
 - 一体型の接続基板は `variants/straight/bridge/fab.py` が出力する 7 ファイル（6 層とドリル 1 種）で 1 組。
 - 左右主基板とセンサーの Gerber は基板別のフォルダー内の 11 ファイルで 1 組。銅箔・マスク・シルク・ペーストの表裏と外形の計 9 層、PTH・NPTH のドリル 2 種。主基板の表面と子基板の裏面はペーストなし。主基板と子基板は 1.60 mm、2 層 FR-4、銅厚 35 µm。主基板のコンスルー穴 Ø0.85 mm は標準条件の試作とし、納品後に嵌合を確認する。
-- 実装は Economic 片面。**左右主基板は Bottom、子基板は Top**。同じ設計の BOM と CPL だけを組にする。manual.csv は組立用で、工場への実装指示に使わない。J1、丸ピン類、PMW3610 などは手実装。JP1・JP2 は裏面の銅箔とマスク開口のみ。穴・ペースト・搭載部品なしで初期開放、右 R20 は未実装・短絡禁止。
+- 実装は Economic 片面。**左右主基板は Bottom、子基板は Top**。同じ設計の BOM と CPL だけを組にする。manual.csv は組立用で、工場への実装指示に使わない。J1、丸ピン類、PMW3610 などは手実装。右 R20 は裏面に C17477（0 Ω、0805）を 1 個搭載。BOM・CPL とペースト 2 開口を確認する。
 - [総部品表](../hardware/prototype-bom.csv)は 1 組の部材確認用。実装品の調達数量は実装枚数とロスを含めて見積もる。[部品の型番・調達条件](../docs/sourcing.md)と照合し、代替や手実装への移行時は回路・BOM・CPL・ペーストを一緒に更新する。
 - 主基板の J1 と JB1 は排他。分割型は左右の表面に PJ320D、一体型は [JB1 とブリッジ](../docs/prototype.md#電気設計) を使う。右 TP5・TP6 の丸穴は測定用。
 

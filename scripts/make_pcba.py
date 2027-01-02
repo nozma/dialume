@@ -58,9 +58,6 @@ for side in ('left','right','sensor'):
     manual={
         'JB1':'Straight only - plug in bridge, solder pins on bridge only',
         'J1':'split only - fit jack',
-        'R20':'DNP - do not bridge',
-        'JP1':'solder bridge - leave open for test, no parts',
-        'JP2':'solder bridge - leave open for test, no parts',
         'U1':'manual after power checks' if side=='sensor' else 'removable - do not solder to main PCB',
         'EC1':'manual before controller',
         'EC2':'manual before controller',

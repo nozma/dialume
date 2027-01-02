@@ -15,8 +15,8 @@ for s in ('left','right'):
     values=report(s)
     tx,rx=('1','4') if s=='left' else ('4','1')
     assert [a[1] for a in j.pins]==(['TX5','DATA','GND','RX5'] if s=='left' else ['RX5','DATA','GND','TX5'])
-    values['tx']=q('JP1.2','U2.1')+q('U2.6','JB1.'+tx)
-    values['rx']=q('JB1.'+rx,'U3.1')+q('U3.6','JP1.2')
+    values['tx']=q('U1.15','U2.1')+q('U2.6','JB1.'+tx)
+    values['rx']=q('JB1.'+rx,'U3.1')
     legs.append(values)
 r=[0.]*4
 for line in (here/'link.kicad_pcb').read_text().splitlines():

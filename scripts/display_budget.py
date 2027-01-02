@@ -4,6 +4,7 @@ from rail_paths import report
 # Datasheet reference points and design targets, see docs/power.md.
 SWITCH_OHM = .135     # TPS2553DBVR-1
 DIODE_OHM = .140      # LM66100DCKR at 3.6 V
+R20_OHM = .050  # Maximum jumper resistance, in addition to copper and contacts.
 PAIR_OHM = SWITCH_OHM + DIODE_OHM
 TARGET_V = 4.55       # nRF USB comparison only, not the display input rating
 # C17840 / C17547: initial 1%, 100 ppm/K. Symmetric envelope with cross-term
@@ -26,7 +27,7 @@ def setpoint():
 
 
 def screen_voltage(load_ma):
-    return setpoint()[0] - load_ma/1000*(PAIR_OHM + .25 + report('right')['display'])
+    return setpoint()[0] - load_ma/1000*(PAIR_OHM + R20_OHM + .25 + report('right')['display'])
 
 
 if __name__ == '__main__':

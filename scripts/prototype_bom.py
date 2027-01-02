@@ -1,4 +1,4 @@
-"""Roll up one complete keyboard. Exclude pads/holes; preserve DNP and package names."""
+"""Roll up one complete keyboard. Exclude pads/holes; preserve package names."""
 import csv
 from collections import defaultdict
 from pathlib import Path
@@ -14,14 +14,12 @@ for i,side in enumerate(sides):
             if ref.startswith(('TP','H')) or ref=='J3':
                 continue
             value=row['Value']
-            if value.startswith('DNP'):
-                assert (side,ref)==('right','R20')
             items[value][i].append(ref)
 
-notes={'1N4148W':'右 D92 を含む','PESD3V3L1BA':'D91 双方向 SOD323、DATA–GND','OPEN-power':'JP1 電源、裏面はんだジャンパ、初期開放、購入不要',
-       'OPEN-signal':'JP2 通信、裏面はんだジャンパ、初期開放、購入不要',**{f'MX-HS-{a}':f'HanElectricity C41430893 ソケット、上面図で反時計回り{a}°' for a in (0,90,180)},
+notes={'1N4148W':'右 D92 を含む','PESD3V3L1BA':'D91 双方向 SOD323、DATA–GND',
+       **{f'MX-HS-{a}':f'HanElectricity C41430893 ソケット、上面図で反時計回り{a}°' for a in (0,90,180)},
        'FH12-6S-0.5SH':'(55) 下接点。4個ともPCBA',
-       'DNP-0R-0805':'右 R20 未実装・短絡禁止','PMW3610DM-SUDU':'手はんだ。LM18-LSIとセットの場合はレンズを重複購入しない',
+       '0R-0805':'右 R20 工場実装、故障切り分け用','PMW3610DM-SUDU':'手はんだ。LM18-LSIとセットの場合はレンズを重複購入しない',
        '10u-0805':'子基板 C4 VCP、X7R ±10%、6.3～16 V、例 GRM21BR71A106KA73L',
        '3u3-0805':'子基板 C7 VDD、16 V、0805B335K160NT、実効容量とESR確認',
        '100n-0402':'子基板、X7R ±10%、16 V、CL05B104KO5NNNC',
@@ -60,7 +58,7 @@ with (hardware/'catalog.csv').open(encoding='utf-8-sig') as source:
 assert not set(catalog)-set(items)
 rows=[]
 for name,(l,r,s) in sorted(items.items()):
-    qty=0 if name.startswith(('DNP','OPEN-')) else len(l)+len(r)+2*len(s)
+    qty=len(l)+len(r)+2*len(s)
     note=notes.get(name,'')
     if name in catalog:
         entry=catalog[name]
@@ -70,10 +68,9 @@ for name,(l,r,s) in sorted(items.items()):
     rows.append(['基板部品',name,qty,' '.join(l),' '.join(r),' '.join(s),note])
 qty={r[1]:r[2] for r in rows}
 assert sum(q for k,q in qty.items() if k.startswith('SK6812MINI-EA-'))==38
-assert qty['OPEN-power']==qty['OPEN-signal']==0
 assert qty['DEV-18288']==qty['SN74LVC138APWR']==2
 assert qty['MX-HS-0']==38
-assert [qty[k] for k in ('1N4148W','1N4148W-90','FH12-6S-0.5SH','PMW3610DM-SUDU','DNP-0R-0805')]==[39,2,4,2,0]
+assert [qty[k] for k in ('1N4148W','1N4148W-90','FH12-6S-0.5SH','PMW3610DM-SUDU','0R-0805')]==[39,2,4,2,1]
 assert all(qty[k]==2 for k in ('TPS631000DRLR','LM66100DCKR-90','DFE252012P-1R0M=P2','6TPE330MAP','82k-0805','130k-0603','15k-0603'))
 assert qty['22uF-V-0805']==6 and qty['210k-0805']==1
 with (hardware/'prototype-bom.csv').open('w',encoding='utf-8-sig',newline='') as stream:

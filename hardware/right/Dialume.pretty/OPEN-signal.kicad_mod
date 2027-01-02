@@ -1,4 +1,0 @@
-(footprint "OPEN-signal" (version 20240108)(generator "dialume")(layer "F.Cu")
-(attr smd exclude_from_pos_files exclude_from_bom)
-(pad "1" smd rect(at -0.6 0)(size 0.95 1.5)(layers "F.Cu" "F.Mask"))
-(pad "2" smd rect(at 0.6 0)(size 0.95 1.5)(layers "F.Cu" "F.Mask")))

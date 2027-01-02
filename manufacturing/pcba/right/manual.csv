@@ -1,8 +1,5 @@
 Ref,Value,Disposition
 U1,DEV-18288,back - removable - do not solder to main PCB
 J1,PJ320D,front - split only - fit jack
-JP2,OPEN-signal,"back - solder bridge - leave open for test, no parts"
-JP1,OPEN-power,"back - solder bridge - leave open for test, no parts"
 J3,XIAO6,front - manual - check socket and shim fit
-R20,DNP-0R-0805,back - DNP - do not bridge
 JB1,STRAIGHT,"back - Straight only - plug in bridge, solder pins on bridge only"

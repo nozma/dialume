@@ -1,7 +1,7 @@
 """Run with python3 scripts/test_power_budget.py. No hardware access."""
 import unittest
 
-from display_budget import current_limits, RILIM_TOL, setpoint, screen_voltage
+from display_budget import PAIR_OHM, current_limits, RILIM_TOL, setpoint, screen_voltage
 from electronics import components
 from rail_paths import report, link_bound
 
@@ -23,6 +23,9 @@ class PowerBudget(unittest.TestCase):
             self.assertLess(src['bulk'],.05)
             self.assertLess(src['raw']+src['led'],.25)
         self.assertTrue(4.76 < setpoint()[0] < setpoint()[2] < 4.91)
+        # 50 mOhm link adds 5 mV to the 100 mA drop.
+        direct=setpoint()[0]-.100*(PAIR_OHM+.25+b['display'])
+        self.assertAlmostEqual(direct-screen_voltage(100),.005)
         self.assertGreater(screen_voltage(100),4.55)
 
     def test_new_rails(self):
@@ -45,7 +48,11 @@ class PowerBudget(unittest.TestCase):
             parts = {p.ref: p for p in components(side)}
             self.assertEqual(parts['U1'].value, 'DEV-18288')
             self.assertEqual(nets(parts['U1'])[15], 'RAW')
-            self.assertEqual(nets(parts['JP1']), {1: 'RAW', 2: 'VIN'})
+            self.assertTrue({'JP1','JP2'}.isdisjoint(parts))
+            self.assertEqual([nets(parts['U2'])[i] for i in (1,3)], ['RAW','RAW'])
+            self.assertEqual(nets(parts['U3'])[6], 'RAW')
+            for ref, pin in [('U1',25),('R5',2),('Q1',2)]:
+                self.assertEqual(nets(parts[ref])[pin], 'LINK')
             self.assertNotIn('J4',parts)
             self.assertEqual([nets(parts['U1'])[p] for p in (8,9)],['RA','RB'])
             self.assertEqual(nets(parts['U12']),dict(enumerate('RA RB RC GND GND 3V3 R7 GND R6 R5 R4 R3 R2 R1 R0 3V3'.split(),1)))
@@ -56,12 +63,10 @@ class PowerBudget(unittest.TestCase):
             self.assertEqual(nets(parts['R33']),{1:'LED_EN',2:'GND'})
             self.assertEqual(nets(parts['U13']),dict(enumerate('LED_IN GND LED_EN LED_CT LED_QOD LED_SW'.split(),1)))
             self.assertEqual(nets(parts['U14']),dict(enumerate('3V3 GND LED_DATA LED_BUF 3V3 VLED'.split(),1)))
-            self.assertEqual(parts['JP1'].value, 'OPEN-power')
-            self.assertEqual(parts['JP2'].value, 'OPEN-signal')
             self.assertEqual(parts['R4'].value, '82k-0805')
             self.assertEqual(parts['U2'].value, 'TPS2553DBVR-1')
             self.assertEqual(parts['U3'].value, 'LM66100DCKR')
-        self.assertEqual(parts['R20'].value, 'DNP-0R-0805')
+        self.assertEqual(parts['R20'].value, '0R-0805')
         self.assertEqual(nets(parts['R20']), {1: 'VLED', 2: 'XF'})
         self.assertEqual(parts['R22'].value, '210k-0805')
         for local, link in (('U7', 'U2'), ('U8', 'U3')):

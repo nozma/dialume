@@ -21,15 +21,15 @@ for side in (*sides,'sensor'):
     assert expected==actual,(side,expected.items()^actual.items())
     print(side,len(actual),'terminals match KiCad')
     if side=='sensor':continue
-    for ref,expected in {'U2':{1:'VIN',2:'GND',3:'VIN',5:'ILIM',6:'TX5'},
-                         'U3':{1:'RX5',2:'GND',3:'VIN',5:'GND',6:'VIN'},
+    for ref,expected in {'U2':{1:'RAW',2:'GND',3:'RAW',5:'ILIM',6:'TX5'},
+                         'U3':{1:'RX5',2:'GND',3:'RAW',5:'GND',6:'RAW'},
                          'U4':{1:'3V3',2:'GND',3:'3V3',5:'RAW1V8'},
                          'U5':{1:'RAW1V8',2:'GND',3:'ON_DELAY',4:'CT',5:'1V8',6:'1V8'},
                          'U6':{1:'3V3',2:'3V3',3:'DIR',4:'SCLK',5:'CS',6:'SDIO',8:'GND',9:'GND',
                                11:'SD_L',12:'CS_L',13:'SCK_L',14:'OE_N',15:'OE_N',16:'1V8'},
                          'J2':{1:'1V8',2:'SCK_L',3:'SD_L',5:'CS_L',6:'GND'},
-                         'Q1':{1:'3V3',2:'TEST',3:'BUS'},'R1':{1:'BUS',2:'DATA'},
-                         'JP2':{1:'LINK',2:'TEST'},'U12':{1:'RA',2:'RB',3:'RC',4:'GND',5:'GND',6:'3V3',7:'R7',8:'GND',**{15-i:'R'+str(i) for i in range(7)},16:'3V3'},'U13':{1:'LED_IN',2:'GND',3:'LED_EN',4:'LED_CT',5:'LED_QOD',6:'LED_SW'},
+                         'Q1':{1:'3V3',2:'LINK',3:'BUS'},'R1':{1:'BUS',2:'DATA'},
+                         'R5':{1:'3V3',2:'LINK'},'U12':{1:'RA',2:'RB',3:'RC',4:'GND',5:'GND',6:'3V3',7:'R7',8:'GND',**{15-i:'R'+str(i) for i in range(7)},16:'3V3'},'U13':{1:'LED_IN',2:'GND',3:'LED_EN',4:'LED_CT',5:'LED_QOD',6:'LED_SW'},
                          'U15':dict(enumerate('VLED LX2 LX1 BUFIN BOOST_EN GND GND BOOST_FB'.split(),1)),
                          'U16':{1:'RAW',2:'GND',3:'LED_IN',5:'GND',6:'LED_IN'},
                          'C39':{1:'BUFIN',2:'GND'},
@@ -48,26 +48,31 @@ for side in (*sides,'sensor'):
         assert f'np_thru_hole circle(at 0 {y})' in jack
     for pin,n in zip(('T','R1','R2','S'),('DATA','RX5','TX5','GND') if side=='left' else ('DATA','TX5','RX5','GND')):
         assert pins[side,'J1',pin]==(side,n)
+    for pin,n in enumerate(('TX5','DATA','GND','RX5') if side=='left' else ('RX5','DATA','GND','TX5'),1):
+        assert pins[side,'JB1',str(pin)]==(side,n)
 count=0
-for source,connected,jl,jr,tl,tr in product(range(2),repeat=6):
-    # j: closed power solder link, t: transmitter enabled (not tripped).
-    graph=defaultdict(set)
-    for s,j,t in zip(sides,(jl,jr),(tl,tr)):
-        if j:
-            for a,b in (('1','2'),('2','1')):
-                graph[pins[s,'JP1',a]].add(pins[s,'JP1',b])
-        for ref in (('U2','U3') if t else ('U3',)):
-            graph[pins[s,ref,'1']].add(pins[s,ref,'6'])
-    if connected:
-        for a,b in (sides,sides[::-1]):
-            for pin in ('T','R1','R2','S'):
-                graph[pins[a,'J1',pin]].add(pins[b,'J1',pin])
-    live={pins[sides[source],'U1','15']}
-    while True:
-        new=live.union(*(graph[node] for node in live))
-        if live==new:break
-        live=new
-    assert (pins[sides[1-source],'U1','15'] in live)==bool(connected and jl and jr and (tl,tr)[source])
-    assert all(n in ('RAW','VIN','TX5','RX5') for _,n in live)
-    count+=1
+for connector,contacts in [('J1',('T','R1','R2','S')),('JB1',('1','2','3','4'))]:
+    for source,connected,tl,tr in product(range(2),repeat=4):
+        # Each transmitter may have tripped. U3 conducts only toward RAW.
+        graph=defaultdict(set)
+        enabled=(tl,tr)
+        for s,t in zip(sides,enabled):
+            for ref in (('U2','U3') if t else ('U3',)):
+                graph[pins[s,ref,'1']].add(pins[s,ref,'6'])
+        if connected:
+            for a,b in (sides,sides[::-1]):
+                for pin in contacts:
+                    graph[pins[a,connector,pin]].add(pins[b,connector,pin])
+        live={pins[sides[source],'U1','15']}
+        while True:
+            new=live.union(*(graph[node] for node in live))
+            if live==new:break
+            live=new
+        remote=sides[1-source]
+        fed=bool(connected and enabled[source])
+        assert ((remote,'RAW') in live)==fed
+        assert ((remote,'TX5') in live)==bool(fed and enabled[1-source])
+        assert ((sides[source],'RX5') in live)==bool(fed and enabled[1-source])
+        assert all(n in ('RAW','TX5','RX5') for _,n in live)
+        count+=1
 print(count,'single-source topology cases OK')

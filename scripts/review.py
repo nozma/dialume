@@ -244,16 +244,16 @@ for side in ['left','right']:
     assert 'J4' not in parts
     def nets(ref):return tuple(a[1] for a in parts[ref].pins if a[0])
     assert nets('J1')==('DATA','RX5','TX5','GND') if side=='left' else nets('J1')==('DATA','TX5','RX5','GND')
-    assert nets('C3')==('GND','VIN') and nets('C4')==('TX5','GND')
-    assert nets('C5')==('GND','RX5') and nets('C6')==('VIN','GND')
+    assert nets('C3')==('GND','RAW') and nets('C4')==('TX5','GND')
+    assert nets('C5')==('GND','RX5') and nets('C6')==('RAW','GND')
     assert parts['U2'].value=='TPS2553DBVR-1'
-    assert nets('U2')==('VIN','GND','VIN',None,'ILIM','TX5')
+    assert nets('U2')==('RAW','GND','RAW',None,'ILIM','TX5')
     assert parts['U3'].value=='LM66100DCKR'
-    assert nets('U3')==('RX5','GND','VIN',None,'GND','VIN')
-    assert nets('JP1')==('RAW','VIN') and nets('JP2')==('LINK','TEST')
+    assert nets('U3')==('RX5','GND','RAW',None,'GND','RAW')
+    assert not {'JP1','JP2'}.intersection(parts)
     assert nets('R4')==('ILIM','GND') and parts['R4'].value=='82k-0805'
-    assert nets('Q1')==('3V3','TEST','BUS') and nets('R1')==('BUS','DATA')
-    assert nets('R5')==('3V3','TEST') and nets('R6')==('GND','3V3')
+    assert nets('Q1')==('3V3','LINK','BUS') and nets('R1')==('BUS','DATA')
+    assert nets('R5')==('3V3','LINK') and nets('R6')==('GND','3V3')
     assert ('D92' in parts)==(side=='right')
     if side=='right':assert nets('D92')==('R6','C2')
     assert 2 not in cfg['columns'][side][3]

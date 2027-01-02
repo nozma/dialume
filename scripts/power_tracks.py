@@ -3,7 +3,7 @@ import math
 import re
 import shapely as sh
 
-POWER = ('VLED','BUFIN','LED_IN','LED_SW','RAW','VIN','TX5','RX5','XF','XD','X5','RAW1V8','1V8')
+POWER = ('VLED','BUFIN','LED_IN','LED_SW','RAW','TX5','RX5','XF','XD','X5','RAW1V8','1V8')
 TRACK = re.compile(r'\(segment\(start (\S+) ([^)]+)\)\(end (\S+) ([^)]+)\)\(width ([^)]+)\)\(layer "([FB]).Cu"\)\(net (\d+)\)\)')
 
 

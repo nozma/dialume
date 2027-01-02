@@ -32,8 +32,8 @@ for net,expected in {'XON':{'R21','U7','U11'},'XREQ':{'U1','U11','R28'},
                      'DRX':{'U1','U10','R25'},'XRX':{'U9','R26','J3'},
                      'DTX':{'U1','U9','R23'},'XF':{'R20','C20','U7'}}.items():
     assert {ref for ref,pins in nets.items() if net in pins.values()}==expected
-assert rows['R20']['Value'].startswith('DNP')
-assert '(attr smd dnp exclude_from_pos_files)' in (board/'dialume.kicad_pcb').read_text()
+assert rows['R20']['Value']=='0R-0805'
+assert '(attr smd dnp exclude_from_pos_files)' not in (board/'dialume.kicad_pcb').read_text()
 fw=base/'firmware'
 for file,items in {'dialume/config.h':['UART_TX_PIN GP8','UART_RX_PIN GP9','UART_DRIVER SIOD1'],
                    'touch/touch.ino':['Serial1.setPins(D11, D12)','Serial1.begin(115200)']}.items():
@@ -80,7 +80,7 @@ svg=['''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 475" width="900
 <g fill="white" font-size="18"><text x="55" y="137">Right PCB   /   J3</text>
 <text x="606" y="137">XIAO   /   TP pads</text></g>''']
 for i,(pad,net,desc,direction,color) in enumerate([
-    (7,'VBUS','5 V   /   R20 OPEN','R','#b84139'),(8,'GND','COMMON','B','#223b4e'),
+    (7,'VBUS','5 V   /   R20 0R','R','#b84139'),(8,'GND','COMMON','B','#223b4e'),
     (13,'3V3','U9 / U10   X3','L','#925615'),(14,'GND','COMMON','B','#223b4e'),(15,'D11   RX','GP8   /   U9','R','#246d9c'),
     (16,'D12   TX','GP9   /   U10','L','#06715e')]):
     a=168+38*i

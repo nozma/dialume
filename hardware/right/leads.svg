@@ -92,7 +92,7 @@
 <text x="16" y="223" font-size="3.4" fill="#173546">Fully mate by hand. Measure seating face to seating face H. Never force the shoulders together.</text>
 <text x="16" y="231" font-size="3.4" fill="#173546">Seat t = actual board gap (nominal 8.80) − H. Stop outside 0–0.80 or if tail below PCB is under 0.80.</text>
 <text x="16" y="239" font-size="3.4" fill="#173546">Trim Ø0.65 tails to 2.00 before fitting the display. Keep Ø0.47 mating pins intact. Verify all six contacts.</text>
-<text x="16" y="247" font-size="3.4" fill="#173546">Power off. R20 open. Plate omitted. Disconnect J3 before using display USB.</text>
+<text x="16" y="247" font-size="3.4" fill="#173546">Power off. R20 fitted. Plate omitted. Disconnect J3 before using display USB.</text>
 <path d="M18 267h100 M191 167v100" stroke="#173546" stroke-width=".15" fill="none"/>
 <text x="18" y="262" font-size="3.4" fill="#173546">100 mm     /     verify both axes</text>
 </g></svg>

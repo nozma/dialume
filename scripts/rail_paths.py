@@ -9,7 +9,7 @@ from power_tracks import TRACK
 def paths(side):
     pcb=(root/'hardware'/side/'dialume.kicad_pcb').read_text()
     netid=dict((int(i),k) for i,k in re.findall(r'^\(net (\d+) "([^"]*)"\)',pcb,re.M))
-    rails='RAW TX5 RX5 VIN XF XD X5 VLED LED_IN LED_SW BUFIN'.split()
+    rails='RAW TX5 RX5 XF XD X5 VLED LED_IN LED_SW BUFIN'.split()
     nodes=defaultdict(set)
     edges=defaultdict(list)
     def node(x,y,layer):return (round(float(x)-25,5),round(float(y)-25,5),layer)
@@ -50,7 +50,9 @@ def report(side):
     p=paths(side)
     tx='J1.R2' if side=='left' else 'J1.R1'
     rx='J1.R1' if side=='left' else 'J1.R2'
-    values=dict(raw=p('U1.15','JP1.1'),tx=p('JP1.2','U2.1')+p('U2.6',tx),rx=p(rx,'U3.1')+p('U3.6','JP1.2'),led=p('JP1.1','U16.1')+p('U16.6','U13.1')+p('U13.6','R35.1')+p('R35.2','U15.4'),bulk=p('C39.1','U15.4'),tp=p('U1.15','TP2.1'))
+    values=dict(raw=p('U1.15','U16.1'),tx=p('U1.15','U2.1')+p('U2.6',tx),
+                rx=p(rx,'U3.1'),rx_mcu=p('U3.6','U1.15'),rx_led=p('U3.6','U16.1'),
+                led=p('U16.6','U13.1')+p('U13.6','R35.1')+p('R35.2','U15.4'),bulk=p('C39.1','U15.4'),tp=p('U1.15','TP2.1'))
     if side=='right':
         values.update(display=p('U15.1','R20.1')+p('R20.2','U7.1')+p('U7.6','U8.1')+p('U8.6','J3.1'))
     return values
@@ -60,7 +62,7 @@ if __name__=='__main__':
 
 def link_bound(sender,receiver):
     """Sum actual routed positive path sections, using longest downstream branch under full remote load."""
-    return sender['raw']+sender['tx']+receiver['rx']+max(receiver['raw'],receiver['led'])
+    return sender['tx']+receiver['rx']+max(receiver['rx_mcu'],receiver['rx_led']+receiver['led'])
 
 if __name__=='__main__':
     l,r=report('left'),report('right')

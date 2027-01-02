@@ -4,7 +4,7 @@ RGB 左右主基板を各 1 枚、センサー子基板 1F を 2 枚使う。[1 
 
 ## 発注前に優先する確認
 
-1. [DEV-18288 の回路とパッド配置](power.md)に対応した主基板を使用する。表示器は給電条件を確認してから試す。初回は JP1・JP2 開放、右 R20 未実装。
+1. [DEV-18288 の回路とパッド配置](power.md)に対応した主基板を使用する。表示器は給電条件を確認してから試す。初回は J3 を空ける。
 2. PMW3610 と専用レンズを各 2 個、J2 は工場実装で計 4 個、下記の 50 mm FFC を 2 本。PMW3610 は子基板に [1 枚ずつ手はんだ](sensor.md#pmw3610-の手はんだ)する。
 3. GLP3 の軸、キャップの裾、J3 の自然嵌合高さを試験片で確認する。商品のシリーズ名だけでフットプリントの一致を判定しない。
 
@@ -87,10 +87,10 @@ U2・U3・U7・U8・U16 は PCBA 候補。以下の小売単価は別途調達�
 
 [部品対応表](../hardware/catalog.csv) の code は JLCPCB の部品コード、category は検索時の区分、stock と price は検索時の参考在庫と米ドル単価。空欄は未確認。0 在庫や区分の変更、実装制限の可能性があるため、見積時に指定メーカー・型番・必要数を再確認する。LCSC の小売在庫とは区別する。
 
-| 基板 | 1 枚あたりの実装点数 | 部品種数（Extended） | 手作業・未実装 |
+| 基板 | 1 枚あたりの実装点数 | 部品種数（Extended） | 手作業 |
 |---|---:|---:|---|
 | [左](../manufacturing/pcba/left/BOM.csv) | 139 | 39（18） | [一覧](../manufacturing/pcba/left/manual.csv) |
-| [右](../manufacturing/pcba/right/BOM.csv) | 153 | 43（21） | [一覧](../manufacturing/pcba/right/manual.csv) |
+| [右](../manufacturing/pcba/right/BOM.csv) | 154 | 44（21） | [一覧](../manufacturing/pcba/right/manual.csv) |
 | [子基板](../manufacturing/pcba/sensor/BOM.csv) | 13 | 8（4） | [一覧](../manufacturing/pcba/sensor/manual.csv) |
 
 - U12 は [SN74LVC138APWR C485077](https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC138APWR/C485077)、U14 は [SN74LVC1T45DBVR C7843](https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC1T45DBVR/C7843)。いずれも左右各 1 個。電圧変換 IC の DIR と両電源の向きを確認する。
@@ -98,7 +98,8 @@ U2・U3・U7・U8・U16 は PCBA 候補。以下の小売単価は別途調達�
 - [TPS631000DRLR C5219190](https://jlcpcb.com/partdetail/TexasInstruments-TPS631000DRLR/C5219190) と [DFE252012P-1R0M=P2 C882955](https://jlcpcb.com/partdetail/MurataElectronics-DFE252012P_1R0MP2/C882955) は左右に各 1 組。FB1 は電源用 1 µH インダクタ。R36 は [130 kΩ C351684](https://jlcpcb.com/partdetail/RESI-PTFR0603B130KP9/C351684)、R37 は [15 kΩ C478879](https://jlcpcb.com/partdetail/RESI-PTFR0603B15K0P9/C478879) とし、両方とも ±0.1%、±25 ppm/℃ の精密品を使う。
 - C39 は左右各 1 個の [Panasonic 6TPE330MAP C79112](https://jlcpcb.com/partdetail/PANASONIC-6TPE330MAP/C79112)。[メーカー仕様](https://industrial.panasonic.com/ww/products/pt/poscap/models/6TPE330MAP)は有極性、6.3 V、330 µF ±20%、7.3 × 4.3 × 1.8 mm。C35～37 と C8 は同じ [CL21A226MAQNNNE C45783](https://jlcpcb.com/partdetail/C45783) として同じ BOM 行にまとめる。代替品は直流電圧を加えたときの実効容量、実装高さを再確認する。
 - J2、D91、LED、U12、U15、U16、FB1、C39、R36、R37、ソケットは JLCPCB の公開ページで在庫表示を確認。2 組なら J2 8 個、D91 4 個、LED 76 個、ソケット 76 個に加え工場指定の予備が必要。見積時の在庫、Economic での正式な実装受理、反転 LED と基板端の条件は未確認。
-- 1N4148W は左右合計 41 個。右 D92 は左右判定用。J2 の [FH12-6S-0.5SH(55) C202118](https://jlcpcb.com/partdetail/HRS_Hirose-FH12_6S_0_5SH_55/C202118) は 4 個とも PCBA。左右の主基板は裏、子基板は表。右 J3 は表面から取り付ける。右 R20 は部品数ゼロで、短絡やはんだブリッジを加えない。
+- 1N4148W は左右合計 41 個。右 D92 は左右判定用。J2 の [FH12-6S-0.5SH(55) C202118](https://jlcpcb.com/partdetail/HRS_Hirose-FH12_6S_0_5SH_55/C202118) は 4 個とも PCBA。左右の主基板は裏、子基板は表。右 J3 は表面から取り付ける。
+- 右 R20 は [UNI-ROYAL 0805W8F0000T5E、C17477](https://jlcpcb.com/partdetail/0805W8F0000T5E/C17477) を裏面 PCBA で 1 個実装。Economic 対応の Basic で Extended の追加料はない。[第三者掲載の少量単価](https://allpcblab.com/parts/C17477) 0.0044 USD と [2 接合の実装料](https://jlcpcb.com/help/article/pcb-assembly-price) 0.0032 USD から、右 1 枚あたり約 0.0076 USD、2 枚で約 0.0152 USD 増。工場の予備分・丸め・在庫と正式価格は見積で確認する。
 
 ### 裏面の向き
 

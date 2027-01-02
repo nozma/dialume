@@ -75,7 +75,7 @@ python3 scripts/rgbfw_test.py
 arduino-cli compile --fqbn Seeeduino:nrf52:xiaonRF52840Plus firmware/touch
 ```
 
-標準版では R20 未実装で液晶は消灯する。書き込み・給電の前提は [表示部の試験計画](display.md#給電と試作前の判定) を参照。バイナリは同梱しない。
+標準版では U7 の許可信号を出さず、液晶は消灯する。書き込み・給電の前提は [表示部の試験計画](display.md#給電と試作前の判定) を参照。バイナリは同梱しない。
 
 ## CAD 画像とビューア
 

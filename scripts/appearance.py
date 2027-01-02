@@ -135,7 +135,6 @@ def make(side,offset,explode=False):
         group='Electronics'
         x,y=p.x,p.y
         for num,n,a,b,w,h,d,label in p.pins:
-            if p.ref.startswith('JP'):continue
             if num:
                 if p.ref in ('J3','JB1'):
                     for z in (0,-1.6):
@@ -198,11 +197,6 @@ def make(side,offset,explode=False):
             box('black',x,y,0,6.6,13,5.6)
             cyl('board',x,-1.125,2.8,2.65,2.05,1)
             cyl('screen',x,-2.16,2.8,1.8,.08,1)
-        if p.ref.startswith('JP'):
-            # Show the open pads on the underside, no headers or solder bridge.
-            group='Jumper'
-            for _,_,u,v,w,h,_,_ in p.pins:
-                box('gold',x+u,y+v,-1.65,w,h,.05)
         if p.ref=='J2':
             group='Sensor'
             box('black',x,y-.95,-3.9,8.6,5.9,2.3)
@@ -213,7 +207,7 @@ def make(side,offset,explode=False):
             box('gold' if p.ref.startswith('C') else 'black',x,y,-1.6-h,w,d,h)
             continue
         from pcba_fit import dims
-        if dims(p) and p.ref!='R20':
+        if dims(p):
             w,d,h=dims(p)
             if p.ref.startswith('D'):group='Pins'
             box('gold' if p.ref.startswith('C') else 'black',x,y,-1.60-h,w,d,h)

@@ -16,4 +16,3 @@ with tempfile.TemporaryDirectory() as d:
     for s in sides:
         for idx,k in enumerate(('R2','T','S','R1'),1):
             assert pins[s,'JB1',str(idx)]==pins[s,'J1',k]
-    exec(code[code.index('count=0'):].replace("('T','R1','R2','S')","('1','2','3','4')").replace("'J1'","'JB1'"))

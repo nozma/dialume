@@ -331,12 +331,6 @@
 <circle cx="70.42" cy="199.75" r="0.425" fill="white" stroke="#167672" stroke-width=".08"/>
 <circle cx="67.0" cy="155.625" r="0.75" fill="white" stroke="#816457" stroke-width=".08"/>
 <circle cx="67.0" cy="162.625" r="0.75" fill="white" stroke="#816457" stroke-width=".08"/>
-<text x="75.0" y="192.95000000000002" fill="#173546" font-size="1.4">JP2</text>
-<rect x="75.125" y="189.55" width="0.95" height="1.5" fill="#167672" stroke="none" stroke-width=".14"/>
-<rect x="73.92500000000001" y="189.55" width="0.95" height="1.5" fill="#167672" stroke="none" stroke-width=".14"/>
-<text x="75.8" y="212.05" fill="#173546" font-size="1.4">JP1</text>
-<rect x="75.925" y="208.65" width="0.95" height="1.5" fill="#167672" stroke="none" stroke-width=".14"/>
-<rect x="74.72500000000001" y="208.65" width="0.95" height="1.5" fill="#167672" stroke="none" stroke-width=".14"/>
 <rect x="67.75" y="175.64999999999998" width="1.1" height="0.6" fill="#b44219" stroke="none" stroke-width=".14"/>
 <rect x="67.75" y="174.7" width="1.1" height="0.6" fill="#167672" stroke="none" stroke-width=".14"/>
 <rect x="67.75" y="173.75" width="1.1" height="0.6" fill="#167672" stroke="none" stroke-width=".14"/>
@@ -925,7 +919,7 @@
 <circle cx="44.75" cy="175.62" r="0.825" fill="#167672"/>
 <circle cx="44.75" cy="175.62" r="0.425" fill="white" stroke="#167672" stroke-width=".08"/>
 <text x="105" y="124" fill="#b44219" font-size="2.9">J1 on top, opening toward rear.   T = DATA   /   R1 = RX5   /   R2 = TX5   /   S = GND</text>
-<text x="105" y="131" fill="#173546" font-size="3">Orange = GP0, IC and LED pin 1, J2 pin 1 and diode cathodes. Leave JP1 and JP2 open.</text>
+<text x="105" y="131" fill="#173546" font-size="3">Orange = GP0, IC and LED pin 1, J2 pin 1 and diode cathodes.</text>
 <text x="105" y="138" fill="#173546" font-size="3">Turn the board left to right to compare both faces. Split: J1 on top.   Straight: JB1 below, omit J1.</text>
 <text x="105" y="145" fill="#173546" font-size="2.7">MX = 5-pin socket    /    LP = Grey Heron + guide    /    L = RGB aperture</text>
 <text x="105" y="247" fill="#b44219" font-size="3">J2 pin 1 = 1.8 V only   •   Do not power up.</text>

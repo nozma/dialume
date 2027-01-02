@@ -2,14 +2,14 @@
 
 [光度目標・電力試算・制御モデル](target125/README.md) ／ [左の配置](left-dual.svg) ／ [右の配置](right-dual.svg) ／ [座標](positions.csv)
 
-[現行設計](../../docs/rgb.md)とは独立した比較モデル。回路、配線、実装指示、ファームの量産適用は未検証。[OPSCO C5378731](https://jlcpcb.com/partdetail/OPSCOOptoelectronics-SK6812MINIEA/C5378731)の[メーカー資料](https://atta.szlcsc.com/upload/public/pdf/source/20260416/06649CDD3352A94368C5FAB79FAACA32.pdf)を基に、裏面反転実装で左20個、右18個。表示は右の昇降圧と共用する。未検証の表示電源は開放。製造データから独立した検討用で、発注には使わない。
+[現行設計](../../docs/rgb.md)とは独立した比較モデル。回路、配線、実装指示、ファームの量産適用は未検証。[OPSCO C5378731](https://jlcpcb.com/partdetail/OPSCOOptoelectronics-SK6812MINIEA/C5378731)の[メーカー資料](https://atta.szlcsc.com/upload/public/pdf/source/20260416/06649CDD3352A94368C5FAB79FAACA32.pdf)を基に、裏面反転実装で左20個、右18個。表示は右の昇降圧と共用する。標準版は U7 を停止。製造データから独立した検討用で、発注には使わない。
 
 ## 回路候補
 
 ```text
-DEV-18288 の F1 と D2 → RAW → JP1 / U2 → TRRS → U3 / JP1 → 他方の RAW
+DEV-18288 の F1 と D2 → RAW → U2 → TRRS → U3 → 他方の RAW
 各 RAW → Di → U13 → Rs 1 Ω → BUFIN → TPS631000 → 4.83 V → LEDとU14のB側
-                               │                     └ 右のみ R20(DNP) → U7 → U8 → XIAO
+                               │                     └ 右のみ R20(0 Ω) → U7 → U8 → XIAO
                                └ 330 µF と 22 µF → GND
 ```
 

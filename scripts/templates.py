@@ -34,8 +34,6 @@ def main_template(side):
                     svg.append(f'<circle cx="{x}" cy="{y}" r="7.6" fill="none" stroke="{ink}" stroke-width=".14"/>')
                     label(x,y+.65,p.ref,2)
             if back and p.ref=='J2':box(x,y-.95,8.6,5.9,'none','#8297a7')
-            if back and p.ref in ('JP1','JP2'):
-                label(x,y+2.65,p.ref,1.4)
             if p.ref.startswith('L'):
                 w,h=(3.50,3.90) if p.value.endswith('-90') else (3.90,3.50)
                 svg.append(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx=".4" fill="white" stroke="#816457" stroke-width=".12"/>')
@@ -75,11 +73,11 @@ def main_template(side):
             j3=next(p for p in parts if p.ref=='J3')
             label(xx(-8),top+j3.y,'J3 / 1',2,alert)
     if side=='right':
-        label(105,124,'Orange = J3 pin 1, GP0, IC and LED pin 1, J2 pin 1, diode cathodes and R20 (DNP).',2.9,alert)
-        label(105,131,'J3 from top: X5 / GND / X3 / GND / XRX / XTX.   Leave R20 out and JP1, JP2 open.',3)
+        label(105,124,'Orange = J3 pin 1, GP0, IC and LED pin 1, J2 pin 1, diode cathodes and R20 (0R fitted).',2.9,alert)
+        label(105,131,'J3 from top: X5 / GND / X3 / GND / XRX / XTX.   Test first with J3 empty.',3)
     else:
         label(105,124,'J1 on top, opening toward rear.   T = DATA   /   R1 = RX5   /   R2 = TX5   /   S = GND',2.9,alert)
-        label(105,131,'Orange = GP0, IC and LED pin 1, J2 pin 1 and diode cathodes. Leave JP1 and JP2 open.',3)
+        label(105,131,'Orange = GP0, IC and LED pin 1, J2 pin 1 and diode cathodes.',3)
     label(105,138,'Turn the board left to right to compare both faces. Split: J1 on top.   Straight: JB1 below, omit J1.')
     label(105,145,'MX = 5-pin socket    /    LP = Grey Heron + guide    /    L = RGB aperture',2.7)
     label(105,247,'J2 pin 1 = 1.8 V only   •   '+('X3 is separate from main 3V3   •   ' if side=='right' else '')+'Do not power up.',3,alert)
@@ -224,7 +222,7 @@ def display_detail():
     label(62,986,'J3 socket installs from the front.',18,'#def4f4')
     label(62,1018,'The pin tails are shown from below.',18,'#def4f4')
     label(62,1050,'Battery disconnected during testing.',18,'#def4f4')
-    label(500,170,'R20   /   LEAVE OPEN',24,'#a23321')
+    label(500,170,'R20   /   0R FITTED',24,'#a23321')
     label(500,204,'Orange marks pin 1 of J3 and each IC.')
     label(500,235,'White numbers show the J3 pin order.')
     label(500,272,'J3    X5   /   GND   /   X3   /   GND   /   XRX   /   XTX',17,'#14706c')
@@ -296,7 +294,7 @@ def contact_template():
     text(16,223,'Fully mate by hand. Measure seating face to seating face H. Never force the shoulders together.')
     text(16,231,'Seat t = actual board gap (nominal 8.80) − H. Stop outside 0–0.80 or if tail below PCB is under 0.80.')
     text(16,239,'Trim Ø0.65 tails to 2.00 before fitting the display. Keep Ø0.47 mating pins intact. Verify all six contacts.')
-    text(16,247,'Power off. R20 open. Plate omitted. Disconnect J3 before using display USB.')
+    text(16,247,'Power off. R20 fitted. Plate omitted. Disconnect J3 before using display USB.')
     svg.append('<path d="M18 267h100 M191 167v100" stroke="#173546" stroke-width=".15" fill="none"/>')
     text(18,262,'100 mm     /     verify both axes')
     svg.append('</g></svg>')

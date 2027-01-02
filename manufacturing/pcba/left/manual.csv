@@ -1,8 +1,6 @@
 Ref,Value,Disposition
 U1,DEV-18288,back - removable - do not solder to main PCB
 J1,PJ320D,front - split only - fit jack
-JP2,OPEN-signal,"back - solder bridge - leave open for test, no parts"
-JP1,OPEN-power,"back - solder bridge - leave open for test, no parts"
 EC1,PEC12R-4222F-S0024,front - manual before controller
 EC2,PEC12R-4222F-S0024,front - manual before controller
 JB1,STRAIGHT,"back - Straight only - plug in bridge, solder pins on bridge only"

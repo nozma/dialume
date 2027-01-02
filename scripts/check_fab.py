@@ -125,7 +125,6 @@ def check_board(side, bom):
         rows = {r['Reference']: r for r in csv.DictReader(f)}
         refs = {k: r['Value'] for k, r in rows.items()}
     board_parts = Counter()
-    jumpers = Counter()
     output = dict(read_output(side))
     pads = {k: Counter() for k in output}
     with (root/'manufacturing/pcba'/side/'CPL.csv').open() as f:
@@ -155,11 +154,6 @@ def check_board(side, bom):
         elif s.startswith('(pad '):
             kind, shape, dx, dy, width, height = re.match(
                 r'\(pad "[^"]*" (\w+) (rect|circle|oval|custom)\(at (\S+) ([^)]+)\)\(size (\S+) ([^)]+)\)', s).groups()
-            if ref in ('JP1','JP2'):
-                # Open on delivery. Only these two lands may be hand-bridged.
-                assert kind=='smd' and shape=='rect' and ref not in pick
-                assert '(layers "B.Cu" "B.Mask")' in s, (side,ref,s)
-                jumpers[ref,s.split('"')[1],float(dx),float(dy),float(width),float(height)] += 1
             key = (round(cx+float(dx), 6), round(cy+float(dy), 6), ('U' if shape=='custom' else shape[0].upper()), float(width), float(height))
             for face in 'FB':
                 if kind != 'smd' or f'"{face}.Cu"' in s:
@@ -176,13 +170,7 @@ def check_board(side, bom):
             for face in 'FB':
                 pads[face+'_Cu'][round(x,6), round(y,6), 'C', w, w] += 1
     if side!='sensor':
-        expected_links = Counter((j,p,x,0.,.95,1.50) for j in ('JP1','JP2')
-                                 for p,x in [('1',-.60),('2',.60)])
-        assert jumpers==expected_links, (side,jumpers)
-        for j in ('JP1','JP2'):
-            label, = [s for s in pcb.splitlines() if s.startswith(f'(gr_text "{j}" ')]
-            assert '(layer "B.SilkS")' in label and '(justify mirror)' in label
-            assert float(re.search(r'\(size [\d.]+ ([\d.]+)\)',label)[1]) >= 1.
+        assert not {'JP1','JP2'}.intersection(refs)
     assert board_parts == Counter(refs.keys()), (side, 'footprint list')
     if side == 'right':
         assert refs.pop('J3') == 'XIAO6'
@@ -213,8 +201,8 @@ for category, value, qty, left, right, sensor, note in rows:
     for group, refs, boards in zip(parts, (left, right, sensor), (1,1,2)):
         group.update((ref, value) for ref in refs.split())
         count += boards * len(refs.split())
-    assert int(qty) == (0 if value.startswith(('DNP-','OPEN-')) else count), value
-assert parts[1]['R20', 'DNP-0R-0805'] == 1
+    assert int(qty) == count, value
+assert parts[1]['R20', '0R-0805'] == 1
 assert [row[2] for row in rows if row[1] == '05-06-D-0050-A-4-06-4-G'] == ['2']
 for item in ('6604P-40G-121', '6604S-40'):
     assert [row[2] for row in rows if row[1] == item] == ['1']
