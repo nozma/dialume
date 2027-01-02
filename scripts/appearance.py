@@ -135,6 +135,7 @@ def make(side,offset,explode=False):
         group='Electronics'
         x,y=p.x,p.y
         for num,n,a,b,w,h,d,label in p.pins:
+            if p.ref.startswith('JP'):continue
             if num:
                 if p.ref in ('J3','JB1'):
                     for z in (0,-1.6):
@@ -198,14 +199,10 @@ def make(side,offset,explode=False):
             cyl('board',x,-1.125,2.8,2.65,2.05,1)
             cyl('screen',x,-2.16,2.8,1.8,.08,1)
         if p.ref.startswith('JP'):
-            for a in [-1.27,1.27]:
-                box('black',x+a,y,-3.6,2.5,2.5,2)
-                box('gold',x+a,y,-8,.55,.55,4.4)
-                cyl('metal',x+a,y,0,.925,1)
-            # Optional shunt envelope only. Isolate both links at bring-up.
+            # Show the open pads on the underside, no headers or solder bridge.
             group='Jumper'
-            height=7 if side=='left' and p.ref=='JP1' else 8
-            box('board',x,y,-1.6-height,5.4,2.8,height-2.05)
+            for _,_,u,v,w,h,_,_ in p.pins:
+                box('gold',x+u,y+v,-1.65,w,h,.05)
         if p.ref=='J2':
             group='Sensor'
             box('black',x,y-.95,-3.9,8.6,5.9,2.3)

@@ -71,8 +71,8 @@ def verify(s):
                 neighbours.append(disk(p.x+u,p.y+v,-3.8,w/2,2.2))
         if r.startswith('H'):neighbours.append(link_hardware(p.x,p.y)[2])
         if r.startswith('JP') or dims(p):
-            w,d,h=dims(p) or (5.4,2.8,8.)
-            if s=='left' and r=='JP1':h=7.
+            from electronics import JUMPER_SIZE
+            w,d,h=dims(p) or JUMPER_SIZE
             neighbours.append(box(p.x,p.y,-1.6-h,w,d,h))
     assert len(sockets)==(20 if s=='left' else 18)
     for ref,obj in sockets:check(j2,obj,'J2 to '+ref)

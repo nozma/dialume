@@ -32,11 +32,15 @@ sh scripts/check.sh
 python scripts/mx_peg_fit.py
 python scripts/split_fit.py
 python3 scripts/glp_guide.py
+python3 scripts/pcba_fit.py --full
 ```
 
 - 入力は layout/dialume.json と hardware/design.json。外形、配線グリッド、配線順、印刷クリアランスには Rev.1 専用の定数もある。変更時は自動配線の成否と周囲の形状を再確認する。座標は公称 124 mm 幅の左奥基準（右の J3 部は X=−3.15 mm まで張り出す）。KiCad 上では XY とも 25 mm 加算。templates.py は各基板の原寸図、表示回路の実装図と J3 の原寸図と断面図を生成する。
 - parts.csv の Mount_side は部品を載せる面（F＝表、B＝裏、−＝部品なし）。X/Y は上面基準。スルーホールでも本体の取り付け面と穴を分けて扱う。check_fab.py で基板の実装面・位置と照合する。
 - sh scripts/check.sh は ERC・DRC・回路図・全端子・左右給電・表示保護・LED 窓と各層を検証し、[Gerber 9 層とドリル 2 種](../manufacturing/gerber/)・[裏面実装用 BOM/CPL と手実装一覧](../manufacturing/pcba/) を更新。work/fab-check は KiCad の生出力。主基板の routing.txt は配線入力のハッシュと配線結果。手動で配線器を検証する場合は work/negotiate 33 に work/left.grid または right.grid を標準入力で渡し、結果を routing.txt の 2 行目以降と比較する。
+- センサーの向きは主基板基準の回転にケースの前下がり角を加え、机基準の [レイアウト](../layout/dialume.json) と両側の回転行列が一致することを確認する。
+- `scripts/glp_guide.py` の `desk mm` 行に、最前列の MX、親指ガイド、前縁カバー外端の設計交点、カバー最高点の順で机面からの高さを出力する。
+- `scripts/pcba_fit.py --full` で裏面部品、ソケット、組み立て時の接近、FFC と上カバーの移動を検査する。こて先の仮定と限界は [試作前レビュー](review.md) を参照。
 - STL は mm 単位。[本体と試験片](../mechanical/README.md) はスライサーで各部品を個別に配置する。
 - scripts/flat_plates.py は左右のプレート、試験片 3 種を STL から DXF に変換する。左奥の MX と Tadpole の試験片も生成する。厚み方向の全形状を中央断面の押し出しと比較し、DXF を再読込して単位、閉じた輪郭の数、穴径の内訳と STL からの輪郭差（0.01 mm 未満）を確認する。左右のすべての MX 開口が独立した 14.10 mm 角で、左 SW13 の手前の縁が 1.95 mm 確保されていることも STL と DXF で確認する。加工公差とは別の検査。
 - scripts/spacers.py は右プレートから低頭ねじ用の試験片を切り出し、基板両面のパッド・配線・ビア、部品とシルクの概形を検査する。[部材と試験手順](spacers.md) を参照。
@@ -84,7 +88,7 @@ python scripts/test_view_rgb.py
 ```
 
 - 光学系の 4 視点は `work/optics/`（左右の `*-False.png` が [FFC 図](closure.md) に対応）、組み立て図は `work/views/` に出力する。レンズ、IC、コネクタ、配線は仮モデル。FFC の経路は `hardware/design.json` の bend_profiles を使う。
-- work/Dialume.glb と work/views/angle-small.png から HTML を生成し、[プレビュー](views.md) の HTML と GLB にも反映。30 視点の回帰検査には Node.js が必要。
+- work/Dialume.glb と work/views/angle-small.png から HTML を生成し、[プレビュー](views.md) の HTML と GLB にも反映。32 視点の回帰検査には Node.js が必要。
 
 ## 発注前の追加検査
 

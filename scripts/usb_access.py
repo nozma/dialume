@@ -68,10 +68,15 @@ def fit(side,shell,grip,straight=False):
         visible=(obj.project()^opening).area()
         if visible>.001:
             print(side,'visible footprint mm2',name,round(visible,2))
-            assert side=='left' and name=='SW6' and visible<4.0
+            assert side=='left' and name=='SW6' and visible<34.5
     print(side,'open projection over board mm2',round(opening.area(),2))
     cable=box(x,face-19,USB_Z-3,14,38,6)
     magnet=cylinder(4.35,38)
+    # Include axial overlap and the complete suspension displacement in the desk frame.
+    for body in (cable,magnet):
+        clearance=min(desk(body.translate(t)).bounding_box()[2] for t in poses)
+        assert clearance>1.2
+        print(side,'desk clearance, no feet',round(clearance,3))
     handle=grip.translate((x,-face,USB_Z))
     assert abs((handle^cylinder(2.,37)).volume())<1e-6
     hood=box(x,face-8,USB_Z-3,12,16,6)

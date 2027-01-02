@@ -4,6 +4,7 @@ import numpy as np
 import trimesh as tm
 from manifold3d import Manifold as M,Mesh
 from itertools import product
+from ball_trial import desk, cfg
 base=Path(__file__).resolve().parent
 smooth=base.parent/'smooth'
 def read(p):
@@ -12,12 +13,12 @@ def read(p):
     return M(Mesh(t.vertices.astype('f'),t.faces.astype('uint32')))
 c=133.275
 for n,height,ys,key_z in [
-        ('tray',0,(10.5,44,75),8),
+        ('tray',0,(10.5,44,75),6.5),
         ('cover',5,(19.5,51,70),8)]:
     p=smooth/('smooth-'+n+'.stl')
     old=read(p)
     if n=='cover':
-        old=old.translate((0,78,0)).rotate((-2,0,0)).translate((0,-78,-12.8))
+        old=desk(old,True)
     pieces=[]
     for i,ref in enumerate(['L','R']):
         part=read(base/'STL'/(n+'-'+ref+'.stl'))
@@ -38,7 +39,10 @@ for n,height,ys,key_z in [
     print('voids',len(cavities),[round(q.volume(),3) for q in cavities])
     assert len(cavities)==3
     for y in ys:
-        ty=-y if n=='cover' else -y-8*np.tan(np.deg2rad(2))
+        ty=-y
+        if n=='tray':
+            angle=np.deg2rad(cfg['tilt_deg'])
+            ty=((-y+cfg['seat_y'])-key_z*np.sin(angle))/np.cos(angle)-cfg['seat_y']
         pin=read(base/'STL/single'/(n+'-key.stl'))
         pin=pin.translate((c,ty,key_z-pin.bounding_box()[5]/2))
         for j,part in enumerate(pieces):

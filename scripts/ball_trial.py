@@ -2,7 +2,7 @@
 from itertools import product
 from manifold3d import Mesh
 import numpy as np
-from mechanics import (M, out, cfg, layout, point, check, save, service, disk, shaft,
+from mechanics import (lift_vectors, lift_sweep, M, out, cfg, layout, point, check, save, service, disk, shaft,
                        box, optics, test_slot, trimesh, sensor_cfg as sensor)
 
 def read(side,name):
@@ -27,7 +27,7 @@ def check_ball_fit(side, centre, r, fixed):
     # Aim at the same point relative to the housing, even if the ball
     # starts a little higher or lower. Then lift vertically.
     target = np.array([1.25 if side=='left' else -1.25, 0., 4.])
-    vertical = np.array([0., 0., 36.])
+    lifts = np.array(lift_vectors())
     a, b = np.deg2rad([sensor['incline'][side],sensor['yaw'][side]])
     to_lens = np.array([np.sin(a)*np.cos(b),np.sin(a)*np.sin(b),-np.cos(a)])
     gaps, optical = [], []
@@ -38,7 +38,7 @@ def check_ball_fit(side, centre, r, fixed):
         proxy = trimesh.Trimesh(mesh.vert_properties[:,:3],mesh.tri_verts)
         assert min(np.einsum('ij,ij->i',proxy.face_normals,proxy.triangles[:,0])) >= r+dr
         mid = sphere.translate(centre+target)
-        check(M.batch_hull([mid,mid.translate(vertical)]),fixed,'vertical ball path')
+        check(lift_sweep(mid),fixed,'vertical ball path')
         for errors in product((-.15, 0., .15), repeat=3):
             wheel = (r+2+np.array(errors)[:,None])*rays
             offset = np.zeros(3)
@@ -60,7 +60,10 @@ def check_ball_fit(side, centre, r, fixed):
             surface = along+np.sqrt((r+dr)**2-offset@offset+along**2)
             optical.append(r+sensor['optical_gap']-surface)
             # Increasing distance to every axis along both straight segments.
-            assert max(normal@(target-offset)) < 0 and max((wheel-target)@vertical) < 0
+            assert max(normal@(target-offset)) < 0
+            delta = wheel-target
+            radial = delta-np.einsum('ij,ij->i',delta,axes)[:,None]*axes
+            assert np.max(radial@lifts.T) < 0
             seated = sphere.translate(centre+offset)
             gaps.append(seated.min_gap(fixed,1.))
             check(M.batch_hull([seated,mid]),fixed,('ball lift',side,errors,dr))
@@ -113,7 +116,7 @@ def trial(side):
         check(hi.translate((0,0,lift)),lo,'trial descent')
     ball=M.sphere(r+.10,112).translate((x,-y,z))
     mid=ball.translate((1.25 if side=='left' else -1.25,0,4))
-    path=M.batch_hull([ball,mid])+M.batch_hull([mid,mid.translate((0,0,36))])
+    path=M.batch_hull([ball,mid])+lift_sweep(mid)
     check(path,lo+hi,'ball removal')
     check_ball_fit(side,np.array([x,-y,z]),r,tray+cover+read(side,'plate')+
                    (module+lead).translate(at))

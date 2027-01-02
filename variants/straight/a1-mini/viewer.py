@@ -16,8 +16,8 @@ code=(root/'scripts/appearance.py').read_text()
 export=textwrap.dedent(code[code.index('        data=[(side,g,palette'):code.index('        s=tm.load(\'work/Dialume.glb')]).replace("Path('work/Dialume.glb').write_bytes(","viewer_bytes=(")
 exec(export)
 src=(root/'scripts/view.html').read_text()
-src=src.replace('RGB 38　組立モデル','Straight / A1 mini')
-src=src[:src.index('<small>')]+'''<small>一体型　/　A1 mini 分割造形　/　橙色は位置合わせ片</small>'''+src[src.index('</small>')+8:]
+src=src.replace('前下がり 4°','Straight / A1 mini')
+src=src[:src.index('<small>')]+'''<small>一体型　/　前下がり 4°　/　A1 mini 分割造形　/　橙色は位置合わせ片</small>'''+src[src.index('</small>')+8:]
 src=src[:src.index('外観確認用')]+'''接合部の検討用　実物の嵌合と接着強度は未確認'''+src[src.index('</span></footer>'):]
 src=src[:src.index('const layers=')]+"""const layers={Cover:'上カバー',CoverKey:'上カバー用の片',Base:'底ケース',BaseKey:'底ケース用の片'};
 """+src[src.index('for(let [k,v] of Object.entries(layers)'):]

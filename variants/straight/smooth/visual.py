@@ -12,7 +12,11 @@ def pose(i,a,g=0.55):
     sign=(-1,1)[i]
     return tm.transformations.translation_matrix((sign*g/2,0,0)) @ tm.transformations.rotation_matrix(radians(sign*a),(0,0,1)) @ tm.transformations.translation_matrix(((-133,14.25)[i],-2.8,0))
 def deskpose():
-    return tm.transformations.translation_matrix((0,-78,0)) @ tm.transformations.rotation_matrix(radians(2),(1,0,0)) @ tm.transformations.translation_matrix((0,78,12.8))
+    cfg=electronics.cfg
+    y=cfg['seat_y']
+    return (tm.transformations.translation_matrix((0,-y,0)) @
+            tm.transformations.rotation_matrix(radians(cfg['tilt_deg']),(1,0,0)) @
+            tm.transformations.translation_matrix((0,y,cfg['seat_thickness']-cfg['floor'])))
 def point3(i,a,x,y,z):
     return (pose(i,a)@deskpose()@[x,-y,z,1])[:3]
 if __name__=='__main__':

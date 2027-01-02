@@ -31,17 +31,18 @@ export=textwrap.dedent(code[code.index('        data=[(side,g,palette'):code.ind
 exec(export)
 viewer_bytes=Path('smooth.glb').read_bytes()
 src=(root/'scripts/view.html').read_text()
-src=src.replace('RGB 38　組立モデル','Straight　0° 一体型')
-src=src[:src.index('<small>')]+'''<small>一体型　/　開き角 0°　/　全38キー南向きMXソケット　/　中央は4極の接続基板</small>'''+src[src.index('</small>')+8:]
+src=src.replace('前下がり 4°','前下がり 4°　/　一体型')
+src=src[:src.index('<small>')]+'''<small>一体型　/　前下がり 4°　/　開き角 0°　/　全38キー南向きMXソケット　/　中央は4極の接続基板</small>'''+src[src.index('</small>')+8:]
 src=src.replace("const layers={","const layers={Rigid:'接続基板 1枚',")
 src=src[:src.index('const presets=')]+"""
-const presets=['俯瞰','上面','手前','背面','底面','接続基板 1枚','接続部とマイコン','溝と支持部','中央のつなぎ目','上カバー','底ケース'];
+const presets=['俯瞰','上面','手前','背面','底面','接続基板 1枚','接続部とマイコン','溝と支持部','中央のつなぎ目','上カバー','底ケース','右側面'];
 function preset(i){
  side='';yaw=[.25,0,0,Math.PI,0,.06,.06,0][i];
  pitch=[.92,Math.PI/2,.065,.08,-Math.PI/2,-1.32,-1.32,1.12][i];
  center=i<5?[2,4,5]:[2,-4,-31];size=i<5?323:108;dx=dy=0;
  for(let k in layers)$(k).checked=i<5?true:i===7?['Rigid','Base','Screw','Insert'].includes(k):['Electronics','Pins','Spacer','Leads','Socket','Screw','RGB','Rigid',i===5?'':'MCU'].includes(k);
  if(i>=8){size=i===8?105:320;center=i===8?[0,7,1]:[2,4,5];yaw=i===8?.35:.16;pitch=i===8?.84:1.12;for(let k in layers)$(k).checked=i===8?true:k===(i===9?'Cover':'Base')}
+ if(i===11){size=124;center=[0,4,-1];yaw=Math.PI/2;pitch=0;for(let k in layers)$(k).checked=true}
  document.querySelectorAll('nav button').forEach((v,j)=>v.classList.toggle('on',i===j));
  $('hint').textContent=i===5?'緑は薄い接続基板の占有範囲。左右の沈み込みが連動する可能性があります。':i===6?'緑は4極の接続基板とコンスルーの占有範囲。左右のマイコンとあわせて表示。':i===7?'内側のねじと支持部を避けて、底ケースの壁に上から通す溝を配置。':'直線配置の検討用モデル　幅 289.8 mm　/　実物の嵌合は未確認';
  setTransparency(0); draw();

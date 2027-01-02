@@ -2,22 +2,34 @@
 import json, re, struct, sys
 from pathlib import Path
 from collections import Counter
+from scipy.spatial.transform import Rotation
 from electronics import root,components,cfg,layout,edge
 
 fw=root/'firmware/dialume'
 keyboard=json.loads((fw/'keyboard.json').read_text())
 matrix=keyboard['layouts']['LAYOUT']['layout']
 assert len(matrix)==40
-sensor=cfg['sensor']
+sensor_cfg=cfg['sensor']
 optics=layout['trackball_sensor']
 assert (optics['pcb_revision'],optics['connector_supply_v'],optics['power_pin'])==('1D',1.8,1)
-assert optics['inclination_from_bottom_deg']=={k:abs(v) for k,v in sensor['incline'].items()}
-assert optics['yaw_deg']==sensor['yaw'] and optics['roll_deg']==sensor['roll']
+# The layout specifies the installed orientation relative to the desk.
+# CAD builds the sensors in the tilted board frame: roll, -incline, yaw.
+def check_orientation(side):
+    actual = Rotation.from_euler('X', cfg['tilt_deg'], degrees=True) * Rotation.from_euler(
+        'ZYZ', [sensor_cfg['yaw'][side], -sensor_cfg['incline'][side], sensor_cfg['roll'][side]], degrees=True)
+    sign = 1 if side == 'left' else -1
+    target = Rotation.from_euler(
+        'ZYZ', [optics['yaw_deg'][side], sign * optics['inclination_from_bottom_deg'][side],
+                optics['roll_deg'][side]], degrees=True)
+    error = (target.inv() * actual).magnitude()
+    assert error < 1e-7, (side, 'sensor rotation error in radians', error)
+
 assert layout['preview']['pitch_mm']==cfg['pitch']
 for hand,diameter in cfg['ball_diameter'].items():
     assert abs(layout['preview']['ball_diameter'][hand]*cfg['pitch']-diameter)<1e-6
+    check_orientation(hand)
     assert optics[hand+'_direction']=='towards pinky'
-    assert sensor['incline'][hand]*(-1 if hand=='left' else 1)>0
+    assert sensor_cfg['incline'][hand]*(-1 if hand=='left' else 1)>0
 for side in ['left','right','sensor']:
     parts={p.ref:p for p in components(side)}
     if side!='sensor':
@@ -32,7 +44,7 @@ for side in ['left','right','sensor']:
         assert parts['U1'].value==optics['part']
         assert (parts['U1'].x,parts['U1'].y)==(8,6)
         assert parts['J2'].y==20.75
-        assert all(d==parts['J2'].x-parts['U1'].x for d in sensor['socket_offset'].values())
+        assert all(d==parts['J2'].x-parts['U1'].x for d in sensor_cfg['socket_offset'].values())
     prefix=root/'work/fab-check'/side
     preview=root/'manufacturing/gerber'/side
     preview.mkdir(exist_ok=True,parents=True)

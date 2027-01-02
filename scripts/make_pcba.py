@@ -49,15 +49,30 @@ catalog={r['value']:r for r in csv.DictReader((root/'hardware/catalog.csv').open
 for side in ('left','right','sensor'):
     folder=output/side;folder.mkdir(parents=True,exist_ok=True)
     rows=defaultdict(list);cpl=[];skip=[];packages={}
+    manual={
+        'JB1':'Straight only - plug in bridge, solder pins on bridge only',
+        'J1':'split only - fit jack',
+        'R20':'DNP - do not bridge',
+        'JP1':'solder bridge - leave open for test, no parts',
+        'JP2':'solder bridge - leave open for test, no parts',
+        'D91':'manual before controller',
+        'J2':'manual before sensor IC' if side=='sensor' else 'manual before controller - fine tip',
+        'U1':'manual after power checks' if side=='sensor' else 'removable - do not solder to main PCB',
+        'EC1':'manual before controller',
+        'EC2':'manual before controller',
+        'J3':'manual - check socket and shim fit',
+    }
     for p in components(side):
         if p.ref.startswith(('TP','H')):continue
-        if p.ref in ('JB1','J1'):skip.append((p.ref,p.value,'manual, Straight only' if p.ref=='JB1' else 'manual, split only, front'));continue
-        if p.ref=='R20':skip.append((p.ref,p.value,'DNP - do not bridge'));continue
-        if p.ref in ['J1','J2','U1','D91'] or not on_back(side,p) or not any(not a[6] and a[0] for a in p.pins):
-            skip.append((p.ref,p.value,'open jumper' if p.ref in ('JP1','JP2') else 'manual'));continue
+        if p.ref in manual:
+            face='back' if on_back(side,p) else 'front'
+            skip.append((p.ref,p.value,face+' - '+manual[p.ref]))
+            continue
+        if not on_back(side,p) or not any(not a[6] and a[0] for a in p.pins):
+            raise ValueError((side,p.ref,'missing manual assembly instruction'))
         part=catalog[p.value]
         if not part['code'] or part['category']=='Unverified' or part['stock']=='0':
-            skip.append((p.ref,p.value,'source separately - verify footprint and rating'));continue
+            skip.append((p.ref,p.value,'back - source separately - verify footprint and rating'));continue
         assert on_back(side,p)
         dx,dy,rot=placement(side,p,part['code'])
         # A rotated footprint is a placement variant of the same supplied part.

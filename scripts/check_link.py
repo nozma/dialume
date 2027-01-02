@@ -50,7 +50,7 @@ for side in (*sides,'sensor'):
         assert pins[side,'J1',pin]==(side,n)
 count=0
 for source,connected,jl,jr,tl,tr in product(range(2),repeat=6):
-    # j: fitted power shunt, t: transmitter enabled (not tripped).
+    # j: closed power solder link, t: transmitter enabled (not tripped).
     graph=defaultdict(set)
     for s,j,t in zip(sides,(jl,jr),(tl,tr)):
         if j:

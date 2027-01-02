@@ -244,7 +244,13 @@ def board(side):
         nets[ref]={num:net for num,net in re.findall(r'^\(pad "([^"]+)" .*?\(net \d+ "([^"]+)"\)',block,re.M)}
         for line in block.splitlines():
             if line.startswith('(pad ') and ' smd ' in line:
-                require(('.Paste"' in line)==(ref not in ('D91','R20','J1','J2')),side,ref,'solder paste mismatch')
+                require(('.Paste"' in line)==(ref not in ('D91','R20','J1','J2','JP1','JP2')),side,ref,'solder paste mismatch')
+        if ref in ('JP1','JP2'):
+            require(f'(gr_text "{ref}" ' in pcb and any(f'(gr_text "{ref}" ' in line and '(layer "B.SilkS")' in line and '(justify mirror)' in line for line in pcb.splitlines()),side,ref,'underside marking')
+            require('exclude_from_pos_files exclude_from_bom' in block and block.count('(pad ')==2,side,ref,'solder jumper')
+            pair=('RAW','VIN') if ref=='JP1' else ('LINK','TEST')
+            require(lands=={str(i+1):(x,0,.95,1.5,'B',pair[i]) for i,x in enumerate((-.6,.6))},side,ref,'bottom open lands')
+            continue
         if ref=='R20':
             require(' dnp exclude_from_pos_files' in block,side,'R20 DNP flag')
             continue
@@ -294,11 +300,19 @@ def inspect(side,active,catalog,pcba):
     manual=rows(pcba/'manual.csv',['Ref','Value','Disposition'])
     manual_map={entry['Ref']:entry for entry in manual}
     require(len(manual_map)==len(manual) and not manual_map.keys()&cpl.keys(),side,'duplicate manual or outsourced placement')
-    board_refs={entry['Reference']:entry['Value'] for entry in rows(ROOT/'hardware'/side/'parts.csv') if not entry['Reference'].startswith(('TP','H'))}
+    parts=rows(ROOT/'hardware'/side/'parts.csv')
+    board_refs={entry['Reference']:entry['Value'] for entry in parts if not entry['Reference'].startswith(('TP','H'))}
+    faces={entry['Reference']:entry['Mount_side'] for entry in parts}
     require(board_refs.keys()==cpl.keys()|manual_map.keys(),side,'parts outside placement + manual lists',sorted(board_refs.keys()^(cpl.keys()|manual_map.keys())))
     for ref,entry in manual_map.items():
         require(board_refs[ref]==entry['Value'],side,ref,'manual value mismatch')
-        if ref=='R20':require('DNP' in entry['Disposition'],side,ref,'R20 must remain unpopulated')
+        face,action=entry['Disposition'].split(' - ',1)
+        require({'front':'F','back':'B'}.get(face)==faces[ref],side,ref,'wrong assembly face')
+        if ref=='R20':require('DNP' in action,side,ref,'R20 must remain unpopulated')
+        if ref in ('JP1','JP2'):require('leave open' in action,side,ref,'open during test')
+        if ref=='J1':require('split only' in action,side,ref)
+        if ref=='JB1':require('Straight only' in action and 'bridge only' in action,side,ref)
+        if ref=='U1' and side!='sensor':require('removable' in action,side,ref)
     omitted=sorted(active.keys()-cpl.keys())
     require(omitted==([] if side=='sensor' else ['D91','J2']),side,'unexpected PCBA omissions',omitted)
     warnings=set()

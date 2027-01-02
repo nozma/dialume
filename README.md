@@ -2,9 +2,13 @@
 
 Dialume は、左右の親指でトラックボールを操作できる有線キーボードです。左側には押し込み式のダイヤルを 2 基、右側には縦型の 1.47 インチタッチ液晶を配置します。名前はダイヤルの **Dial** と画面の光を表す **Lume** に由来します。
 
-**試作設計中。発注・実機通電は保留中です。** 左右いずれかの USB-C 1 本で使います。初期状態は左右の JP1・JP2 を開放し、右 R20 は未実装。標準ファームは画面への給電と通信を停止します。液晶と RGB の併用は[給電試験](docs/power.md)後の評価対象です。
+**試作設計中。発注・実機通電は保留中です。** 左右いずれかの USB-C 1 本で使います。初期状態は左右の裏面はんだジャンパー JP1・JP2 を開放し、右 R20 は未実装。標準ファームは画面への給電と通信を停止します。液晶と RGB の併用は[給電試験](docs/power.md)後の評価対象です。
 
-[3D プレビュー](preview/Dialume-Rev1E2.html) ・ [組立モデル（GLB）](preview/Dialume-Rev1E2.glb) ・ [試作前レビュー](docs/review.md) ・ [発注前・納品後チェックシート](docs/checklist.html)
+[4° 版の 3D プレビュー](preview/Dialume-Rev1E2.html) ・ [組立モデル（GLB）](preview/Dialume-Rev1E2.glb) ・ [試作前レビュー](docs/review.md) ・ [発注前・納品後チェックシート](docs/checklist.html)
+
+[水平 16.9 mm 版の設計と確認事項](variants/flat169/README.md)　[分割型 3D](variants/flat169/split/flat.html) ・ [一体型 3D](variants/flat169/straight/flat.html) ・ [A1 mini 用の接合部 3D](variants/flat169/a1-mini/flat.html)
+
+標準は手前が低い **4°** のケースです。水平版は基板を共用します。上下ケースと球受け試験片は選んだ版で揃えてください。
 
 [試作の判断・材料・費用](docs/plan.md) ・ [部品表](hardware/prototype-bom.csv) ・ [予算表](hardware/prototype-cost.csv) ・ [球受け試験片](docs/closure.md#上下を合わせる球受け試験片)
 
@@ -37,7 +41,7 @@ Dialume は、左右の親指でトラックボールを操作できる有線キ
 | 右の表示器 | [XIAO nRF52840 Plus 搭載 IPS タッチ液晶](https://wiki.seeedstudio.com/getting_started_1.47_inch_touch_display_nrf52840/) を仮採用。縦 172 × 320 px。XIAO は表示・タッチ専用で、右主基板の [J3 丸ピンソケット](docs/display.md#接続と操作) に差し込む。表示基板に 6604P-40G-121、主基板に 6604S-40 を各 6 極はんだ付け |
 | トラックボール | 左 Ø25 mm・右 Ø34 mm。各 3 点ベアリング支持。球頂は机から約 31.3 mm・35.0 mm（足なし） |
 | センサー | 各側 PMW3610DM-SUDU と LM18-LSI。試作では [IC を手はんだ](docs/sensor.md#pmw3610-の手はんだ)。専用子基板 16 × 24 mm、6 極 0.5 mm ピッチ FFC。**J2 の 1 番は 1.8 V 専用** |
-| ケース | 左幅 142 mm・右幅 147.25 mm、前傾 2°。Tadpole マウント。球受けは底ケース、画面の窓枠は右上カバーと一体。液晶は黄銅スペーサー 2 個と中央の別体樹脂座 2 個で右プレートに固定 |
+| ケース | 左幅 142 mm・右幅 147.25 mm、前下がり 4°。Tadpole マウント。球受けは底ケース、画面の窓枠は右上カバーと一体。液晶は黄銅スペーサー 2 個と中央の別体樹脂座 2 個で右プレートに固定 |
 | 左右間 | GP23、RP2040 PIO 半二重。分割は J1、一体型は JB1 を使用。[左右接続の仕様](docs/prototype.md#電気設計) |
 | PC 接続 | 左右どちらかの RP2040 に USB-C を 1 本だけ接続する設計。どちらの給電方向も実機評価待ち |
 
@@ -61,7 +65,7 @@ Dialume は、左右の親指でトラックボールを操作できる有線キ
 
 ## 立体で確認する
 
-[3D プレビュー](preview/Dialume-Rev1E2.html) を WebGL 2 対応ブラウザで開き、「RGB 表」「RGB 裏」で発光位置と実装面を、「俯瞰」で組立状態を確認します。水色は位置表示で、実際の明るさは未確認です。
+[4° 版の 3D プレビュー](preview/Dialume-Rev1E2.html) を WebGL 2 対応ブラウザで開き、「RGB 表」「RGB 裏」で発光位置と実装面を、「俯瞰」で組立状態を確認します。水色は位置表示で、実際の明るさは未確認です。
 
 [視点ごとの操作](docs/views.md) ・ [親指列とトラックボール](docs/thumb.md)
 

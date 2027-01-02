@@ -1,6 +1,7 @@
 from pathlib import Path
 from manifold3d import Mesh
 from mechanics import link_hardware
+from ball_trial import desk
 import numpy as np
 from mechanics import (out,trimesh,M,point,layout,cfg,sensor_cfg,check,disk,optics,
                        test_slot,service,shaft,box,radians,sin,cos,save)
@@ -30,7 +31,7 @@ for j,s in enumerate(('left','right')):
     bx,by=point(layout[s]['trackball'])
     r=cfg['ball_diameter'][s]/2
     zc=sensor_cfg['centre_z'][s]
-    tray=read(s,'tray').translate((0,78,0)).rotate((-2,0,0)).translate((0,-78,-12.8))
+    tray=desk(read(s,'tray'),True)
     plate=read(s,'plate')
     tab_checks(s,plate)
     cover=read(s,'cover')
@@ -50,7 +51,7 @@ for j,s in enumerate(('left','right')):
         # hole spacing and the adjacent case fastener in both housing halves.
         for name,shape in [('tray',tray),('cover',cover)]:
             piece=(shape^box(119,7.75,-25,29,21.5,50)).translate((-104.5,0,0))
-            if name=='tray':piece=piece.rotate((2,0,0))
+            if name=='tray':piece=piece.rotate((cfg['tilt_deg'],0,0))
             save(piece.translate((0,0,-piece.bounding_box()[2])),'left-tab-test-'+name)
     bounds=plate.bounding_box()
     assert abs(bounds[2]-3.5)<1e-5 and abs(bounds[5]-5)<1e-5
@@ -113,11 +114,15 @@ for j,s in enumerate(('left','right')):
         for y in (28,62):
             for name,shape in [('tray',tray),('cover',read(s,'cover'))]:
                 piece=(shape^box(-3,y,-25,13,16,50)).translate((4.6,y,0))
-                if name=='tray':piece=piece.rotate((2,0,0))
+                if name=='tray':piece=piece.rotate((cfg['tilt_deg'],0,0))
                 save(piece.translate((0,0,-piece.bounding_box()[2])),f'mount-{y}-{name}')
     check(tray,disk(bx,by,-22,[5.96,10.76][j],17),'ball aperture')
     for k in [-1,1]:
-        plug=disk(bx,by+k*[10.8,14.65][j],-11.9,2.35,2)
+        # Test continuous floor stock in the desk frame at both former screw positions.
+        y=by+k*[10.8,14.65][j]
+        a=radians(cfg['tilt_deg'])
+        yy=cfg['seat_y']+(y-cfg['seat_y'])/cos(a)
+        plug=desk(disk(bx,yy,.02,2.35,1.18),True)
         check(plug,plug-tray,'former counterbore')
     env,lead=optics(s,r,.25)
     obs=tray+read(s,'cover')+plate+(env+lead).translate((bx,-by,cfg['floor']))

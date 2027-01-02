@@ -19,7 +19,10 @@ def obstacles(s):
         if p.value=='MX-HS-0':
             ins[p.ref]=socket(p,0)+box(x,y,0,14,14,6)
         if p.ref.startswith('H'):ins[p.ref]=link_hardware(x,y)[2]
-        if p.ref.startswith('JP'):ins[p.ref]=box(x,y,-9.6,5.4,2.8,10.6)
+        if p.ref.startswith('JP'):
+            from electronics import JUMPER_SIZE
+            w,d,h=JUMPER_SIZE
+            ins[p.ref]=box(x,y,-1.6-h,w,d,h)
         if p.ref=='J3':ins[p.ref]=merge(parts())
         if p.ref=='J2':ins[p.ref]=box(x,y,-3.9,8.6,8,2.3)
         if p.ref.startswith('EC'):

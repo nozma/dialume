@@ -3,9 +3,10 @@ Dimensions in mm, nominal soldermask top Z0. STL is in installed coordinates.
 Print on the upper face to avoid bridging the lip. Remove any first-layer flare.
 """
 from itertools import product
+from math import sin, cos, radians
 
 from ball_trial import read, desk
-from mechanics import box, disk, save, point, layout, M
+from mechanics import box, disk, save, point, layout, M, cfg
 from electronics import components, edge
 from shapely.geometry import Polygon, box as rect
 
@@ -46,6 +47,18 @@ def check(side):
     tray=desk(read(side,'tray'),True)
     trim=read(side,'trim').translate((tx,-88,-1.2))
     assert abs(trim.bounding_box()[4]+TRIM_Y)<.005,trim.bounding_box()
+    # STL coordinates are in the board frame. Report the heights seen on
+    # the desk, including the actual rolled top edge of the installed trim.
+    a=radians(cfg['tilt_deg'])
+    def height(y,z):
+        return (z-cfg['floor']+cfg['seat_thickness'])*cos(a)+(cfg['seat_y']-y)*sin(a)
+    trim_y=-trim.bounding_box()[1]
+    assert abs(trim_y-88)<.005 and abs(guide.bounding_box()[5]-TOP)<.005
+    heights=(height(Y,plate.bounding_box()[5]),height(Y,guide.bounding_box()[5]),
+             height(trim_y,.4),desk(trim).bounding_box()[5])
+    print(side,'desk mm: front MX, thumb guide, trim bevel vertex, trim top',
+          *(round(v,2) for v in heights))
+    assert 0 < heights[2] < heights[3] < heights[1] < heights[0]
     part=guide+tape
     land=guide.slice(.15)
     assert (tape.slice(.05)-land).area()<1e-4

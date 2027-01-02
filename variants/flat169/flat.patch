@@ -1,0 +1,579 @@
+--- a/hardware/design.json
++++ b/hardware/design.json
+@@ -37,10 +37,10 @@
+     "left": 13.93,
+     "right": 13.93
+   },
+-  "tilt_deg": 4.0,
+-  "seat_y": 73.125,
+-  "seat_thickness": 1.9168726610256996,
+-  "floor": -8.22,
++  "tilt_deg": 0,
++  "seat_y": 78,
++  "seat_thickness": 1.7,
++  "floor": -10.2,
+   "relief": {
+     "left": 15.8,
+     "right": 20.3
+@@ -95,12 +95,12 @@
+     "pcb_distance": 7.4,
+     "package_distance": 9.05,
+     "incline": {
+-      "left": -69.21977334792068,
+-      "right": 72.18473709414289
++      "left": -68,
++      "right": 72
+     },
+     "centre_z": {
+-      "left": 8.618815252073032,
+-      "right": 8.36955130791763
++      "left": 6.81,
++      "right": 6.23
+     },
+     "order": [
+       "1V8",
+@@ -117,8 +117,8 @@
+       "LASERN"
+     ],
+     "yaw": {
+-      "left": 18.49287934211833,
+-      "right": -3.2917272687594163
++      "left": 17,
++      "right": -2
+     },
+     "az": {
+       "left": [
+@@ -146,50 +146,46 @@
+     },
+     "bend_profiles": {
+       "left": [
+-        -0.35316172005868707,
+-        -0.43847503104067975,
+-        3.8494448288759053,
+-        4.701926732642317,
+-        -0.15420729817961806,
+-        -1.3957818474209231,
+-        0.9947271932026913,
+-        8.553416446353,
+-        1.0488735835619662,
+-        -0.18460064583924318,
+-        1.7948321681801869,
+-        3.6838919953493017,
+-        -0.7696374600970031,
+-        -2.3804184518503297,
+-        0.8000604407306755,
+-        1.8939002952411332,
+-        0.002897919041339287,
+-        1.3489859842331235,
+-        1.5059698548450162,
+-        0.35001380205840893,
+-        1.8199471405806706
++        -0.47788041357195976,
++        -0.47235199423764146,
++        1.902819526494771,
++        3.4487995677935,
++        -0.015766984516661198,
++        -1.2023299378322172,
++        1.919417382684723,
++        8.368771995718546,
++        0.9962492598878142,
++        -0.12170968271950208,
++        1.800197431531415,
++        3.4726183302878773,
++        -0.7086121775525953,
++        -2.593112143991829,
++        1.8000000009288768,
++        0.8480122998596046,
++        0.023930438597253887,
++        1.3257905251084923,
++        1.8000000001813448,
++        0.35000000030771006,
++        1.8000000326924446
+       ],
+       "right": [
+-        -0.2930572808037237,
+-        -1.1239382250061696,
+-        1.6715683209385082,
+-        1.9695761489697494,
+-        0.6092876776997892,
+-        0.9771616865015418,
+-        0.9082439465745568,
+-        1.47568289946874,
+-        0.7041826191471969,
+-        -2.4783488962105733,
+-        0.800038123111459,
+-        0.35877901927205547,
+-        -0.22271801045634784,
+-        -2.132399458889332,
+-        0.8009677731606062,
+-        6.921553894738653,
+-        -0.8976650376469782,
+-        2.1535869215227272,
+-        0.9944779622769518,
+-        0.35000017059734956,
+-        7.304799782417348
++        -0.05049023702179553,
++        -1.0867788310437068,
++        3.8412768720085744,
++        6.244938951771986,
++        0.44982101925751167,
++        -1.2074624474919646,
++        1.8648453532700737,
++        0.6932318374586233,
++        0.040086035980922835,
++        -1.6094146716321491,
++        1.801550420637715,
++        8.419812587589302,
++        -0.9235239500504008,
++        1.496568178825899,
++        1.9411973453754565,
++        0.3501253750433889,
++        4.265023221858595
+       ]
+     },
+     "socket_offset": {
+@@ -197,8 +193,8 @@
+       "right": -3
+     },
+     "roll": {
+-      "left": -16.091524014001095,
+-      "right": 4.199258156360941
++      "left": -12,
++      "right": 0
+     },
+     "free_length": {
+       "left": 41.2,
+@@ -209,8 +205,8 @@
+       "insertion_mm": 4.4,
+       "width": 3.6,
+       "allowance": 0.16,
+-      "min_radius": 0.8,
+-      "min_exit_sensor": 1.85,
++      "min_radius": 1.8,
++      "min_exit_sensor": 5.7,
+       "short_exit_sensor": 4.0,
+       "min_exit_main": 3.3,
+       "left_exit_main": 1.8
+--- a/scripts/view.html
++++ b/scripts/view.html
+@@ -1,5 +1,5 @@
+ <!doctype html><html lang="ja"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1">
+-<title>Dialume  /  前下がり 4°</title>
++<title>Dialume  /  水平 16.9 mm</title>
+ <style>
+ *{box-sizing:border-box}body{margin:0;background:#eff3f5;color:#193340;font:14px system-ui,sans-serif;display:flex;height:100dvh;flex-direction:column}header,nav,footer,#layers{display:flex;align-items:center;flex-wrap:wrap;gap:7px}header{padding:15px 4vw;background:white;border-bottom:1px solid #d3e0e5;justify-content:space-between}strong{font-size:24px;letter-spacing:-.8px}small{color:#60747e;margin-left:10px}button,label{border:1px solid #cbd8de;background:white;border-radius:9px;padding:8px 13px;font:inherit;cursor:pointer;color:inherit}button:hover,label:hover{background:#f7fffc}button.on{background:#14685e;color:white;border-color:#14685e}main{flex:1;min-height:120px;position:relative;background:radial-gradient(#dde5e9,#b6c4cd);overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}article{background:white;padding:14px 4vw}#layers{gap:5px}label{padding:5px 8px;font-size:13px;display:flex;align-items:center;gap:5px}input{accent-color:#137365}footer{margin-top:11px;color:#58717c;font-size:12px;justify-content:space-between}aside{position:absolute;bottom:12px;right:14px;display:flex;gap:4px}aside button{font-size:17px}#hint{position:absolute;left:4vw;top:14px;pointer-events:none;background:#eff3f5de;border-radius:7px;padding:5px;color:#48717a;font-size:12px}img{width:100%;height:100%;object-fit:contain;position:absolute;inset:0} @media(max-width:740px){header,article{padding:9px}button,label{font-size:12px;padding:5px 7px}strong{font-size:20px}footer{margin-top:6px}small{font-size:11px}}
+ #shellControls{display:flex;align-items:center;gap:8px;background:#edf6f4;border:1px solid #bddbd4;border-radius:9px;padding:2px 8px 2px 2px;font-size:13px}
+@@ -11,7 +11,7 @@
+ @media(max-width:460px){#shellControls{flex-wrap:wrap;gap:4px;font-size:12px}#shellControls input[type=range]{width:75px}#shellControls button{padding:4px 6px}}
+ #shellControls[hidden]{display:none}
+ </style>
+-<header><div><strong>Dialume</strong><small>分割型　/　前下がり 4°　/　親指中心 12.6 mm　/　外付け脚なし</small></div><nav id="views"></nav></header>
++<header><div><strong>Dialume</strong><small>分割型　/　水平 16.9 mm　/　親指 14.4 mm　/　外付け脚なし</small></div><nav id="views"></nav></header>
+ <main><canvas></canvas><div id="hint">読み込み中…</div><aside><button id="out">−</button><button id="plus">＋</button><button id="reset">全体に戻す</button></aside></main>
+ <article><div id="layers">
+ <div id="shellControls" hidden>
+@@ -224,7 +224,7 @@
+     size=Math.max(62,120*Math.min(1,.94*c.clientHeight/Math.max(c.clientWidth,1)));center=[0,4,4];for(let k in layers)$(k).checked=true
+   }
+   document.querySelectorAll('nav button').forEach((v,j)=>v.classList.toggle('on',i===j));
+-  $('hint').textContent=i>=30?'脚なしの側面。最前列のキー中心で通常プレート 15.1 mm、親指ガイド 12.6 mm。左センサーの上はカバーを局所的に高くしています。ケース透過で基板と球の位置を確認できます。':i===16?'左 SW6 の一部が底面に露出。板間 3.5 mm。外径 8.7 mm の磁気アダプターの想定外形と左 SW6 の間は約 0.32 mm。':i===28?'スイッチ本体を非表示にしています。水色は発光面の位置。明るさと透過は実機で確認します。':i===29?'裏面の白は反転実装 LED、金色の端子は 1 番 VDD。紫はホットスワップソケット。':i===27?'右マイコンの JP14。緑の絶縁フィルムを非表示にすると、USB パッドが見えます。隙間は実測してください。':i>=25?'基板裏。青のボタンが BOOT、黒が RESET。紫は全キー共通のMXソケット。マイコンは基板をケースから取り出して下側へ抜きます。':i===24?'橙はガラスから全厚12.6 mmを見込んだ電池コネクタの仮形状。基板まで1.225 mm、プレートまで1.0 mm。プレートとXIAO本体は非表示。':i===23?'液晶横の 2 点は独立した形状。端子用の長穴と画面下の面は維持。':i===22?'取付穴は片側 6 点、直径 3 mm。各タブの先端は R1.5、標準の付け根は R2.5。':i===21?'基板裏から M2×3 なべねじを締結。右マイコンを挿す前に作業します。':i===19?'プレートを外した表示。A・B の黄銅スペーサーと上側の M2×3 低頭ねじ。':i===20?'右基板とプレートの間は 3.50 mm。黄銅は識別色で表示。':i===17?'主基板と表示基板の間隔は8.80 mm。裏面部品は公開基板データを参照した仮形状。':i===18?'中央に別体の支持座用の穴 2 個、手前に液晶用の貫通穴 2 個。奥は USB、TRRS と TP4 の逃げ。手前に TP5、TP6 の小穴があります。':i===16?'奥側から見た左右の端子。上段がTRRS、下段がUSB。TRRSの抜き差しは両側とも無給電で。':i===15?'左右とも厚さ 1.50 mm の平板。中央の支持座は着脱式。画面の下を面でつなぎ、Tadpole の位置を維持。':i===14?'上は 6604P-40G-121、下は 6604S-40。薄緑の絶縁板は 0.55 mm の例。実際は板間距離から自然に嵌合した高さを引いて決めます。プレートは非表示。':i===13?'液晶をプレートに固定。手前は黄銅柱 3.5 mm、中央は別体の樹脂座。XIAO を非表示にすると支持部が見えます。':i===12?'ガラスは中立で 0.275 mm 突出、周囲は片側 1.00 mm。画面の周囲と右上カバーは一体成形。':i===11?'右側を背面から表示。TRRSは主基板の表面。プラグの想定外径は10 mm以内。':i===10?'右TRRSは基板表・奥向き。「液晶の固定」で支持部を確認できます。表示は仮画像。':wiring?(left?'左 50 mm・両端の補強板は 6 mm 以下を想定':'右 50 mm・センサー側の補強板は 6 mm 以下を想定')+'。橙は異面接点のFFC。曲げ方の一例で、反発力は未評価。灰色は端子・ダイオードの仮形状。':i===7?'金色が熱圧入インサート。表示を外すと止まり穴が見えます。':side?'「下段ベアリング・軸」を外すと一体化した溝が見えます':'左 Ø25 mm　/　右 Ø34 mm';
++  $('hint').textContent=i>=30?'脚なしの側面。プレート上面 16.9 mm、親指ガイド上面 14.4 mm。ケース透過で基板と球の位置を確認できます。':i===16?'左 SW6 の一部が底面に露出。外径 8.7 mm の磁気アダプターには実効 1.5 mm 以上の脚を想定。':i===28?'スイッチ本体を非表示にしています。水色は発光面の位置。明るさと透過は実機で確認します。':i===29?'裏面の白は反転実装 LED、金色の端子は 1 番 VDD。紫はホットスワップソケット。':i===27?'右マイコンの JP14。緑の絶縁フィルムを非表示にすると、USB パッドが見えます。隙間は実測してください。':i>=25?'基板裏。青のボタンが BOOT、黒が RESET。紫は全キー共通のMXソケット。マイコンは基板をケースから取り出して下側へ抜きます。':i===24?'橙はガラスから全厚12.6 mmを見込んだ電池コネクタの仮形状。基板まで1.225 mm、プレートまで1.0 mm。プレートとXIAO本体は非表示。':i===23?'液晶横の 2 点は独立した形状。端子用の長穴と画面下の面は維持。':i===22?'取付穴は片側 6 点、直径 3 mm。各タブの先端は R1.5、標準の付け根は R2.5。':i===21?'基板裏から M2×3 なべねじを締結。右マイコンを挿す前に作業します。':i===19?'プレートを外した表示。A・B の黄銅スペーサーと上側の M2×3 低頭ねじ。':i===20?'右基板とプレートの間は 3.50 mm。黄銅は識別色で表示。':i===17?'主基板と表示基板の間隔は8.80 mm。裏面部品は公開基板データを参照した仮形状。':i===18?'中央に別体の支持座用の穴 2 個、手前に液晶用の貫通穴 2 個。奥は USB、TRRS と TP4 の逃げ。手前に TP5、TP6 の小穴があります。':i===16?'奥側から見た左右の端子。上段がTRRS、下段がUSB。TRRSの抜き差しは両側とも無給電で。':i===15?'左右とも厚さ 1.50 mm の平板。中央の支持座は着脱式。画面の下を面でつなぎ、Tadpole の位置を維持。':i===14?'上は 6604P-40G-121、下は 6604S-40。薄緑の絶縁板は 0.55 mm の例。実際は板間距離から自然に嵌合した高さを引いて決めます。プレートは非表示。':i===13?'液晶をプレートに固定。手前は黄銅柱 3.5 mm、中央は別体の樹脂座。XIAO を非表示にすると支持部が見えます。':i===12?'ガラスは中立で 0.275 mm 突出、周囲は片側 1.00 mm。画面の周囲と右上カバーは一体成形。':i===11?'右側を背面から表示。TRRSは主基板の表面。プラグの想定外径は10 mm以内。':i===10?'右TRRSは基板表・奥向き。「液晶の固定」で支持部を確認できます。表示は仮画像。':wiring?(left?'左 50 mm・SW12とSW13の左位置決め脚は基板上面から3 mm以内':'右 50 mm・SW14は5ピンMX')+'。橙は反対面接点のFFC。灰色は端子・ダイオードの仮形状。':i===7?'金色が熱圧入インサート。表示を外すと止まり穴が見えます。':side?'「下段ベアリング・軸」を外すと一体化した溝が見えます':'左 Ø25 mm　/　右 Ø34 mm';
+   draw()
+ }
+ presets.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>preset(i);$('views').append(b)});
+--- a/scripts/closure.py
++++ b/scripts/closure.py
+@@ -21,7 +21,7 @@
+         pts,e,l=sweep(s,q,7)
+         segments=pts[1:-1]
+         X,Y,Z=(segments+off).reshape(-1,3).T
+-        bed=-8.57+np.clip(np.maximum(X-20.3,43.4+Y),0,1.25)
++        bed=-8.32-np.clip(np.minimum(13.2-X,-Y-45.4),0,1.25)
+         sw=segments[-17:]
+         # Two ribbon edges and the interior of each span near the outlet.
+         # Penalise distance from the socket bottom and the near vertical edge.
+@@ -38,13 +38,12 @@
+         dist=np.hypot(np.maximum(0.,np.abs(xx-23.67)-tol),np.maximum(0.,np.abs(yy+47)-tol))
+         peg13=np.maximum(0,np.minimum(1.52-dist,zz+4.25))
+         # Curve down before reaching the PCB edge at Y=51.6.
+-        margin=np.maximum(0,np.minimum(yy+52.08,zz+2.18))
++        margin=np.maximum(0,np.minimum(yy+52.14,zz+2.27))
+         # Keep the second arc below the outer corner of the SW12 socket.
+         u,v,w=(segments[8:24]-pos).reshape(-1,3).T
+         blade=np.maximum(0,np.minimum.reduce((17.92-u,-46.35-v,51.0+v,w+4.47)))
+-        step=np.maximum(0,np.minimum.reduce((xx-25.90,yy+56.55,zz+2.2)))
+-        return np.r_[step*2.0,blade*.4,margin*1.4,peg13*.45,e[:3]-pos,e[3:]*6,l-length,np.maximum(0,Z-(-4.4+pos[2]))[25:60]*.35,
+-                     np.minimum(0,Z-bed)*.48,corner*.10,(q-ref)*scales*.009,
++        return np.r_[blade*.3,margin*1.4,peg13*.45,e[:3]-pos,e[3:]*6,l-length,np.maximum(0,Z-(-4.4+pos[2]))[25:60]*.35,
++                     np.minimum(0,Z-bed)*.12,corner*.10,(q-ref)*scales*.009,
+                      min(0.,q[-4]-1.35)*.40,q[-5]*.25,(q[-1]-lo[-1])*.022,(q[-3]-1.8)*.014]
+     a=least_squares(obj,np.clip(a,lo,hi),bounds=(lo,hi),max_nfev=135 if strong else 42).x
+     ref2=a.copy()
+@@ -60,15 +59,16 @@
+ def cases(side,cfg,offset=(0.,0.,0.),length_delta=0.):
+     # Rigid displacement of the sensor-side connector in CAD coordinates.
+     offset=np.asarray(offset)
++    initial=np.array(cfg['sensor']['bend_profiles'][side])
+     if side=='left':
+         # The left ribbon runs below the socket and its contacts. Keep the
+         # neutral cable in sync with the in-place model; solve the other poses.
+         # Start from the same seed even when the nominal CSV/JSON profile
+         # is rounded. Probe the resulting path against the actual solids.
+         seed=np.array([-0.651605853, -1.121534208, 1.835067335, 5.961884255, 0.891498797, -1.119314758, 1.800150374, 5.14409834, -0.793341132, -2.815113339, 1.800051425, 0.350090379, 4.5219e-05, 1.000490244, 2.029276882, 0.532184093, 3.3])
+-        seed=np.r_[[-.35,-.84,1.2,2.1],seed]
++        seed=np.r_[[-.14,-.65,2.3,3.6],seed]
+         start=left_bends(seed,(0,0,0),offset,length_delta,cfg,True)
+-
++        if not (length_delta or offset.any()):assert np.max(abs(start-initial))<.0001
+         a=start
+         for index,shift in enumerate(poses()):
+             if index:a=left_bends(a if index<LIFT_POSITIONS else start,shift,offset,length_delta,cfg)
+@@ -76,52 +76,39 @@
+         return
+     length=cfg['sensor']['free_length'][side]+length_delta
+     rule=cfg['sensor']['ribbon']
+-    lo=np.r_[np.tile([-1.10,-3.14,rule['min_radius'],.35],5),main_exit_limit(side,rule)]
++    lo=np.r_[np.tile([-1.10,-3.14,rule['min_radius'],.35],4),main_exit_limit(side,rule)]
+     lo[3]=exit_limit(side,rule,length_delta)
+-    lo[5]=.40
+-    hi=np.r_[np.tile([1.10,3.14,9.,19.],5),16]
+-    scales=np.r_[np.tile([2.,1.,.30,.20],5),.20]
+-    initial=np.array([-0.30842579215111243, -1.0220909352764285, 1.3716536865522573, 1.8569156792542663, 0.17856354831763493, 1.0172408151506145, 1.3819849470066754, 4.360336431016823, 0.47482137521339574, -2.324128801012792, 1.0000000049751079, 0.3913256785596187, -0.09172972021424099, -1.6612774481371302, 1.00000001110432, 6.730693655814627, -1.0724992205773636, 1.6971759421775006, 1.0008709072386424, 0.4136092254490587, 6.1165962142116586])
++    hi=np.r_[np.tile([1.10,3.14,9.,19.],4),16]
++    scales=np.r_[np.tile([2.,1.,.30,.20],4),.20]
+     a=initial.copy()
+     # Follow the previous solution during vertical assembly. Start each
+     # suspension position from the same closed profile, never from +10 mm.
+     for index,shift in enumerate(poses()):
+         z=shift[2]
+-        if index>=LIFT_POSITIONS:
+-            a=initial.copy()
+-            # Seed the last fold away from D14 during forward suspension travel.
+-            if z<0 and shift[1]>0 and shift[0]>=0:a[-5]=-.90
+-        ref=a.copy()
+-        baseline=sweep(side,initial,6)[0][1:-1]
+-        prev=sweep(side,ref,6)[0][1:-1]
+-        def obj(q):
+-            pts,e,l=sweep(side,q,6)
+-            sections=pts[1:-1]
+-            X,Y,Z=(sections+offset).reshape(-1,3).T
+-            bed=-7.30 + .08*max(0.,length_delta)
+-            ceil=np.maximum(baseline[:,:,2].ravel()+z,-4.55+z)
+-            # Rounded centre post under SW14. Steer the outside edge
+-            # of the second curve and the adjacent span past its tip.
+-            span=sections[13]+np.linspace(0,1,14)[:,None,None]*(sections[14]-sections[13])
+-            u,v,w=(np.concatenate([sections[:22],span])+offset-shift).reshape(-1,3).T
+-            radius=np.hypot(u-92.875,v+47)
+-            post=np.maximum(0,np.minimum(3.15-radius,w+4.02))
+-            # Bias the first bend with a probe parallel to the outgoing run.
+-            # The full ribbon solids are checked separately.
+-            guide=sections[6]+np.linspace(0,1,13)[:,None,None]*(sections[14]-sections[13])
+-            u,v,w=(np.concatenate([sections[:15],guide])+offset-shift).reshape(-1,3).T
+-            edge=np.maximum(0,np.minimum(v+56.4,w+2.17))
+-            near=np.maximum(0,np.minimum.reduce((u-89.32,v+54.7,-v-49.,w+3.98)))
+-            p=sections[-9:]+offset-shift
+-            u,v,w=(p[:,0,None]+np.linspace(0,1,23)[None,:,None]*(p[:,1,None]-p[:,0,None])).reshape(-1,3).T
+-            diode=np.maximum(0,np.minimum.reduce((98.40-u,v+56.68,-v-53.98,w+3.48)))
+-            return np.r_[diode*.7,near*.65,edge*1.6,post*.30,e[:3]+offset-shift,e[3:]*6,l-length,np.maximum(0,Z-ceil)*.05,np.minimum(0,Z-bed)*.48,(q-ref)*scales*.009,(sections-prev).ravel()*.0018]
+-        a=least_squares(obj,a,bounds=(lo,hi),max_nfev=115).x
+-        def reg(q):
+-            _,e,l=sweep(side,q,5)
+-            return np.r_[e[:3]+offset-shift,e[3:]*5,l-length,.002*scales*(q-ref2)]
+-        ref2=a.copy()
+-        a=least_squares(reg,a,bounds=(lo,hi),max_nfev=70).x
++        if any(shift) or offset.any() or length_delta:
++            if index>=LIFT_POSITIONS:a=initial.copy()
++            ref=a.copy()
++            baseline=sweep(side,initial,6)[0][1:-1]
++            prev=sweep(side,ref,6)[0][1:-1]
++            def obj(q):
++                pts,e,l=sweep(side,q,6)
++                sections=pts[1:-1]
++                X,Y,Z=(sections+offset).reshape(-1,3).T
++                bed=-8.23 + .08*max(0.,length_delta)
++                ceil=np.maximum(baseline[:,:,2].ravel()+z,-4.55+z)
++                # Rounded centre post under SW14. Steer the outside edge
++                # of the second curve and the adjacent span past its tip.
++                span=sections[6]+np.linspace(0,1,14)[:,None,None]*(sections[7]-sections[6])
++                u,v,w=(np.concatenate([sections[:15],span])+offset-shift).reshape(-1,3).T
++                radius=np.hypot(u-92.875,v+47)
++                post=np.maximum(0,np.minimum(3.20-radius,w+4.08))
++                return np.r_[post*.30,e[:3]+offset-shift,e[3:]*6,l-length,np.maximum(0,Z-ceil)*.05,np.minimum(0,Z-bed)*.12,(q-ref)*scales*.009,(sections-prev).ravel()*.0018]
++            a=least_squares(obj,a,bounds=(lo,hi),max_nfev=22).x
++            def reg(q):
++                _,e,l=sweep(side,q,5)
++                return np.r_[e[:3]+offset-shift,e[3:]*5,l-length,.002*scales*(q-ref2)]
++            ref2=a.copy()
++            a=least_squares(reg,a,bounds=(lo,hi),max_nfev=28).x
+         yield shift,a
+
+ def poses():
+--- a/scripts/ffc.py
++++ b/scripts/ffc.py
+@@ -14,8 +14,10 @@
+     return rule['left_exit_main' if side=='left' else 'min_exit_main']
+
+ def exit_limit(side,rule,length_delta):
+-    # Both sensor ends: 6.00 mm stiffener minus 4.40 mm inserted,
+-    # plus 0.25 mm clear before the nearest edge starts to bend.
++    # The left socket shortens the straight near the sensor. A 7.5 mm
++    # stiffener extends 3.1 mm beyond the 4.4 mm insertion.
++    if side=='left':
++        return 3.35
+     return rule['min_exit_sensor']
+
+ def sweep(side,a,steps=24):
+--- a/scripts/mechanics.py
++++ b/scripts/mechanics.py
+@@ -72,8 +72,7 @@
+     from sensor_fit import passives, body as passive
+     devices=[passive(x,y,w,d,z,r) for _,x,y,w,d,z in passives()] if not fit else []
+     axis_z=h["pcb_distance"]+h["ribbon"]["centre_height_mm"]
+-    straight=5.5 if fit or approach else h['ribbon']['min_exit_sensor']
+-    start=body(h["socket_offset"][side],-19.15-straight/2,axis_z-.20,axis_z+.20,4.6,straight)
++    start=body(h["socket_offset"][side],-21.9,axis_z-.20,axis_z+.20,4.6,5.5)
+     def place(v):
+         return v.rotate((0,0,h["roll"][side])).rotate((0,-angle,0)).rotate((0,0,h["yaw"][side])).translate((0,0,h['centre_z'][side]-cfg['floor']))
+     if approach:
+@@ -337,10 +336,10 @@
+     if not straight:tray-=jackcut(jx)
+     tray-=usb_throat(mx)
+     # Open the underside to the USB face. Round the two inner corners.
+-    tray-=M.batch_hull([disk(mx+i*7.45,y,-22,1.45,16) for i in (-1,1) for y in (-2,12.8)])
+-    # Reserve 3.60 mm beneath the controller, with a 1.20 mm floor.
++    tray-=M.batch_hull([disk(mx+i*7.45,y,-22,1.45,15) for i in (-1,1) for y in (-2,12.8)])
++    # Flat case: reserve 3.60 mm beneath the controller, with a 1.20 mm floor.
+     # Check the assembled controller before fitting; allow 0.35 mm travel.
+-    tray-=box(mx,ps['U1'].y,-20,20,36,13.7)^incline(bottom+1.20)
++    tray-=box(mx,ps['U1'].y,-20,20,36,11.5)^incline(bottom+1.20)
+
+
+     tray-=disk(bx,by,-20,6 if side=='left' else 10.8,23)
+@@ -510,14 +509,8 @@
+     check(tape,tape-mask.translate((0,0,-.25)),'adhesive land')
+     emit(mask.translate((-tx,88,1.2)),side+'-trim')
+     if side=='left':
+-        rails-=box(32,71.25,5.8,26,30.6,3.8)
+-        # Local hood around the left sensor. Clear the bearing access slot at the rear.
+-        dome=box(32.05,80.6,9.25,5.2,6.0,.68).minkowski_sum(M.sphere(2.45,36))
+-        rails+=dome^box(32,81,10.42,24,20,5)
+-        inner=box(32.05,80.6,9.25,5.2,6.,.68).minkowski_sum(M.sphere(1.55,36))
+-        rails-=box(32.05,80.6,8.5,7.25,8.8,2.76)
+-        rails+=box(32.05,80.72,9.6,7.25,8.56,1.66)-inner
+-    else:rails-=box(85,73,5.9,13.5,28,3.9)
++        rails-=box(32,71.25,5.8,26,30.6,3.25)
++    else:rails-=box(84,73,5.9,11.5,27,1.6)
+     zc=sensor_cfg['centre_z'][side]
+     t=radians(sensor_cfg['bearing_deg'][side][2])
+     ux=bx-sign*(r+2)*cos(t)
+@@ -688,26 +681,23 @@
+         saddle+=local(box(u,-2.4,-r-10.5,1.25,12,3.1))
+     for u in (-7.2,7.2):
+         saddle+=local(box(u,6.8,-r-11.2,2.5,1.6,5.2))
+-    if side=="left":saddle-=box(bx,by,10.65,80,80,20)
++    if side=="left":saddle-=box(bx,by,8.55,80,80,20)
+     if side=="right":saddle-=box(106,by,-20,29.6,70,45)
+     saddle=saddle^limit
+-    if side=="left":saddle-=box(bx,by,9.36,80,80,12)-box(32.05,80.6,9,6.8,8.0,4)
+-    tray+=(saddle^incline(bottom+1.1))-box(bx,by,8.82,80,80,20) if side=="right" else saddle^incline(bottom+1.1)
++    tray+=(saddle^incline(bottom+1.1))-box(bx,by,6.05,80,80,20) if side=="right" else saddle^incline(bottom+1.1)
+     tray-=envelope+entry
+     # Datum lands, 0.10 mm allowance for insulating adhesive.
+     for u in (-7.22,7.22):
+         land=local(box(u,-2,-r-10.3,1.15,10,2.8))
+         land=land^limit^incline(bottom+1.1)
+-        land-=box(bx,by,10.65 if side=='left' else 8.82,80,80,20)
++        land-=box(bx,by,8.55 if side=='left' else 6.05,80,80,20)
+         if side=='right':land-=box(106,by,-20,29.6,70,45)
+         tray+=land
+     if side=='left':
+         # Shallow internal FFC relief only. Retain a continuous desk-facing skin.
+-        pocket=box(13,51,-9.0,24,18,3).minkowski_sum(M.sphere(.5,20))
+-        check(pocket,pocket-incline(bottom+1.2),'floor below cable relief')
++        pocket=box(12,51,-9.98,20,14,2).minkowski_sum(M.sphere(.5,20))
++        check(pocket,pocket-incline(bottom+1.4),'floor below cable relief')
+         tray-=pocket
+-        tray-=box(35,69.5,-7.60,4,5,1.6)
+-    else:tray-=box(95,52,-8.80,25,23,3.5).minkowski_sum(M.sphere(.5,20))
+     check(tray,hardware,'sensor mounting lands')
+     check(hardware,hardware-incline(bottom+.5),'desk')
+     check(hardware,rails,'cover')
+@@ -899,7 +889,7 @@
+         assert traces==list(poses()) and len(traces)==67
+         # 0.16 mm envelope per face. Check rigid edges separately from
+         # rounded switch locators (see mx_peg_fit.py for the length sweep).
+-        assert min(gaps['floor'],gaps['main board'],gaps['beyond latch'])>=.25,(side,gaps)
++        assert min(gaps['floor'],gaps['main board'],gaps['beyond latch'])>=.30,(side,gaps)
+         assert gaps['switches and diodes']>=.16,(side,gaps)
+         print(side,'closure poses OK',len(traces),'min gaps',gaps,'jumpers',round(jumper_gap,3))
+         assert jumper_gap>.3
+--- a/scripts/usb_access.py
++++ b/scripts/usb_access.py
+@@ -72,11 +72,12 @@
+     print(side,'open projection over board mm2',round(opening.area(),2))
+     cable=box(x,face-19,USB_Z-3,14,38,6)
+     magnet=cylinder(4.35,38)
+-    # Include axial overlap and the complete suspension displacement in the desk frame.
+-    for body in (cable,magnet):
+-        clearance=min(desk(body.translate(t)).bounding_box()[2] for t in poses)
+-        assert clearance>1.2
+-        print(side,'desk clearance, no feet',round(clearance,3))
++    # Shell clearance is separate from desk clearance. For the magnetic
++    # plug require 1.5 mm of parallel support after compression.
++    for body,feet in [(cable,0.),(magnet,1.5)]:
++        clearance=body.bounding_box()[2]+11.9+feet-.35
++        assert clearance>.14
++        print(side,'feet / desktop clearance',feet,round(clearance,3))
+     handle=grip.translate((x,-face,USB_Z))
+     assert abs((handle^cylinder(2.,37)).volume())<1e-6
+     hood=box(x,face-8,USB_Z-3,12,16,6)
+--- a/variants/straight/smooth/body.py
++++ b/variants/straight/smooth/body.py
+@@ -69,11 +69,11 @@
+         tray+=tr.translate((147.8*i,0,0))
+         lid=lid.translate((147.8*i,0,0))
+         cover+=lid
+-    # Continue the original lower edge radius and the inclined desktop plane.
++    # Continue the original lower edge radius and the flat desk plane.
+     # Derive the profile at a station away from openings, filling screw holes first.
+     blank=tray+band(-.2,81,-11,10,7)
+     for y in (3,28,62):
+-        base=desk(box(C,0,0,50,250,65),True)
++        base=box(C,0,0,50,250,65).translate((0,-78,-11.9))
+         blank+=disk(128.6,y,-18,2.78,18)^base
+     section=blank.rotate((0,-90,0)).slice(127.0)
+     # Clip the template below the support faces and above the floor.
+@@ -84,9 +84,6 @@
+             extra-=disk(x,y,-22,1.45,29)+disk(x,y,-22,2.7,14.3)
+     tray+=extra
+     tray-=band(16,23,-10.35,23,23)
+-    # Recess just the two JB1 pin rows. The header ends at Z -7.10.
+-    for x in (left_x,right_x):
+-        tray-=box(x,(ys[0]+ys[-1])/2,-8.15,3.6,12.0,4.)
+     # Replace the rolled outside corners above the centreline, retaining
+     # insert depth, blind holes, and the original flat mating surfaces.
+     cover-=band(-4,90,9.35,14)
+--- a/variants/straight/smooth/preview.py
++++ b/variants/straight/smooth/preview.py
+@@ -31,8 +31,8 @@
+ exec(export)
+ viewer_bytes=Path('smooth.glb').read_bytes()
+ src=(root/'scripts/view.html').read_text()
+-src=src.replace('前下がり 4°','前下がり 4°　/　一体型')
+-src=src[:src.index('<small>')]+'''<small>一体型　/　前下がり 4°　/　開き角 0°　/　全38キー南向きMXソケット　/　中央は4極の接続基板</small>'''+src[src.index('</small>')+8:]
++src=src.replace('水平 16.9 mm','水平 16.9 mm　/　一体型')
++src=src[:src.index('<small>')]+'''<small>一体型　/　水平 16.9 mm　/　開き角 0°　/　全38キー南向きMXソケット　/　中央は4極の接続基板</small>'''+src[src.index('</small>')+8:]
+ src=src.replace("const layers={","const layers={Rigid:'接続基板 1枚',")
+ src=src[:src.index('const presets=')]+"""
+ const presets=['俯瞰','上面','手前','背面','底面','接続基板 1枚','接続部とマイコン','溝と支持部','中央のつなぎ目','上カバー','底ケース','右側面'];
+--- a/variants/straight/smooth/visual.py
++++ b/variants/straight/smooth/visual.py
+@@ -12,11 +12,7 @@
+     sign=(-1,1)[i]
+     return tm.transformations.translation_matrix((sign*g/2,0,0)) @ tm.transformations.rotation_matrix(radians(sign*a),(0,0,1)) @ tm.transformations.translation_matrix(((-133,14.25)[i],-2.8,0))
+ def deskpose():
+-    cfg=electronics.cfg
+-    y=cfg['seat_y']
+-    return (tm.transformations.translation_matrix((0,-y,0)) @
+-            tm.transformations.rotation_matrix(radians(cfg['tilt_deg']),(1,0,0)) @
+-            tm.transformations.translation_matrix((0,y,cfg['seat_thickness']-cfg['floor'])))
++    return tm.transformations.translation_matrix((0,-78,0)) @ tm.transformations.rotation_matrix(radians(0),(1,0,0)) @ tm.transformations.translation_matrix((0,78,11.9))
+ def point3(i,a,x,y,z):
+     return (pose(i,a)@deskpose()@[x,-y,z,1])[:3]
+ if __name__=='__main__':
+--- a/variants/straight/a1-mini/recheck.py
++++ b/variants/straight/a1-mini/recheck.py
+@@ -4,7 +4,6 @@
+ import trimesh as tm
+ from manifold3d import Manifold as M,Mesh
+ from itertools import product
+-from ball_trial import desk, cfg
+ base=Path(__file__).resolve().parent
+ smooth=base.parent/'smooth'
+ def read(p):
+@@ -13,12 +12,12 @@
+     return M(Mesh(t.vertices.astype('f'),t.faces.astype('uint32')))
+ c=133.275
+ for n,height,ys,key_z in [
+-        ('tray',0,(10.5,44,75),6.5),
++        ('tray',0,(10.5,44,75),8),
+         ('cover',5,(19.5,51,70),8)]:
+     p=smooth/('smooth-'+n+'.stl')
+     old=read(p)
+     if n=='cover':
+-        old=desk(old,True)
++        old=old.translate((0,78,0)).translate((0,-78,-11.9))
+     pieces=[]
+     for i,ref in enumerate(['L','R']):
+         part=read(base/'STL'/(n+'-'+ref+'.stl'))
+@@ -39,10 +38,7 @@
+     print('voids',len(cavities),[round(q.volume(),3) for q in cavities])
+     assert len(cavities)==3
+     for y in ys:
+-        ty=-y
+-        if n=='tray':
+-            angle=np.deg2rad(cfg['tilt_deg'])
+-            ty=((-y+cfg['seat_y'])-key_z*np.sin(angle))/np.cos(angle)-cfg['seat_y']
++        ty=-y if n=='cover' else -y
+         pin=read(base/'STL/single'/(n+'-key.stl'))
+         pin=pin.translate((c,ty,key_z-pin.bounding_box()[5]/2))
+         for j,part in enumerate(pieces):
+--- a/variants/straight/a1-mini/split.py
++++ b/variants/straight/a1-mini/split.py
+@@ -6,7 +6,7 @@
+ import numpy as np
+ import trimesh as tm
+ from manifold3d import Manifold as M, CrossSection as CS, Mesh
+-from body import assembly,C,desk,cfg
++from body import assembly,C,desk
+ OUT=Path(__file__).resolve().parent
+ STL=OUT/'STL'
+ positions={'tray':(10.5,44,75),'cover':(19.5,51,70)}
+@@ -30,9 +30,7 @@
+ def anchor(name,y):
+     if name=='cover':return np.array([C,-y,8.])
+     # Orient tray sockets horizontally in the print frame.
+-    z=6.5
+-    a=np.deg2rad(cfg['tilt_deg'])
+-    return np.array([C,(cfg['seat_y']-y)/np.cos(a)-cfg['seat_y']-z*np.tan(a),z])
++    return np.array([C,-y,8.])
+ def cut(m):
+     return m.split_by_plane((1,0,0),C)[::-1]
+ def mesh(m):
+@@ -73,12 +71,8 @@
+         assert abs((piece-slot).volume())<1e-6
+         slots+=slot
+         keys.append(piece)
+-    mortised=body-slots
+-    # The input is a float32 STL. Bound Boolean remeshing error separately
+-    # from the split and recheck the six pockets on the exported meshes.
+-    assert abs(mortised.volume()+slots.volume()-body.volume())<.01
+-    left,right=cut(mortised)
+-    assert abs(left.volume()+right.volume()-mortised.volume())<1e-3
++    left,right=cut(body-slots)
++    assert abs(left.volume()+right.volume()+slots.volume()-body.volume())<1e-3
+     assert abs((left^right).volume())<1e-5
+     keys=tuple(keys)
+     for k in keys:
+@@ -86,7 +80,7 @@
+     return left,right,keys
+ def coupon(name):
+     # Same socket and print height relative to the bed as the full case.
+-    z=6.5 if name=='tray' else 3
++    z=8 if name=='tray' else 3
+     w=9 if name=='tray' else 7
+     thick=12 if name=='tray' else 5
+     body=box(0,0,thick/2,w*2,12,thick)-key(name,True).translate((0,0,z))
+--- a/variants/straight/a1-mini/viewer.py
++++ b/variants/straight/a1-mini/viewer.py
+@@ -16,8 +16,8 @@
+ export=textwrap.dedent(code[code.index('        data=[(side,g,palette'):code.index('        s=tm.load(\'work/Dialume.glb')]).replace("Path('work/Dialume.glb').write_bytes(","viewer_bytes=(")
+ exec(export)
+ src=(root/'scripts/view.html').read_text()
+-src=src.replace('前下がり 4°','Straight / A1 mini')
+-src=src[:src.index('<small>')]+'''<small>一体型　/　前下がり 4°　/　A1 mini 分割造形　/　橙色は位置合わせ片</small>'''+src[src.index('</small>')+8:]
++src=src.replace('水平 16.9 mm','水平 16.9 mm / A1 mini')
++src=src[:src.index('<small>')]+'''<small>一体型　/　水平 16.9 mm　/　A1 mini 分割造形　/　橙色は位置合わせ片</small>'''+src[src.index('</small>')+8:]
+ src=src[:src.index('外観確認用')]+'''接合部の検討用　実物の嵌合と接着強度は未確認'''+src[src.index('</span></footer>'):]
+ src=src[:src.index('const layers=')]+"""const layers={Cover:'上カバー',CoverKey:'上カバー用の片',Base:'底ケース',BaseKey:'底ケース用の片'};
+ """+src[src.index('for(let [k,v] of Object.entries(layers)'):]

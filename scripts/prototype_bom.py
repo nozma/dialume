@@ -18,8 +18,8 @@ for i,side in enumerate(sides):
                 assert (side,ref)==('right','R20')
             items[value][i].append(ref)
 
-notes={'1N4148W':'右 D92 を含む','PESD3V3S1BA':'D91 手実装。双方向 SOD323、型番と実装寸法を要確認','OPEN-power':'JP1 2P とシャント、初期開放、左は装着高7 mm以下',
-       'OPEN-signal':'JP2 2P とシャント、初期開放',**{f'MX-HS-{a}':f'HanElectricity C41430893 ソケット、上面図で反時計回り{a}°' for a in (0,90,180)},
+notes={'1N4148W':'右 D92 を含む','PESD3V3S1BA':'D91 手実装。双方向 SOD323、型番と実装寸法を要確認','OPEN-power':'JP1 電源、裏面はんだジャンパ、初期開放、購入不要',
+       'OPEN-signal':'JP2 通信、裏面はんだジャンパ、初期開放、購入不要',**{f'MX-HS-{a}':f'HanElectricity C41430893 ソケット、上面図で反時計回り{a}°' for a in (0,90,180)},
        'FH12-6S-0.5SH':'(55) 下接点。4個とも手実装',
        'DNP-0R-0805':'右 R20 未実装・短絡禁止','PMW3610DM-SUDU':'手はんだ。LM18-LSIとセットの場合はレンズを重複購入しない',
        '10u-0805':'子基板 C4 VCP、X7R ±10%、6.3～16 V、例 GRM21BR71A106KA73L',
@@ -40,7 +40,7 @@ extra=[
 ('接続','TRRS 4極ストレート',1,'極性と抵抗を確認'),('接続','USB-C データケーブル',1,'PC接続は片側のみ。幅14 × 厚さ6 mm以下、つまみ長26 mm推奨'),
 ('操作','Gateron Low Profile 3.0',5,'Grey Heron KS-33BHB10B050NW-G13、低背キャップ'),('操作','MX スイッチ',33,'標準例。5ピン無加工。左SW12・13はFFCの圧迫と端子の浮きがないこと'),('操作','1U キャップ MX',33,''),('操作','1U キャップ GLP3',5,'低背・干渉確認'),
 ('操作','EC12 ノブ',2,'外径15.2 mm以下'),('光学','LM18-LSI',2,'IC とのセットの場合は重複購入不要'),
-('光学','05-06-D-0050-A-4-06-4-G',2,'GCT 6極 0.5 mm 異面 50 mm、左49.5～50.5／右48.5～51.5 mm。両端露出3.5以上、補強4.5～7.5 mm（左主基板側のみ6.0 mm以下の選別が必要）、端末寸法と全線導通を確認'),
+('光学','05-06-D-0050-A-4-06-4-G',2,'GCT 6極 0.5 mm 異面 50 mm、左49.5～50.5／右48.5～51.5 mm。両端露出3.5以上、補強4.5～6.0 mm（右主基板側のみ7.5 mmまで）、端末寸法と全線導通を確認'),
 ('光学','球 25 mm／34 mm','各1','左25／右34'),('光学','DDL-415ZZ',6,''),
 ('光学','軸ピン Ø1.5 × 6 mm',6,''),('光学','絶縁固定材・抜け止めテープ',1,'固定後の総厚0.10 mm基準'),
 ('表示','XIAO IPS nRF52840 Plus',1,'100004242、標準は給電停止'),
@@ -60,7 +60,7 @@ with (hardware/'catalog.csv').open(encoding='utf-8-sig') as source:
 assert not set(catalog)-set(items)
 rows=[]
 for name,(l,r,s) in sorted(items.items()):
-    qty=0 if name.startswith('DNP') else len(l)+len(r)+2*len(s)
+    qty=0 if name.startswith(('DNP','OPEN-')) else len(l)+len(r)+2*len(s)
     note=notes.get(name,'')
     if name in catalog:
         entry=catalog[name]
@@ -70,6 +70,7 @@ for name,(l,r,s) in sorted(items.items()):
     rows.append(['基板部品',name,qty,' '.join(l),' '.join(r),' '.join(s),note])
 qty={r[1]:r[2] for r in rows}
 assert sum(q for k,q in qty.items() if k.startswith('SK6812MINI-EA-'))==38
+assert qty['OPEN-power']==qty['OPEN-signal']==0
 assert qty['DEV-18288']==qty['SN74LVC138APWR']==2
 assert qty['MX-HS-0']==38
 assert [qty[k] for k in ('1N4148W','1N4148W-90','FH12-6S-0.5SH','PMW3610DM-SUDU','DNP-0R-0805')]==[39,2,4,2,0]

@@ -17,14 +17,15 @@ for node in doc['nodes']:
         if c=='F2ECDC':assert acc['count']==36*(20 if side=='left' else 18)
 assert {'RGB','Switches','Guide'}<=groups
 assert all(k+':' in s.split('const layers={')[1].split('};')[0] for k in groups)
-js="const document={querySelectorAll(){return []}},state={},$=k=>state[k]??={},draw=()=>{};let side,yaw,pitch,center,size,dx,dy;\n"
+js="const c={clientHeight:600,clientWidth:960},document={querySelectorAll(){return []}},state={},$=k=>state[k]??={},draw=()=>{};let side,yaw,pitch,center,size,dx,dy;\n"
 js+=s[s.index('const layers='):s.index(';',s.index('const layers='))+1]+'\n'+s[s.index('const presets='):s.index('presets.forEach')]
 js+="""
-for(let i=0;i<30;i++){
+if(presets.length!==32)throw Error('view count');
+for(let i=0;i<presets.length;i++){
   preset(i);
   if(!Number.isFinite(size+yaw+pitch+center[0]))throw Error(i);
-  if(i>=28 && (!state.RGB.checked||side||!state.Electronics.checked||state.Caps.checked||state.Switches.checked))throw Error(i)
+  if(i>=28 && i<=29 && (!state.RGB.checked||side||!state.Electronics.checked||state.Caps.checked||state.Switches.checked))throw Error(i)
 }
-console.log("30 preview presets OK")
+console.log("32 preview presets OK")
 """
 subprocess.run(['node'],input=js,text=True,check=True)

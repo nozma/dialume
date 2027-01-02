@@ -78,6 +78,9 @@ def on_back(side, part):
     return part.value.startswith('MX-HS-') or part.ref in ('U1','JB1','J2','JP1','JP2','FB1') or part.ref.startswith(('U','C','R','D','Q','L'))
 
 
+# Solder envelope of a closed link including fillet allowance, from the mask.
+JUMPER_SIZE = (2.45, 1.8, .8)
+
 def supply_body(ref):
     # Component envelopes (mm), excluding the PCB land extension.
     return {'U4':(3.1,3.1,1.5),'U5':(3.1,3.1,1.5),'U6':(6.65,5.1,1.2),
@@ -142,9 +145,11 @@ def components(side):
     parts=[]
     def add(*args):
         p=Part(*args);parts.append(p);return p
-    def axial(ref,value,x,y,a,b,pitch=7.62):
-        p=add(ref,value,x,y)
-        for i,n in enumerate([a,b]):p.pad(i+1,n,(i-.5)*pitch,0,1.85,drill=1)
+    def jumper(ref,value,a,b):
+        # Bottom copper only. Two 0.95 x 1.50 mm lands, 0.25 mm open gap.
+        p=add(ref,value,*cfg['socket_moves'][side][ref])
+        for i,n in enumerate((a,b)):
+            p.pad(i+1,n,(i-.5)*1.2,0,.95,1.5,0)
     gp={cfg['serial_gp']:'LINK'}
     for key,prefix in [('col_gp','C')]:
         gp.update({pin:prefix+str(i) for i,pin in enumerate(cfg[key])})
@@ -174,8 +179,8 @@ def components(side):
     for i,n,a,b in [('T','DATA',3.825,-3.25),('R1','RX5' if left else 'TX5',-.175,-3.25),('R2','TX5' if left else 'RX5',-3.175,-3.25),('S','GND',4.925,3.25)]:
         p.pad(i,n,-b,a,2.5,1.2,0)
     for a in [-4.775,2.225]:p.hole(0,a,1.5)
-    axial('JP2','OPEN-signal',100 if left else 20,35.5,'LINK','TEST',2.54)
-    axial('JP1','OPEN-power',76 if left else 20,1.55 if left else 44.5,'RAW','VIN',2.54)
+    jumper('JP2','OPEN-signal','LINK','TEST')
+    jumper('JP1','OPEN-power','RAW','VIN')
     px=100 if left else 10
     ty=21 if left else 44.5
     ry=30.6 if left else 40.7
@@ -353,6 +358,7 @@ def generate(side,parts,folder):
     if side!='sensor':
         from ea_fanout import fanout as fixed_converter
         fixed_converter(parts,ids,pcb,route)
+    jumper_taps=[]
     for p in parts:
         pads=[];fanout=[]
         if p.ref.startswith('L'):
@@ -364,6 +370,7 @@ def generate(side,parts,folder):
         pcb.append(f'(property "Reference" "{p.ref}" (at 0 0)(layer "F.SilkS") hide (effects(font(size 1 1)(thickness 0.15))))')
         pcb.append(f'(property "Value" "{p.value}" (at 0 0)(layer "F.Fab") hide (effects(font(size 1 1)(thickness 0.15))))')
         if p.ref=='R20':pcb.append('(attr smd dnp exclude_from_pos_files)')
+        if p.ref in ('JP1','JP2'):pcb.append('(attr smd exclude_from_pos_files exclude_from_bom)')
         if p.ref.startswith('H'):pcb.append('(attr board_only exclude_from_pos_files exclude_from_bom)')
         pcb.append(f'(path "/{uid(side,"sch"+p.ref)}")')
         for num,n,x,y,w,h,d,label in p.pins:
@@ -415,6 +422,13 @@ def generate(side,parts,folder):
                         route.append(f'{ids[n]} {ex} {ey} 0.2 0.2 1')
                         fanout.append(f'(segment(start {25+p.x+x} {25+p.y+2.45})(end {25+ex} {25+ey})(width 0.2)(layer "B.Cu")(net {ids[n]}))')
                     if num=='1':route.append(f'-1 {p.x+(-.3 if side=="left" else 0)} {p.y+2.4} 4 2.8 1')
+            elif p.ref in ('JP1','JP2'):
+                # Reserve both layers around the escape so that the main power
+                # trunks stay put. Only add a via when a trace arrives on F.Cu.
+                sign=-1 if num=='1' else 1
+                tap=p.x+sign*1.27
+                route.append(f'{ids[n]} {tap} {p.y} 1.85 1.85 2')
+                jumper_taps.append((ids[n],round(tap*5),round(p.y*5),sign,p.x+x,p.y))
             else:
                 route.append(f'{ids.get(n,-1)} {x+p.x} {y+p.y} {w} {h} {2 if d else int(back)}')
             kind='smd rect' if not d else 'thru_hole circle' if num else 'np_thru_hole circle'
@@ -424,7 +438,7 @@ def generate(side,parts,folder):
                 kind='np_thru_hole oval'
                 drill=f'(drill oval {w} {h})'
             layers='"*.Cu" "*.Mask"' if d else '"F.Cu" "F.Paste" "F.Mask"'
-            if p.ref in ('J1','J2','R20','D91'):
+            if p.ref in ('J1','J2','R20','D91','JP1','JP2'):
                 layers=layers.replace(' "F.Paste"','')
             if back:layers=layers.replace('F.', 'B.')
             net=f'(net {ids[n]} "{n}")' if n else ''
@@ -436,6 +450,7 @@ def generate(side,parts,folder):
             if back:land=land.replace('B.','F.').replace(f'(at {x} {y})',f'(at {x} {-y})')
             pads.append(land)
         if p.ref=='R20':pads.insert(0,'(attr smd dnp exclude_from_pos_files)')
+        if p.ref in ('JP1','JP2'):pads.insert(0,'(attr smd exclude_from_pos_files exclude_from_bom)')
         (lib/(p.value+'.kicad_mod')).write_text(f'(footprint "{p.value}" (version 20240108)(generator "dialume")(layer "F.Cu")'+chr(10)+chr(10).join(pads)+')'+chr(10))
         pcb.append(')')
         pcb.extend(fanout)
@@ -508,9 +523,11 @@ def generate(side,parts,folder):
         elif p.ref=='R21':txt(p.ref,4.8,15.59)
         elif p.ref in ('C20','C21'):txt(p.ref,p.x+1.8,p.y+1.48)
         elif p.ref in ('C1','C2'):txt(p.ref,p.x,p.y+1.6)
-        elif p.ref=='JP2' and side=='left':txt('JP2',p.x,p.y+2.0)
-        elif p.ref=='JP1' and side=='left':txt('JP1',p.x,p.y+2.0)
-        elif p.ref.startswith(('R','JP','C')):txt(p.ref,p.x,p.y-1.75)
+        elif p.ref in ('JP1','JP2'):
+            # Identify the two links while looking at the actual solder side.
+            yy=25+p.y+(1.65 if side=='left' and p.ref=='JP1' else -1.65)
+            pcb.append(f'(gr_text "{p.ref}" (at {25+p.x} {yy}) (layer "B.SilkS") (effects(font(size 1 1)(thickness .15))(justify mirror)))')
+        elif p.ref.startswith(('R','C')):txt(p.ref,p.x,p.y-1.75)
         elif side=='left' and p.ref=='SW12':txt(p.ref,2.5,57)
         elif p.ref.startswith('SW'):txt(p.ref,p.x,p.y+3.8)
     if side=='sensor':
@@ -545,6 +562,17 @@ def generate(side,parts,folder):
         if z==2:
             for layer in (0,1):nodes[i,layer].add((x,y))
         else:nodes[i,z].update(((x,y),(u,v)))
+    for i,tx,ty,sign,px,py in jumper_taps:
+        front=(tx,ty) in nodes[i,0]
+        assert front or (tx,ty) in nodes[i,1]
+        ax,ay=25+tx/5,25+ty/5
+        if front:
+            # Offset the tented via away from the exposed solder land.
+            vx=round(ax+sign*.2,4)
+            pcb.append(f'(via(at {vx} {ay})(size 0.6)(drill 0.30)(layers "F.Cu" "B.Cu")(net {i}))')
+            for layer in 'FB':
+                pcb.append(f'(segment(start {ax} {ay})(end {vx} {ay})(width 0.3)(layer "{layer}.Cu")(net {i}))')
+        pcb.append(f'(segment(start {ax} {ay})(end {25+px:.4f} {25+py:.4f})(width 0.3)(layer "B.Cu")(net {i}))')
     # J3 enters from F.Cu. Add a via only if the router actually used B.Cu.
     for i,ey in j3_escape:
         if (11,round(ey*5)) in nodes[i,1]:

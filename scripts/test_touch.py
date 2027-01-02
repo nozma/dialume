@@ -64,7 +64,7 @@ extern "C" {
     int actual(void);
 }
 static bool finger;
-static int finger_y = 156;
+static int finger_x = 86, finger_y = 156;
 static const char *label;
 enum {TFT_BLACK,TFT_WHITE,TFT_CYAN,TFT_DARKGREY,TFT_ORANGE,MC_DATUM,D7,D11,D12,D18,Wire,OUTPUT,LOW};
 struct {
@@ -88,7 +88,7 @@ struct Seeed_GFX {
     Seeed_GFX& panel(){return *this;}
     Seeed_GFX& driver(){return *this;}
     int bus(){return 0;}
-    bool getTouch(int32_t *x,int32_t *y){*x=86;*y=finger_y;return finger;}
+    bool getTouch(int32_t *x,int32_t *y){*x=finger_x;*y=finger_y;return finger;}
     void fillScreen(int){}
     void setTextDatum(int){}
     void setTextColor(int,int){}
@@ -130,7 +130,7 @@ int main(){
     touch(260,false); // Already pressed at link-up, must not count as a tap.
     poll(300);
     assert(online && !strcmp(label,"POINTER") && actual()==3);
-    touch(310,true); touch(375,false);
+    touch(310,true); finger_x=98; touch(340,true,144); finger_x=86; touch(375,false);
     poll(400); // millis wrapped, control applied but not confirmed yet
     assert(actual()==11 && !strcmp(label,"POINTER"));
     poll(500);
@@ -161,6 +161,16 @@ int main(){
     for(unsigned t=3600;t<=11000;t+=100) {
         poll(t); assert(online && applied==actual()); // sequence wraps
     }
+    // Check each cancelled drag separately through the real control channel.
+    touch(11010,true); touch(11035,true,225); touch(11055,true); touch(11080,false);
+    poll(11100); poll(11200);
+    assert(online && applied==3 && actual()==3 && !strcmp(label,"POINTER"));
+    touch(11210,true); finger_x=150; touch(11235,true); finger_x=86;
+    touch(11255,true); touch(11280,false);
+    poll(11300); poll(11400);
+    assert(online && applied==3 && actual()==3 && !strcmp(label,"POINTER"));
+    touch(11410,true); touch(11480,false); poll(11500); poll(11600);
+    assert(online && applied==11 && actual()==11 && !strcmp(label,"SCROLL"));
 }
 ''')
     subprocess.run(['cc','-std=c11','-DDIALUME_RIGHT_BENCH','-I',d,'-I',fw/'dialume',
@@ -168,4 +178,4 @@ int main(){
     subprocess.run(['c++','-std=c++11','-I',d,'-I',fw/'touch',d/'display.cpp',
                     d/'host.o','-o',d/'run'],check=True)
     subprocess.run([d/'run'],check=True, cwd=d)
-    print("Display/QMK round trips, held touch, one-way faults, recovery, duplicates and wraps OK")
+    print("Display/QMK round trips, held touch, cancelled drags, one-way faults, recovery, duplicates and wraps OK")

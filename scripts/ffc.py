@@ -14,10 +14,8 @@ def main_exit_limit(side,rule):
     return rule['left_exit_main' if side=='left' else 'min_exit_main']
 
 def exit_limit(side,rule,length_delta):
-    # The left socket shortens the straight near the sensor. A 7.5 mm
-    # stiffener extends 3.1 mm beyond the 4.4 mm insertion.
-    if side=='left':
-        return rule['short_exit_sensor'] if length_delta<0 else 4.8
+    # Both sensor ends: 6.00 mm stiffener minus 4.40 mm inserted,
+    # plus 0.25 mm clear before the nearest edge starts to bend.
     return rule['min_exit_sensor']
 
 def sweep(side,a,steps=24):

@@ -6,7 +6,7 @@ import hashlib
 import numpy as np
 import trimesh as tm
 from manifold3d import Manifold as M, CrossSection as CS, Mesh
-from body import assembly,C,desk
+from body import assembly,C,desk,cfg
 OUT=Path(__file__).resolve().parent
 STL=OUT/'STL'
 positions={'tray':(10.5,44,75),'cover':(19.5,51,70)}
@@ -30,7 +30,9 @@ def key(name,pocket=False,shrink=0):
 def anchor(name,y):
     if name=='cover':return np.array([C,-y,8.])
     # Orient tray sockets horizontally in the print frame.
-    return np.array([C,-y-(8.-0)*np.tan(np.deg2rad(2)),8.])
+    z=6.5
+    a=np.deg2rad(cfg['tilt_deg'])
+    return np.array([C,(cfg['seat_y']-y)/np.cos(a)-cfg['seat_y']-z*np.tan(a),z])
 def cut(m):
     return m.split_by_plane((1,0,0),C)[::-1]
 def mesh(m):
@@ -71,8 +73,12 @@ def pair(name,whole):
         assert abs((piece-slot).volume())<1e-6
         slots+=slot
         keys.append(piece)
-    left,right=cut(body-slots)
-    assert abs(left.volume()+right.volume()+slots.volume()-body.volume())<1e-3
+    mortised=body-slots
+    # The input is a float32 STL. Bound Boolean remeshing error separately
+    # from the split and recheck the six pockets on the exported meshes.
+    assert abs(mortised.volume()+slots.volume()-body.volume())<.01
+    left,right=cut(mortised)
+    assert abs(left.volume()+right.volume()-mortised.volume())<1e-3
     assert abs((left^right).volume())<1e-5
     keys=tuple(keys)
     for k in keys:
@@ -80,7 +86,7 @@ def pair(name,whole):
     return left,right,keys
 def coupon(name):
     # Same socket and print height relative to the bed as the full case.
-    z=8 if name=='tray' else 3
+    z=6.5 if name=='tray' else 3
     w=9 if name=='tray' else 7
     thick=12 if name=='tray' else 5
     body=box(0,0,thick/2,w*2,12,thick)-key(name,True).translate((0,0,z))

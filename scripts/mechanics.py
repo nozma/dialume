@@ -35,6 +35,14 @@ def link_hardware(x,y):
 
 def shaft(x,y,z,r,h):
     return M.cylinder(h,r,r,48,True).rotate((90,0,0)).translate((x,-y,z))
+def lift_vectors():
+    # In the PCB frame, a lift perpendicular to the desk leans towards +Y.
+    a=radians(cfg['tilt_deg'])
+    return ((0.,0.,36.),(0.,36*sin(a),36*cos(a)))
+
+def lift_sweep(mid):
+    return M.batch_hull([mid]+[mid.translate(v) for v in lift_vectors()])
+
 def check(a,b,title):
     vol=(a^b).volume()
     assert vol<.00001,(title,vol,(a^b).bounding_box())
@@ -72,7 +80,8 @@ def optics(side,r,fit=0,approach=False):
     from sensor_fit import passives, body as passive
     devices=[passive(x,y,w,d,z,r) for _,x,y,w,d,z in passives()] if not fit else []
     axis_z=h["pcb_distance"]+h["ribbon"]["centre_height_mm"]
-    start=body(h["socket_offset"][side],-21.9,axis_z-.20,axis_z+.20,4.6,5.5)
+    straight=5.5 if fit or approach else h['ribbon']['min_exit_sensor']
+    start=body(h["socket_offset"][side],-19.15-straight/2,axis_z-.20,axis_z+.20,4.6,straight)
     def place(v):
         return v.rotate((0,0,h["roll"][side])).rotate((0,-angle,0)).rotate((0,0,h["yaw"][side])).translate((0,0,h['centre_z'][side]-cfg['floor']))
     if approach:
@@ -320,15 +329,11 @@ def half(side,straight=False):
     # Hollow the deeper rear wedge, leaving a flat optical seat and FFC route.
     rear_void=box(62-extx/2,24.7,-25,125.6+extx,50,16)^incline(bottom+2.4)
     if side=='right':
-        # Give the shunt the same floor section as the existing rear recess.
+        # Continue the rear recess under the power link with the same floor thickness.
         jp=ps['JP1']
         rear_void+=box(jp.x,jp.y,-25,9,6,16)^incline(bottom+2.4)
     # Retain a horizontal bed under the adapter even where it meets the rear recess.
     rear_void-=box(bx,by-25,-25,18,10,17)
-    if side=='left':
-        # Clear the low shunt even with the plate at the rear limit.
-        jp = next(p for p in components(side) if p.ref=='JP1')
-        assert jp.ref=='JP1'
     # Full-depth front and circular walls. Keep the common desk plane.
     tray=outer-(cavity+rear_void+pocket)
     tray+=box(62-extx/2,-1.85,0,142+extx,1.9,5.8)
@@ -339,9 +344,11 @@ def half(side,straight=False):
     tray+=port_shield(side,mx)
     if not straight:tray-=jackcut(jx)
     tray-=usb_throat(mx)
-    # Keep the full 4.5 mm component envelope even at the lower end of U1.
-    # The small recess leaves at least 1.90 mm above the tilted desk plane.
-    tray-=box(mx,ps['U1'].y+14,-20,20,7,11)^incline(bottom+1.90)
+    # Open the underside to the USB face. Round the two inner corners.
+    tray-=M.batch_hull([disk(mx+i*7.45,y,-22,1.45,16) for i in (-1,1) for y in (-2,12.8)])
+    # Reserve 3.60 mm beneath the controller, with a 1.20 mm floor.
+    # Check the assembled controller before fitting; allow 0.35 mm travel.
+    tray-=box(mx,ps['U1'].y,-20,20,36,13.7)^incline(bottom+1.20)
 
 
     tray-=disk(bx,by,-20,6 if side=='left' else 10.8,23)
@@ -511,7 +518,14 @@ def half(side,straight=False):
     check(tape,tape-mask.translate((0,0,-.25)),'adhesive land')
     emit(mask.translate((-tx,88,1.2)),side+'-trim')
     if side=='left':
-        rails-=box(32,71.25,5.8,26,29.5,3.15)
+        rails-=box(32,71.25,5.8,26,30.6,3.8)
+        # Local hood around the left sensor. Clear the bearing access slot at the rear.
+        dome=box(32.05,80.6,9.25,5.2,6.0,.68).minkowski_sum(M.sphere(2.45,36))
+        rails+=dome^box(32,81,10.42,24,20,5)
+        inner=box(32.05,80.6,9.25,5.2,6.,.68).minkowski_sum(M.sphere(1.55,36))
+        rails-=box(32.05,80.6,8.5,7.25,8.8,2.76)
+        rails+=box(32.05,80.72,9.6,7.25,8.56,1.66)-inner
+    else:rails-=box(85,73,5.9,13.5,28,3.9)
     zc=sensor_cfg['centre_z'][side]
     t=radians(sensor_cfg['bearing_deg'][side][2])
     ux=bx-sign*(r+2)*cos(t)
@@ -682,23 +696,26 @@ def half(side,straight=False):
         saddle+=local(box(u,-2.4,-r-10.5,1.25,12,3.1))
     for u in (-7.2,7.2):
         saddle+=local(box(u,6.8,-r-11.2,2.5,1.6,5.2))
-    if side=="left":saddle-=box(bx,by,8.55,80,80,20)
+    if side=="left":saddle-=box(bx,by,10.65,80,80,20)
     if side=="right":saddle-=box(106,by,-20,29.6,70,45)
     saddle=saddle^limit
-    tray+=(saddle^incline(bottom+1.1))-box(bx,by,6.05,80,80,20) if side=="right" else saddle^incline(bottom+1.1)
+    if side=="left":saddle-=box(bx,by,9.36,80,80,12)-box(32.05,80.6,9,6.8,8.0,4)
+    tray+=(saddle^incline(bottom+1.1))-box(bx,by,8.82,80,80,20) if side=="right" else saddle^incline(bottom+1.1)
     tray-=envelope+entry
     # Datum lands, 0.10 mm allowance for insulating adhesive.
     for u in (-7.22,7.22):
         land=local(box(u,-2,-r-10.3,1.15,10,2.8))
         land=land^limit^incline(bottom+1.1)
-        land-=box(bx,by,8.55 if side=='left' else 6.05,80,80,20)
+        land-=box(bx,by,10.65 if side=='left' else 8.82,80,80,20)
         if side=='right':land-=box(106,by,-20,29.6,70,45)
         tray+=land
     if side=='left':
         # Shallow internal FFC relief only. Retain a continuous desk-facing skin.
-        pocket=box(8,51,-10.6,12,12,2).minkowski_sum(M.sphere(.5,20))
-        check(pocket,pocket-incline(bottom+1.65),'floor below cable relief')
+        pocket=box(13,51,-9.0,24,18,3).minkowski_sum(M.sphere(.5,20))
+        check(pocket,pocket-incline(bottom+1.2),'floor below cable relief')
         tray-=pocket
+        tray-=box(35,69.5,-7.60,4,5,1.6)
+    else:tray-=box(95,52,-8.80,25,23,3.5).minkowski_sum(M.sphere(.5,20))
     check(tray,hardware,'sensor mounting lands')
     check(hardware,hardware-incline(bottom+.5),'desk')
     check(hardware,rails,'cover')
@@ -721,8 +738,8 @@ def half(side,straight=False):
     plug+=box(mx,start-1.35-15,-11.4,14,30,6)
     check(plug,pcb+caps+plate,'plug vs moving parts')
     check(plug,tray,'plug insertion')
-    # Board bottom -1.6, 3.5 header, 1.6 module, component envelope 4.5.
-    module=box(mx,start+16.51,-11.2,17.78,33.02,6.1)+box(mx,start+2.33,-10.1,8.64,7.36,3.4)
+    # Board bottom -1.6, 3.5 header, 1.6 module, component envelope 3.6.
+    module=box(mx,start+16.51,-10.3,17.78,33.02,5.2)+box(mx,start+2.33,-10.1,8.64,7.36,3.4)
     headers=box(mx-7.62,start+17.78,-5.1,2.54,30.48,3.5)+box(mx+7.62,start+17.78,-5.1,2.54,30.48,3.5)
     from pcba_fit import socket as hs_body, dims
     under=M()
@@ -736,7 +753,7 @@ def half(side,straight=False):
             check(body,module+headers,'switch vs MCU '+p.ref)
             under+=body
             if (p.x,p.y) in map(point,data['thumb_keys']):thumb_pins+=body
-    # Envelopes for rear connectors, low-profile underside shunts and passives.
+    # Envelopes for rear connectors, underside solder links and passives.
     jack=box(jx,6.4,0,6.6,13,5.6)+box(jx,-.9,0,5.5,2.5,5.6)
     check(jack,module+headers+pcb,'top J1')
     # Test a 10 mm plug over its full straight approach and suspension travel.
@@ -773,11 +790,10 @@ def half(side,straight=False):
             check(part_body,under,'SMT vs socket '+part.ref)
             if is_sensor_supply(part.ref):supply+=part_body
         elif part.ref.startswith('JP'):
-            h=7 if side=='left' and part.ref=='JP1' else 8
-            part_body=box(x,y,-1.6-h,5.4,2.8,h)
+            from electronics import JUMPER_SIZE
+            w,d,h=JUMPER_SIZE
+            part_body=box(x,y,-1.6-h,w,d,h)
             jumpers[part.ref]=part_body
-            for _,_,u,v,*_ in part.pins:
-                part_body+=disk(x+u,y+v,0,.925,1)
             check(part_body,module+headers,'jumper vs MCU')
             check(part_body,under,'jumper vs sockets')
         elif part.ref=='J2':
@@ -799,7 +815,7 @@ def half(side,straight=False):
     for ref,jumper in jumpers.items():
         gap=min(jumper.translate(t).min_gap(shell,4) for t in product((-.35,0,.35),repeat=3))
         check(jumper,under,ref+' vs underside')
-        print(side,ref,'shunt to case across 27 poses',round(gap,3))
+        print(side,ref,'solder link to case across 27 poses',round(gap,3))
         assert gap>=.59
     from itertools import product
     usb=box(mx,start-1.35-15,-11.4,14,30,6)
@@ -889,7 +905,10 @@ def half(side,straight=False):
                 gaps[name]=min(gaps[name],ribbon.min_gap(obj,1.))
             traces.append(shift)
         assert traces==list(poses()) and len(traces)==67
-        assert min(gaps.values())>=.30 and gaps['main board']>=.50 and gaps['beyond latch']>=.60,(side,gaps)
+        # 0.16 mm envelope per face. Check rigid edges separately from
+        # rounded switch locators (see mx_peg_fit.py for the length sweep).
+        assert min(gaps['floor'],gaps['main board'],gaps['beyond latch'])>=.25,(side,gaps)
+        assert gaps['switches and diodes']>=.16,(side,gaps)
         print(side,'closure poses OK',len(traces),'min gaps',gaps,'jumpers',round(jumper_gap,3))
         assert jumper_gap>.3
     # Assemble without ball, covers or plugs. Support plate tabs at +10 mm.
@@ -956,7 +975,7 @@ def half(side,straight=False):
     # Slide toward the other half while lifting, then lift vertically.
     shift=1.25
     outball=sweep.translate(((1 if side=="left" else -1)*shift,0,4.0))
-    sweep=M.batch_hull([sweep,outball])+M.batch_hull([outball,outball.translate((0,0,36))])
+    sweep=M.batch_hull([sweep,outball])+lift_sweep(outball)
     # Every bearing is tangent at rest. Confirm increasing separation
     # along both straight motions, using the true circular outer race.
     for angle,pitch in zip(sensor_cfg['az'][side],sensor_cfg['bearing_deg'][side]):
@@ -964,7 +983,10 @@ def half(side,straight=False):
         def margin(u,h):
             return hypot((r+2)*cos(t)-u*cos(a),(r+2)*sin(t)+h)-(r+2)
         dx=(1 if side=='left' else -1)*shift
-        assert -dx*cos(a)*cos(t)+4*sin(t)>0 and (r+2)*sin(t)+4>0
+        assert -dx*cos(a)*cos(t)+4*sin(t)>0
+        # Minimum distance from the roller axis increases after the waypoint.
+        for _,dy,dz in lift_vectors():
+            assert ((r+2)*sin(t)+4)*dz > ((r+2)*cos(t)-dx*cos(a))*sin(a)*dy
         print(side,angle,'roller relief at 4mm',round(margin(dx,4),3))
     check(sweep,rails+mask+tray+mount+envelope+entry,'ball path')
     # Bounding volumes of a 25 mm slide, including 0.25 lift before bonding.

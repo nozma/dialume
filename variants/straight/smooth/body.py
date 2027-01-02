@@ -69,11 +69,11 @@ def generated():
         tray+=tr.translate((147.8*i,0,0))
         lid=lid.translate((147.8*i,0,0))
         cover+=lid
-    # Continue the original lower edge radius and the 2 degree desktop plane.
+    # Continue the original lower edge radius and the inclined desktop plane.
     # Derive the profile at a station away from openings, filling screw holes first.
     blank=tray+band(-.2,81,-11,10,7)
     for y in (3,28,62):
-        base=box(C,0,0,50,250,65).rotate((-2,0,0)).translate((0,-78,-12.8))
+        base=desk(box(C,0,0,50,250,65),True)
         blank+=disk(128.6,y,-18,2.78,18)^base
     section=blank.rotate((0,-90,0)).slice(127.0)
     # Clip the template below the support faces and above the floor.
@@ -84,6 +84,9 @@ def generated():
             extra-=disk(x,y,-22,1.45,29)+disk(x,y,-22,2.7,14.3)
     tray+=extra
     tray-=band(16,23,-10.35,23,23)
+    # Recess just the two JB1 pin rows. The header ends at Z -7.10.
+    for x in (left_x,right_x):
+        tray-=box(x,(ys[0]+ys[-1])/2,-8.15,3.6,12.0,4.)
     # Replace the rolled outside corners above the centreline, retaining
     # insert depth, blind holes, and the original flat mating surfaces.
     cover-=band(-4,90,9.35,14)
