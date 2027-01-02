@@ -3,12 +3,17 @@ from math import log1p, hypot
 from itertools import product
 import re
 from electronics import components,root
+from power_tracks import TRACK
 
 def copper(side,net):
     pcb=(root/'hardware'/side/'dialume.kicad_pcb').read_text()
     n,=re.findall(r'\(net (\d+) "'+net+r'"\)',pcb.split('(footprint')[0])
-    pattern=r'\(segment\(start ([^ ]+) ([^)]+)\)\(end ([^ ]+) ([^)]+)\)\(width ([^)]+)\)\(layer "[FB].Cu"\)\(net '+n+r'\)\)'
-    tracks=[tuple(map(float,row)) for row in re.findall(pattern,pcb)]
+    tracks=[]
+    for line in pcb.splitlines():
+        if line.startswith('(segment'):
+            x,y,a,b,w,layer,net_id=TRACK.fullmatch(line).groups()
+            if net_id==n:
+                tracks.append(tuple(map(float,(x,y,a,b,w))))
     assert tracks and all(w>=.15 for *_,w in tracks)
     # Sum all branches of the positive trace, 35 um copper at 20 deg C.
     # Excludes vias, connectors, component resistance and the return path.

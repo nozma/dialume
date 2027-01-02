@@ -12,6 +12,12 @@
 - 2 組なら [PCB は通常各 5 枚から](https://jlcpcb.com/resources/pcb-prototyping)、PCBA は各 2 枚から。単板換算で左 2、右 2、子 4 枚を搭載。子 4 枚を選べなければ 5 枚実装で 13 点増、または同一子基板 2 面 × 2 パネルで比較する。パネルと個片の数量を混同しない。[未実装の残りもリフローされる可能性](https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service)がある。
 - [BOM・CPL 検査](../../scripts/inspect_cpl.py)と [Gerber 検査](../../scripts/check_fab.py)で左裏 139 点、右裏 154 点、子表 13 点の面・座標・パッドとペーストを照合。全品の数量・費用は [調達目安](sourcing.md#2-組分の調達目安)。[LED 開口照合](../../scripts/led_fit_board.py)も実施。機械原点は工場の最終配置で照合する。
 
+### ティアドロップ
+
+[基板生成](../../scripts/electronics.py)で接続のある丸形 PTH とビアに KiCad のティアドロップを設定する。長さは径の 35%（最大 0.45 mm）、幅は径の 85%（最大 1.8 mm）、直線 1 区間まで。同一ネットのベタ接続を優先する。SMD、未接続穴、配線同士の分岐は対象外。
+
+基板を開いたら B キーでゾーンを再計算する。[一括検査](../../scripts/check.sh) では塗り直して DRC と Gerber 出力を行う。KiCad 10.0.9 で銅箔に反映した数は表裏合計で左 661、右 688、子基板 1 枚あたり 73。出力順が異なる場合は領域の形状で比較する。
+
 ### 個片の端距離
 
 [実装規約 §2](https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service) の本体から基板端まで 2.5 mm を、切り欠き・球逃げを含む完成外形に適用した公称値。部品中心・向きと本体矩形から [外形](../../scripts/electronics.py) までの最短距離を計算。端子、位置ずれ、LED 自身の窓や部品穴は含めない。銅箔の端距離と混同しない。

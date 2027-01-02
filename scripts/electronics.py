@@ -304,6 +304,25 @@ def components(side):
         if p.ref in cfg['socket_moves'][side]:p.x,p.y=cfg['socket_moves'][side][p.ref]
     return parts
 
+def apply_teardrops(side, pcb):
+    """Set board-level teardrops without changing the footprint library."""
+    td = ('(teardrops (enabled yes)(allow_two_segments no)(prefer_zone_connections yes)'
+          '(best_length_ratio 0.35)(max_length 0.45)(best_width_ratio 0.85)'
+          '(max_width 1.8)(curve_points 0)(filter_ratio 0.8))')
+    # KiCad derives the fill order from object IDs. Give both sides of each
+    # connection stable IDs so repeated refills use the same corner geometry.
+    for i, line in enumerate(pcb):
+        if line.startswith('(footprint '):
+            footprint = line.split('(uuid "')[1].split('"')[0]
+        elif (line.startswith('(pad ') and ' thru_hole circle' in line
+              and '(net ' in line and '"unconnected-' not in line):
+            key = footprint + '/' + line.split('"')[1]
+            pcb[i] = line.replace('(net ', f'(uuid "{uid(side, key)}")' + td + '(net ', 1)
+        elif line.startswith(('(via(', '(segment(')):
+            options = td if line.startswith('(via(') else ''
+            pcb[i] = line.replace('(net ', f'(uuid "{uid(side, line)}")' + options + '(net ', 1)
+
+
 def generate(side,parts,folder):
     nets=defaultdict(list)
     for p in parts:
@@ -575,6 +594,7 @@ def generate(side,parts,folder):
         setup['board']['design_settings']['rules'].update(min_through_hole_diameter=.25,min_clearance=.15,min_copper_edge_clearance=.3,min_track_width=.15)
         setup['net_settings']['classes'][0].update(clearance=.15,track_width=.15,via_diameter=.5,via_drill=.25)
         pro.write_text(json.dumps(setup,indent=2)+chr(10))
+    apply_teardrops(side, pcb)
     (folder/'dialume.kicad_pcb').write_text('\n'.join(pcb)+'\n')
     with (folder/'parts.csv').open('w') as f:
         w=csv.writer(f,lineterminator='\n');w.writerow(['Reference','Value','X_mm','Y_mm','Pin_Net','Mount_side'])
