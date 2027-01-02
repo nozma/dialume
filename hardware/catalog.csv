@@ -31,9 +31,9 @@ TPS22918DBVR,TPS22918DBVR,C131941,Extended,13691,0.3385,https://jlcpcb.com/partd
 SN74AXC4T245PWR,SN74AXC4T245PWR,C2867798,Extended,21850,0.5439,https://jlcpcb.com/partdetail/TexasInstruments-SN74AXC4T245PWR/C2867798,TI PW TSSOP16 0.65 mm、A 3.3 V、B 1.8 V
 SN74LVC1G08DBVR,SN74LVC1G08DBVR,C7666,Extended,137622,0.0489,https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC1G08DBVR/C7666,TI DBV SOT-23-5、単回路AND
 BSS138P,"BSS138P,215",C75547,Extended,330660,0.0384,https://jlcpcb.com/partdetail/Nexperia-BSS138P215/C75547,Nexperia SOT-23、1 G / 2 S / 3 D
-PESD3V3S1BA,PESD3V3S1BAX,C53348185,Extended,0,,https://jlcpcb.com/partdetail/Nexperia-PESD3V3S1BAX/C53348185,Nexperia SOD323 双方向 3.3 V。D91は手実装、少量調達先を要確認
+PESD3V3L1BA,"PESD3V3L1BA,115",C51450,Extended,18403,0.1746,https://jlcpcb.com/partdetail/Nexperia-PESD3V3L1BA115/C51450,Nexperia SOD323 双方向 3.3 V。D91 は左右裏面 PCBA
 TXU0101DBVR,TXU0101DBVR,C7136368,Extended,3763,0.3981,https://jlcpcb.com/partdetail/TexasInstruments-TXU0101DBVR/C7136368,TI DBV SOT-23-6
-FH12-6S-0.5SH,FH12-6S-0.5SH(55),C202118,Extended,13494,0.4047,https://jlcpcb.com/partdetail/HRS_Hirose-FH12_6S_0_5SH_55/C202118,Hirose 下接点。FFC厚0.3 mm。J2は主基板・子基板とも手実装
+FH12-6S-0.5SH,FH12-6S-0.5SH(55),C202118,Extended,13035,0.4073,https://jlcpcb.com/partdetail/HRS_Hirose-FH12_6S_0_5SH_55/C202118,Hirose 下接点。FFC厚0.3 mm。J2は主基板の裏・子基板の表にPCBA
 MX-HS-0,CPG151101S11-16,C41430893,Extended,164827,,https://jlcpcb.com/partdetail/HanElectricity-CPG151101S1116/C41430893,HanElectricity。凹部を軸穴へ向ける。端子を含む実装範囲と基板縁の余裕を要確認
 SN74LVC138APWR,SN74LVC138APWR,C485077,Extended,7721,,https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC138APWR/C485077,TI TSSOP-16 0.65mm。1番A0、4/5番は負論理、6番は正論理、各出力は負論理
 SN74LVC1T45DBVR,SN74LVC1T45DBVR,C7843,Extended,226182,0.0825,https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC1T45DBVR/C7843,TI SOT-23-6。DIR=VCCAで3→4番。VCCA=3.3V、VCCBはLEDと同電源。参考単価・在庫はJLC分類ページの表示、注文時再確認

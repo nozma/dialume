@@ -25,7 +25,7 @@ def dims(p):
     if p.value.endswith('0603'):return (1.8,1,1)
     if p.ref in ('U3','U8'):return (2.6,2.45,1.25)
     # Semtech C81598 rev. dimensional limits 3.85 x 1.65 x 1.15.
-    if p.ref=='D91':return (2.5,1.5,1.7)
+    if p.ref=='D91':return (2.7,1.5,1.7)
     if p.ref.startswith('D'):return (4.1,1.85,1.55)
     if p.ref in ('U2','Q1','U7','U9','U10','U11'):return (3.8,3.1,1.6)
     if is_sensor_supply(p.ref):return supply_body(p.ref)
@@ -176,34 +176,16 @@ def evaluate(s,full=False):
             driver=disk(x,y,-26.61,2,24)
             print('driver',key,gap(union,driver,key,'driver'))
     # Work on the bare PCBA before seating U1, switches and the bridge.
-    # Include the socket bodies and exclude the diode being soldered.
-    # J2 signal leads exit towards +Y. Approach their exposed toes instead
-    # of the pad centres, which lie partly underneath the housing.
-    fixtures=union+merge(socket(p,0) for p in components(s) if p.ref.startswith('SW'))
+    fixtures=union+oth['J2']+merge(socket(p,0) for p in components(s) if p.ref.startswith('SW'))
     access={}
-    tails=[]
     for p in components(s):
-        if p.ref.startswith(('EC','TP','J3','J1','J2','JP','JB','D91')):
+        if p.ref.startswith(('EC','TP','J3','J1','JP','JB')):
             for num,net,dx,dy,w,d,dr,label in p.pins:
                 if not num:continue
                 top=on_back(s,p) if dr else not on_back(s,p)
-                target=fixtures
-                if p.ref=='D91':
-                    target=fixtures-smd['D91']
-                if p.ref=='J2' and not num.startswith('MP'):
-                    assert not top and abs(dy-1.85)<1e-6 and d>=1.30
-                    tool=disk(p.x+dx,p.y+dy+.50,-4.6,.20,3.)
-                    tails.append(tool)
-                else:
-                    tool=disk(p.x+dx,p.y+dy,0 if top else -20,.5,18.4)
-                access[p.ref+'.'+str(num)]=gap(target,tool,p.ref,num)
+                tool=disk(p.x+dx,p.y+dy,0 if top else -20,.5,18.4)
+                access[p.ref+'.'+str(num)]=gap(fixtures,tool,p.ref,num)
     print('normal tip approach vs PCBA',min(access.values()))
-    assert len(tails)==6
-    tip=merge(tails)
-    plastic=tip.min_gap(oth['J2'],1)
-    nearby=tip.min_gap(fixtures,2)
-    print(s,'J2 tip to housing / PCBA',round(plastic,3),round(nearby,3))
-    assert plastic>=.149 and nearby>=.19,(s,plastic,nearby)
     if s=='right':
         print('C1 vs header',gap(smd['C1'],oth['Header2'],'C1','header'))
     for n in (1,2):
@@ -234,15 +216,10 @@ def evaluate(s,full=False):
         print('FFC',len(gl),min(gl),'insertion',len(gd),min(gd),flush=True)
     return faults
 if __name__=='__main__':
-    # Sensor U1 is installed from the front after the back-side passives.
-    # Verify tool access to all 16 solder joints before mounting the lens.
-    from sensor_fit import passives
-    chip,=[p for p in components('sensor') if p.ref=='U1']
-    assert len(chip.pins)==16
-    tool=merge(disk(chip.x+dx,chip.y+dy,-4.6,.5,3) for _,_,dx,dy,*_ in chip.pins)
-    clearance,near=min((tool.min_gap(box(x+8,y+6,-1.6-h,w,d,h),3),r)
-                 for r,x,y,w,d,h in passives())
-    print('PMW3610 solder tip to passives',round(clearance,3),near)
-    assert clearance>.5
+    # All sensor SMD parts face the IC. Leave the entire solder side clear.
+    child=components('sensor')
+    assert len(child)==14 and all(not on_back('sensor',p) for p in child)
+    chip,=[p for p in child if p.ref=='U1']
+    assert len(chip.pins)==16 and all(pin[6]==.7 for pin in chip.pins)
     faults=[evaluate(side,'--full' in sys.argv) for side in ('left','right')]
     assert not any(faults),faults

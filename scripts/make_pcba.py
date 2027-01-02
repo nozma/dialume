@@ -11,7 +11,12 @@ from collections import defaultdict
 # from the top. Looking at the *component* side reverses the relative turn.
 def placement(side,p,code):
     dx=dy=0
-    if p.value.startswith('MX-HS-'):
+    if p.ref=='J2':
+        # C202118 origin is midway between the contact and anchor rows.
+        # Pin 1 (+1.25,+1.625) on the part face. Front socket points +Y.
+        dy=-.225 if side=='sensor' else .225
+        angle=180 if side=='sensor' else 0
+    elif p.value.startswith('MX-HS-'):
         turn=cfg['socket_rot'][side].get(p.ref,0)
         dx,dy=rotate_xy(-.635,-3.81,turn)
         angle=(-turn)%360
@@ -33,6 +38,7 @@ def placement(side,p,code):
         # Each row is tied to a specific footprint and part number. Do not
         # silently use 0 for a substitute or a newly added polarized part.
         angle={
+            'C51450':0,  # bidirectional SOD323
             'C81598':180,  # Cathode faces right when looking at the underside.
             'C75547':90,
             'C111738':90, 'C2869734':90, 'C2877863':0, 'C131941':0,
@@ -55,8 +61,6 @@ for side in ('left','right','sensor'):
         'R20':'DNP - do not bridge',
         'JP1':'solder bridge - leave open for test, no parts',
         'JP2':'solder bridge - leave open for test, no parts',
-        'D91':'manual before controller',
-        'J2':'manual before sensor IC' if side=='sensor' else 'manual before controller - fine tip',
         'U1':'manual after power checks' if side=='sensor' else 'removable - do not solder to main PCB',
         'EC1':'manual before controller',
         'EC2':'manual before controller',
@@ -68,12 +72,12 @@ for side in ('left','right','sensor'):
             face='back' if on_back(side,p) else 'front'
             skip.append((p.ref,p.value,face+' - '+manual[p.ref]))
             continue
-        if not on_back(side,p) or not any(not a[6] and a[0] for a in p.pins):
+        if on_back(side,p)!=(side!='sensor') or not any(not a[6] and a[0] for a in p.pins):
             raise ValueError((side,p.ref,'missing manual assembly instruction'))
         part=catalog[p.value]
         if not part['code'] or part['category']=='Unverified' or part['stock']=='0':
-            skip.append((p.ref,p.value,'back - source separately - verify footprint and rating'));continue
-        assert on_back(side,p)
+            raise ValueError((side,p.ref,'PCBA part unavailable',p.value))
+        assert on_back(side,p)==(side!='sensor')
         dx,dy,rot=placement(side,p,part['code'])
         # A rotated footprint is a placement variant of the same supplied part.
         code=part['code']
@@ -82,7 +86,7 @@ for side in ('left','right','sensor'):
         spec=(part['mpn'],package,part['category'])
         if packages.setdefault(code,spec)!=spec:raise ValueError((side,code,'inconsistent part metadata'))
         rows[code].append(p.ref)
-        cpl.append((p.ref,f'{25+p.x+dx:.4f}mm',f'{-25-p.y-dy:.4f}mm','Bottom',rot))
+        cpl.append((p.ref,f'{25+p.x+dx:.4f}mm',f'{-25-p.y-dy:.4f}mm','Top' if side=='sensor' else 'Bottom',rot))
     def write(n,h,items):
         with (folder/n).open('w',encoding='utf-8',newline='') as f:
             w=csv.writer(f,lineterminator="\n");w.writerow(h);w.writerows(items)

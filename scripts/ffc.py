@@ -30,7 +30,7 @@ def sweep(side,a,steps=24):
     # Hirose EDC3-150229-11, enlarged a. Nominal 0.55 + half 0.30,
     # excluding solder lift. Closed latch extends 4.40 from PCB pad datum.
     centre=s['ribbon']['centre_height_mm']
-    p=np.array([bx,-by,s['centre_z'][side]])+s["socket_offset"][side]*U+19.15*V-(cfg['ball_diameter'][side]/2+s['pcb_distance']+centre)*np.cross(U,V)
+    p=np.array([bx,-by,s['centre_z'][side]])+s["socket_offset"][side]*U+19.50*V-(cfg['ball_diameter'][side]/2+s['pcb_distance']+centre)*np.cross(U,V)
     w=s['ribbon']['width']/2
     pts=[p+np.array([-w,w])[:,None]*U]
     n=len(a)//4

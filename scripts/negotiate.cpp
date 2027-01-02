@@ -9,7 +9,7 @@
 #include <vector>
 using namespace std;
 #ifdef SENSOR
-constexpr int W=161,H=241;
+constexpr int W=161,H=266;
 #else
 constexpr int W=621,H=421;
 #endif
@@ -49,6 +49,19 @@ int main(int argc,char **argv){
     int id,z;double x,y,w,h;
     while(cin>>id>>x>>y>>w>>h>>z){
         if(z==3)continue;
+#ifdef SENSOR
+        if (z==2 && w==2.2 && h==2.2){
+            int a=at(round(x*5),round(y*5),0);
+            plated[a]=true;
+            if(id>0)pads[id].push_back(a);
+            for(int i=0;i<W;i++)for(int j=0;j<H;j++){
+                double d=hypot(i-x*5,j-y*5);
+                if(d<7.85){mark(block[at(i,j,0)],id);mark(block[at(i,j,1)],id);}
+                if(d<9.6)via[at(i,j,0)]=-1;
+            }
+            continue;
+        }
+#endif
 #ifndef SENSOR
         if(z==2 && ((w==h && w<=4.1 && w>=1.6) || (id<0 && (w==5 || (w==2.32 && h==1.90))))) {
             int p=at(round(x*5),round(y*5),0);
@@ -113,8 +126,8 @@ int main(int argc,char **argv){
 #ifdef SENSOR
     for(int k=0;k<N;k++){
         double d=hypot(max(0,abs(X(k)-80)-43),max(0,Y(k)-171));
-        if(d<4.2)block[k]=block[k+N]=-1;
-        if(d<6.1||X(k)<7||X(k)>153||Y(k)<7||Y(k)>233)via[k]=-1;
+        if((Y(k)>235&&X(k)>109)||d<4.2)block[k]=block[k+N]=-1;
+        if(d<6.1||X(k)<7||X(k)>153||Y(k)<7||Y(k)>258|| (Y(k)>232&&X(k)>107))via[k]=-1;
     }
 #endif
 
@@ -135,6 +148,15 @@ int main(int argc,char **argv){
             use[net].push_back(p);
             int x=X(p),y=Y(p);
             bool hole=p>=2*N;
+            #ifdef SENSOR
+            for(int i=-6;i<=6;i++)for(int j=-6;j<=6;j++){
+                int d=i*i+j*j,b=p%N+i+j*W;
+                if(!hole && d<9)keep[net].push_back(p+i+j*W);
+                if(hole && d<=22){keep[net].push_back(b);keep[net].push_back(b+N);}
+                if(d<=(hole?42:22))keep[net].push_back(b+2*N);
+                if(hole && d<=42)localVia[b]=net+iter*1000;
+            }
+#else
             for(int i=-3;i<=3;i++)for(int j=-3;j<=3;j++){
                 int d=i*i+j*j,b=p%N+i+j*W;
                 if(!hole && d<=2)keep[net].push_back(p+i+j*W);
@@ -142,6 +164,7 @@ int main(int argc,char **argv){
                 if(d<=(hole?15:8))keep[net].push_back(b+2*N);
                 if(hole && d<=15)localVia[b]=net+iter*1000;
             }
+#endif
         };
         auto rest=pads[net]; if(rest.size()<2)continue;
         vector<int> tree{rest[0]}; rest.erase(rest.begin());

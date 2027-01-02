@@ -40,7 +40,7 @@ Dialume は、左右の親指でトラックボールを操作できる有線キ
 | 左のダイヤル | EC12 互換 2 基。基準部品は Bourns PEC12R-4222F-S0024 |
 | 右の表示器 | [XIAO nRF52840 Plus 搭載 IPS タッチ液晶](https://wiki.seeedstudio.com/getting_started_1.47_inch_touch_display_nrf52840/) を仮採用。縦 172 × 320 px。XIAO は表示・タッチ専用で、右主基板の [J3 丸ピンソケット](docs/display.md#接続と操作) に差し込む。表示基板に 6604P-40G-121、主基板に 6604S-40 を各 6 極はんだ付け |
 | トラックボール | 左 Ø25 mm・右 Ø34 mm。各 3 点ベアリング支持。球頂は机から約 31.3 mm・35.0 mm（足なし） |
-| センサー | 各側 PMW3610DM-SUDU と LM18-LSI。試作では [IC を手はんだ](docs/sensor.md#pmw3610-の手はんだ)。専用子基板 16 × 24 mm、6 極 0.5 mm ピッチ FFC。**J2 の 1 番は 1.8 V 専用** |
+| センサー | 各側 PMW3610DM-SUDU と LM18-LSI。試作では [IC を手はんだ](docs/sensor.md#pmw3610-の手はんだ)。専用子基板 17.4 × 28.4 mm、6 極 0.5 mm ピッチ FFC。**J2 の 1 番は 1.8 V 専用** |
 | ケース | 左幅 142 mm・右幅 147.25 mm、前下がり 4°。Tadpole マウント。球受けは底ケース、画面の窓枠は右上カバーと一体。液晶は黄銅スペーサー 2 個と中央の別体樹脂座 2 個で右プレートに固定 |
 | 左右間 | GP23、RP2040 PIO 半二重。分割は J1、一体型は JB1 を使用。[左右接続の仕様](docs/prototype.md#電気設計) |
 | PC 接続 | 左右どちらかの RP2040 に USB-C を 1 本だけ接続する設計。どちらの給電方向も実機評価待ち |
@@ -55,13 +55,13 @@ Dialume は、左右の親指でトラックボールを操作できる有線キ
 | --- | --- | --- |
 | 左主基板 | RGB × 1 | [KiCad](hardware/left/dialume.kicad_pro) ・ [部品表](hardware/left/parts.csv) ・ [原寸図](hardware/left/fit.svg) |
 | 右主基板 | RGB × 1 | [KiCad](hardware/right/dialume.kicad_pro) ・ [部品表](hardware/right/parts.csv) ・ [表裏原寸図](hardware/right/fit.svg) ・ [表示回路の実装図](hardware/right/display.svg) |
-| センサー子基板 | Rev.1D × 2 | [KiCad](hardware/sensor/dialume.kicad_pro) ・ [部品表](hardware/sensor/parts.csv) ・ [原寸図](hardware/sensor/fit.svg) |
+| センサー子基板 | Rev.1F × 2 | [KiCad](hardware/sensor/dialume.kicad_pro) ・ [部品表](hardware/sensor/parts.csv) ・ [原寸図](hardware/sensor/fit.svg) |
 
 - [ケース・プレート・試験片](mechanical/README.md)　平板プレートは厚さ 1.50 mm、Tadpole は片側 6 点。[左 DXF](mechanical/left-plate.dxf) と [右 DXF](mechanical/right-plate.dxf) を用意します。右は主基板とプレートの[補強用黄銅柱](docs/spacers.md) 2 本、表示器の[支持用黄銅柱](docs/display.md#プレートへの固定) 2 本を使います。
 - [Vial-QMK](firmware/dialume/)　左右の RP2040 用です。初回は単体で書き込みます。配列とマクロを左右別々に保存し、更新で保存形式が変わった場合や全消去後に復元します。以後は左右をつないだまま、書き込む側のみに USB を挿し、認識直後に左 Q＋Esc または右 Y＋P を 2 秒長押しします。[操作条件](docs/firmware.md)。[表示用スケッチ](firmware/touch/touch.ino) は XIAO 専用です。
 - [キー配置](layout/dialume.json) ・ [基板と機構の設定](hardware/design.json) ・ [再生成と検査](docs/build.md)
 
-[製造確認用 Gerber・ドリル](manufacturing/gerber/) ・ [裏面 PCBA の BOM・CPL と手実装一覧](manufacturing/pcba/)。発注時の LED 在庫、反転実装と基板端の工場確認、外観承認は未了です。
+[製造確認用 Gerber・ドリル](manufacturing/gerber/) ・ [片面 PCBA の BOM・CPL と手実装一覧](manufacturing/pcba/)。主基板は裏面、センサー基板は表面を指定します。FFC コネクタ J2 は全 4 個、保護ダイオード D91 は左右とも工場実装の指定です。発注時の部品在庫、反転実装と基板端の工場確認、外観承認は未了です。
 
 ## 立体で確認する
 

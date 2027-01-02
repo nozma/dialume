@@ -1,11 +1,11 @@
 # 試作 1 組の少量調達
 
-RGB 左右主基板を各 1 枚、センサー子基板 1D を 2 枚使う。[1 組分の総部品表](../hardware/prototype-bom.csv)は部品を数えるための資料で、工場向け BOM は基板別に分けてある。[予算表](../hardware/prototype-cost.csv)の円価格は掲載時の参考額。販売単位で切り上げ、表示・代表・参考価格のみの小計は約 21,224 円。仮予算や空欄の要見積項目、送料・輸入費用を含まず、総額は未確定。日本向けの海外発送も含む。掲載時の在庫と価格は各販売元で再確認する。
+RGB 左右主基板を各 1 枚、センサー子基板 1F を 2 枚使う。[1 組分の総部品表](../hardware/prototype-bom.csv)は部品を数えるための資料で、工場向け BOM は基板別に分けてある。[予算表](../hardware/prototype-cost.csv)の円価格は掲載時の参考額。販売単位で切り上げ、表示・代表・参考価格のみの小計は約 21,224 円。仮予算や空欄の要見積項目、送料・輸入費用を含まず、総額は未確定。日本向けの海外発送も含む。掲載時の在庫と価格は各販売元で再確認する。
 
 ## 発注前に優先する確認
 
 1. [DEV-18288 の回路とパッド配置](power.md)に対応した主基板を使用する。表示器は給電条件を確認してから試す。初回は JP1・JP2 開放、右 R20 未実装。
-2. PMW3610 と専用レンズを各 2 個、J2 を 4 個、下記の 50 mm FFC を 2 本。PMW3610 は子基板に [1 枚ずつ手はんだ](sensor.md#pmw3610-の手はんだ)する。
+2. PMW3610 と専用レンズを各 2 個、J2 は工場実装で計 4 個、下記の 50 mm FFC を 2 本。PMW3610 は子基板に [1 枚ずつ手はんだ](sensor.md#pmw3610-の手はんだ)する。
 3. GLP3 の軸、キャップの裾、J3 の自然嵌合高さを試験片で確認する。商品のシリーズ名だけでフットプリントの一致を判定しない。
 
 ## マイコン、表示、操作部
@@ -53,7 +53,7 @@ RGB 左右主基板を各 1 枚、センサー子基板 1D を 2 枚使う。[1 
 
 ### 子基板のコンデンサ
 
-[子基板の実装図](../hardware/sensor/fit.svg) 上の番号。必要数は 2 枚分。[裏面 PCBA の部品表](../manufacturing/pcba/sensor/BOM.csv)にある指定候補と、代替時に守る値を照合する。
+[子基板の実装図](../hardware/sensor/fit.svg) 上の番号。必要数は 2 枚分。[表面 PCBA の部品表](../manufacturing/pcba/sensor/BOM.csv)にある指定候補と、代替時に守る値を照合する。
 
 | 位置 | 数量 | 静電容量・定格 | PCBA 候補 |
 |---|---:|---|---|
@@ -73,13 +73,13 @@ C2・C3・C4 は [図 6](https://trackballs.eu/media/Nakabayashi/Digio2/PMW3610D
 
 ## 電源保護部品
 
-U2・U3・U7・U8・U16 は PCBA 候補。以下の小売単価は別途調達する場合の参考で、工場の実装費と重複計上しない。D91 は両側とも手実装。
+U2・U3・U7・U8・U16 は PCBA 候補。以下の小売単価は別途調達する場合の参考で、工場の実装費と重複計上しない。D91 は左右とも PCBA 対象。
 
 | 指定部品・数量 | 販売単位と候補 | 代替時に必要な条件 |
 |---|---|---|
 | 左右 U2、右 U7 | [TPS2553DBVR-1](https://www.digikey.jp/ja/products/detail/texas-instruments/TPS2553DBVR-1/5143331) 1 個 173 円（税抜）×3、在庫表示あり | [TI 仕様](https://www.ti.com/lit/ds/symlink/tps2553.pdf)のラッチ遮断型、EN 極性、DBV 端子順を維持。末尾 -1 がない自動復帰型は不可。設定抵抗は左右 R4 に [82 kΩ](https://jlcpcb.com/partdetail/18528-0805W8F8202T5E/C17840)、右 R22 に 210 kΩ |
 | 左右 U3・U16、右 U8 | [LM66100DCKR](https://www.digikey.jp/ja/products/detail/texas-instruments/LM66100DCKR/10273183) 1 個 59 円（税抜）×5、在庫表示あり | [TI 仕様](https://www.ti.com/lit/ds/symlink/lm66100.pdf)の DCK、CE と出力の配線、逆流の閾値・動作時間を検証。USB 端子の分離は別に必要 |
-| 左右 D91 | [Nexperia PESD3V3S1BA](https://www.nexperia.com/product/PESD3V3S1BA) ×2。[DigiKey のカットテープ品 1727-PESD3V3S1BAXCT-ND](https://www.digikey.com/en/products/detail/nexperia-usa-inc/PESD3V3S1BAX/29290731)を候補とし、日本向けの少量在庫・単価は未確定 | 双方向 SOD323。別メーカーの類似名はパッケージ、動作電圧、容量、クランプ特性を比較して再審査 |
+| 左右 D91 | [Nexperia PESD3V3L1BA,115](https://assets.nexperia.com/documents/data-sheet/PESD3V3L1BA.pdf) ×2、[C51450](https://jlcpcb.com/partdetail/Nexperia-PESD3V3L1BA115/C51450) | 3.3 V、双方向 SOD323、Extended。容量と通信の確認は[電源資料](power.md)を参照 |
 
 主基板のセンサー用 IC は [TLV75518PDBVR](https://www.digikey.jp/en/products/detail/texas-instruments/TLV75518PDBVR/9356529)、[TPS22918DBVR](https://www.digikey.jp/en/products/detail/texas-instruments/TPS22918DBVR/5994601)、[SN74AXC4T245PWR](https://www.digikey.jp/en/products/detail/texas-instruments/SN74AXC4T245PWR/10060449) のうち U4 と U6 は各 2 個、U5 と U13 に共用する TPS22918DBVR は計 4 個。右の表示には [TXU0101DBVR](https://www.digikey.jp/en/products/detail/texas-instruments/TXU0101DBVR/17748414) 2 個と [SN74LVC1G08DBVR](https://www.digikey.jp/en/products/detail/texas-instruments/SN74LVC1G08DBVR/385718) 1 個。販売例につき、カットテープの最小数と型番末尾、実装面、在庫の再照合が必要。
 
@@ -89,16 +89,16 @@ U2・U3・U7・U8・U16 は PCBA 候補。以下の小売単価は別途調達�
 
 | 基板 | 1 枚あたりの実装点数 | 部品種数（Extended） | 手作業・未実装 |
 |---|---:|---:|---|
-| [左](../manufacturing/pcba/left/BOM.csv) | 137 | 37（16） | [一覧](../manufacturing/pcba/left/manual.csv) |
-| [右](../manufacturing/pcba/right/BOM.csv) | 151 | 41（19） | [一覧](../manufacturing/pcba/right/manual.csv) |
-| [子基板](../manufacturing/pcba/sensor/BOM.csv) | 12 | 7（3） | [一覧](../manufacturing/pcba/sensor/manual.csv) |
+| [左](../manufacturing/pcba/left/BOM.csv) | 139 | 39（18） | [一覧](../manufacturing/pcba/left/manual.csv) |
+| [右](../manufacturing/pcba/right/BOM.csv) | 153 | 43（21） | [一覧](../manufacturing/pcba/right/manual.csv) |
+| [子基板](../manufacturing/pcba/sensor/BOM.csv) | 13 | 8（4） | [一覧](../manufacturing/pcba/sensor/manual.csv) |
 
 - U12 は [SN74LVC138APWR C485077](https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC138APWR/C485077)、U14 は [SN74LVC1T45DBVR C7843](https://jlcpcb.com/partdetail/TexasInstruments-SN74LVC1T45DBVR/C7843)。いずれも左右各 1 個。電圧変換 IC の DIR と両電源の向きを確認する。
 - [OPSCO SK6812MINI-EA C5378731](https://jlcpcb.com/partdetail/OPSCOOptoelectronics-SK6812MINIEA/C5378731) は左 20 個・右 18 個。Economic / Standard 対応の Extended 掲載品。[メーカー資料](https://atta.szlcsc.com/upload/public/pdf/source/20260416/06649CDD3352A94368C5FAB79FAACA32.pdf#page=6)と照合し、1 VDD、2 DOUT、3 GND、4 DIN を確認する。EA 末尾を省略しない。
 - [TPS631000DRLR C5219190](https://jlcpcb.com/partdetail/TexasInstruments-TPS631000DRLR/C5219190) と [DFE252012P-1R0M=P2 C882955](https://jlcpcb.com/partdetail/MurataElectronics-DFE252012P_1R0MP2/C882955) は左右に各 1 組。FB1 は電源用 1 µH インダクタ。R36 は [130 kΩ C351684](https://jlcpcb.com/partdetail/RESI-PTFR0603B130KP9/C351684)、R37 は [15 kΩ C478879](https://jlcpcb.com/partdetail/RESI-PTFR0603B15K0P9/C478879) とし、両方とも ±0.1%、±25 ppm/℃ の精密品を使う。
 - C39 は左右各 1 個の [Panasonic 6TPE330MAP C79112](https://jlcpcb.com/partdetail/PANASONIC-6TPE330MAP/C79112)。[メーカー仕様](https://industrial.panasonic.com/ww/products/pt/poscap/models/6TPE330MAP)は有極性、6.3 V、330 µF ±20%、7.3 × 4.3 × 1.8 mm。C35～37 と C8 は同じ [CL21A226MAQNNNE C45783](https://jlcpcb.com/partdetail/C45783) として同じ BOM 行にまとめる。代替品は直流電圧を加えたときの実効容量、実装高さを再確認する。
-- LED、U12、U15、U16、FB1、C39、R36、R37、ソケットは JLCPCB の公開ページで在庫表示を確認。2 組なら LED 76 個、ソケット 68 個に加え工場指定の予備が必要。見積時の在庫、Economic での正式な実装受理、反転 LED と基板端の条件は未確認。
-- 1N4148W は左右合計 41 個。右 D92 は左右判定用。J2 の FH12 は 4 個とも手実装。右 J3 は表面から取り付ける。右 R20 は部品数ゼロで、短絡やはんだブリッジを加えない。
+- J2、D91、LED、U12、U15、U16、FB1、C39、R36、R37、ソケットは JLCPCB の公開ページで在庫表示を確認。2 組なら J2 8 個、D91 4 個、LED 76 個、ソケット 76 個に加え工場指定の予備が必要。見積時の在庫、Economic での正式な実装受理、反転 LED と基板端の条件は未確認。
+- 1N4148W は左右合計 41 個。右 D92 は左右判定用。J2 の [FH12-6S-0.5SH(55) C202118](https://jlcpcb.com/partdetail/HRS_Hirose-FH12_6S_0_5SH_55/C202118) は 4 個とも PCBA。左右の主基板は裏、子基板は表。右 J3 は表面から取り付ける。右 R20 は部品数ゼロで、短絡やはんだブリッジを加えない。
 
 ### 裏面の向き
 

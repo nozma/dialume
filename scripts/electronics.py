@@ -22,15 +22,15 @@ class Part:
 def point(pt):return [round(o+v*cfg['pitch'],4) for o,v in zip(cfg['origin'],pt)]
 def edge(side):
     if side=='sensor':
-        return [(0,0),(3.7,0),(3.7,17.1),(12.3,17.1),(12.3,0),(16,0),(16,24),(0,24),(0,0)]
+        return [(0,0),(3.7,0),(3.7,17.1),(12.3,17.1),(12.3,0),(16,0),(16,24),(11.4,24),(11.4,26.8),(9.8,28.4),(0.2,28.4),(-1.4,26.8),(-1.4,18.7),(0,17.3),(0,0)]
     w,h=cfg['pcb']
     bx,by=point(layout[side]['trackball'])
     r=cfg['relief'][side]
     arc=[(round(bx+r*math.cos(i*math.pi/32),4),round(by-r*math.sin(i*math.pi/32),4)) for i in range(33)]
     if side=='right':
-        return [(0,0),(w,0),(w,h),(92,h),(92,56),(62,56),*arc[16:],(arc[-1][0],h),(0,h),(0,30.15),(-3.15,27),(-3.15,0),(0,0)]
+        return [(0,0),(w,0),(w,h),(92,h),(92,56),(89.5,56),(88.9,55.4),(80,55.4),(79.4,56),(62,56),*arc[16:],(arc[-1][0],h),(0,h),(0,30.15),(-3.15,27),(-3.15,0),(0,0)]
     nx,ny=cfg["left_notch"]
-    return [(0,0),(w,0),(w,h),(arc[0][0],h),*arc[:17],(bx,56),(nx,56),(nx,ny),(19,ny),(19,65.6),(19.7,65.6),(19.7,71.6),(19,71.6),(19,h),(0,h),(0,0)]
+    return [(0,0),(w,0),(w,h),(arc[0][0],h),*arc[:17],(bx,56),(30.6,56),(30,55.4),(nx,55.4),(nx,ny),(19,ny),(19,65.6),(19.7,65.6),(19.7,71.6),(19,71.6),(19,h),(0,h),(0,70),(-1.45,68.55),(-1.45,56.5),(0,55.05),(0,0)]
 
 def sensor_parts():
     parts=[]
@@ -43,29 +43,32 @@ def sensor_parts():
         y=(i if i<8 else 15-i)*1.78-3.18+(.89 if i>=8 else 0)
         p.pad(i+1,n,-5.35 if i<8 else 5.35,round(y,3),1.1,drill=.7,name=n or 'NC')
     s=cfg['sensor']
-    p=add('J2',s['connector'],5,20.75)
+    p=add('J2',s['connector'],5,21.1)
     for i,n in enumerate(s['ffc']):
         p.pad(i+1,n,(i-2.5)*s['pitch'],-1.85,.3,1.3,0,n)
     for i,x in enumerate([-3.15,3.15]):p.pad('MP'+str(i+1),None,x,1.4,1.8,2.2,0)
     for ref,value,x,y,a,b in [
-        ('R1', '51k', 2.4, 18.8, 'RESET', '1V8'),
-        ('C1', '100n', 4.1, 18.8, '1V8', 'GND'),
+        ('R1', '51k', 1.1, 14.4, 'RESET', '1V8'),
+        ('C1', '100n', 0.7, 9.5, '1V8', 'GND'),
         ('C2', '100n', 14.85, 9.94, 'CN', 'CP'),
         ('C3', '10n', 14.85, 16.67, 'VCP', 'GND'),
-        ('C4', '10u', 13.35, 18.9, 'VCP', 'GND'),
-        ('C5', '10n', 8.6, 18.8, 'LASERP', 'GND'),
-        ('C6', '100n', 14.85, 6.77, '1V8', 'GND'),
-        ('C7', '3u3', 5.0, 21.8, '1V8', 'GND'),
-        ('C8', '1u', 6.7, 21.8, '1V8', 'GND'),
-        ('R2', '47k', 10.7, 21.8, '1V8', 'CS'),
-        ('R3', '47k', 12.4, 21.8, '1V8', 'SCLK'),
-        ('R4', '47k', 14.1, 21.8, '1V8', 'SDIO'),
+        ('C4', '10u', 13.35, 19.95, 'VCP', 'GND'),
+        ('C5', '10n', 0.9, 2.5, 'LASERP', 'GND'),
+        ('C6', '100n', 15.05, 6.77, '1V8', 'GND'),
+        ('C7', '3u3', 10.85, 19.95, '1V8', 'GND'),
+        ('C8', '1u', 15.2, 19.9, '1V8', 'GND'),
+        ('R2', '47k', 10.7, 22.9, '1V8', 'CS'),
+        ('R3', '47k', 12.4, 22.9, '1V8', 'SCLK'),
+        ('R4', '47k', 14.1, 22.9, '1V8', 'SDIO'),
     ]:
         large=ref in ('C4','C7')
         p=add(ref,value+('-0805' if large else '-0402'),x,y)
         for i,n in enumerate([a,b]):
             if large:p.pad(i+1,n,0,(2*i-1)*.95,1.4,1.1,0)
-            else:p.pad(i+1,n,0,(2*i-1)*.5,.55,.55,0)
+            else:
+                sign=-1 if ref in ('C1', 'C5', 'C6') else 1
+                p.pad(2-i if sign<0 else i+1,n,0,sign*(2*i-1)*.5,.55,.55,0)
+        p.pins.sort(key=lambda pin: pin[0])
     return parts
 
 def is_sensor_supply(ref):
@@ -74,7 +77,7 @@ def is_sensor_supply(ref):
 def on_back(side, part):
     """Side of the component body, including hand-fitted through-hole parts."""
     if side == 'sensor':
-        return part.ref not in ('U1', 'J2')
+        return False
     return part.value.startswith('MX-HS-') or part.ref in ('U1','JB1','J2','JP1','JP2','FB1') or part.ref.startswith(('U','C','R','D','Q','L'))
 
 
@@ -213,9 +216,9 @@ def components(side):
         ident=add('D92','1N4148W',10,57)
         ident.pad(1,'R3',-1.55,0,1.50,1.2,0,name='K')
         ident.pad(2,'C2',1.55,0,1.50,1.2,0,name='A')
-    p=add('D91','PESD3V3S1BA',x+.8,14.2)
-    p.pad(1,'DATA',-1.05,0,.8,.65,0)
-    p.pad(2,'GND',1.05,0,.8,.65,0)
+    p=add('D91','PESD3V3L1BA',x+.8,14.2)
+    p.pad(1,'DATA',-1.05,0,.95,.60,0)
+    p.pad(2,'GND',1.05,0,.95,.60,0)
     chip('R1','220R-0805',x+.5,17,'BUS','DATA')
     chip('C1','100nF-0805',60 if left else 65.8,18.5,'3V3','GND')
     chip('C2','1uF-0805',65 if left else 70,18.5,'RAW','GND')
@@ -327,7 +330,12 @@ def generate(side,parts,folder):
         route.append(f'-1 {bx} {by} {r} 0 4')
     if side=='left':
         route.extend(['-1 34.5625 70 31.725 28.6 2', '-1 22.7 58.6 8 14.5 2','-1 23.05 68.6 7.4 6 2','-1 22.7 78 8 13 2'])
-    if side=='right':route.append('-1 77 70 30.6 28.6 2')
+    if side=='right':
+        # Keep tracks off the stepped sensor cut and out of the open
+        # JP1 gap. The virtual routing taps straddle its exposed lands.
+        jp=next(p for p in parts if p.ref=='JP1')
+        route.extend(['-1 77 70 30.6 28.6 2','-1 84.45 56 10.3 1.6 2',
+                      f'-1 {jp.x:g} {jp.y:g} .8 1.6 1'])
     pcb=['(kicad_pcb (version 20240108) (generator "dialume")','(general (thickness 1.6)) (paper "A4")',
          '(layers (0 "F.Cu" signal) (31 "B.Cu" signal) (34 "B.Paste" user "B.Paste") (35 "F.Paste" user "F.Paste") (36 "B.SilkS" user "B.Silkscreen") (37 "F.SilkS" user "F.Silkscreen") (38 "B.Mask" user) (39 "F.Mask" user) (44 "Edge.Cuts" user) (49 "F.Fab" user))',
          '(setup (pad_to_mask_clearance 0))','(net 0 "")']
@@ -377,14 +385,14 @@ def generate(side,parts,folder):
             if side!='sensor' and (p.ref in ('U15','FB1') or n=='BOOST_FB' or (p.ref=='C37' and num=='2')):
                 route.append(f'{ids[n]} {x+p.x} {y+p.y} {w} {h} 6')
             elif side=='sensor' and n in ('CP','CN','VCP'):
-                # The pump network uses direct, wide B.Cu links, not grid routing.
-                route.append(f'-1 {p.x+x} {p.y+y} {w} {h} {2 if d else 1}')
+                # The pump network uses direct, wide F.Cu links, not grid routing.
+                route.append(f'-1 {p.x+x} {p.y+y} {w} {h} {2 if d else 0}')
                 if p.ref!='U1':
                     src,=[pin for pin in parts[0].pins if pin[1]==n]
                     a,b=round(parts[0].x+src[2],4),round(parts[0].y+src[3],4)
                     c,e=round(p.x+x,4),round(p.y+y,4)
-                    route.append(f'-1 {(a+c)/2} {(b+e)/2} {abs(a-c)+.55} {abs(b-e)+.55} 1')
-                    fanout.append(f'(segment(start {25+a:.4f} {25+b:.4f})(end {25+c:.4f} {25+e:.4f})(width 0.55)(layer "B.Cu")(net {ids[n]}))')
+                    route.append(f'-1 {(a+c)/2} {(b+e)/2} {abs(a-c)+.55} {abs(b-e)+.55} 0')
+                    fanout.append(f'(segment(start {25+a:.4f} {25+b:.4f})(end {25+c:.4f} {25+e:.4f})(width 0.55)(layer "F.Cu")(net {ids[n]}))')
             elif p.ref=='J3' and num=='4':
                 # This row is outside the ground pours. Return TP14 to TP8 on B.Cu.
                 pts=[(p.x,p.y+y),(-2.40,11.65),(-2.40,8.87),(p.x,7.72)]
@@ -438,7 +446,7 @@ def generate(side,parts,folder):
                 kind='np_thru_hole oval'
                 drill=f'(drill oval {w} {h})'
             layers='"*.Cu" "*.Mask"' if d else '"F.Cu" "F.Paste" "F.Mask"'
-            if p.ref in ('J1','J2','R20','D91','JP1','JP2'):
+            if p.ref in ('J1','R20','JP1','JP2'):
                 layers=layers.replace(' "F.Paste"','')
             if back:layers=layers.replace('F.', 'B.')
             net=f'(net {ids[n]} "{n}")' if n else ''
@@ -468,7 +476,7 @@ def generate(side,parts,folder):
             px=25+p.x-2.4; py=25+p.y+(1.9 if back else -1.9)
             pcb.append(f'(gr_circle(center {px} {py})(end {px+.22} {py})(stroke(width .15)(type default))(fill yes)(layer "{layer}"))')
         if side=='sensor':
-            if p.ref=='U1':txt('1',2.65,1.05);txt('1V8',9.2,17.96);txt(layout['trackball_sensor']['pcb_revision'],12.6,22.3)
+            if p.ref=='U1':txt('1',2.65,1.05);txt('1V8',7.8,17.89);txt(layout['trackball_sensor']['pcb_revision'],6,22.4)
             continue
         if p.value=='1N4148W-90' or p.ref=='C39':
             x,y=25+p.x,25+p.y
@@ -534,6 +542,9 @@ def generate(side,parts,folder):
         fine=[route[0]]
         for row in route[1:]:
             i,x,y,w,h,z=map(float,row.split())
+            # Reserve half-grid snap error for the FH12 contact rows.
+            if z==0 and w==.3 and h==1.3:
+                h+=.10
             # Include snap error at the two half-grid FH12 hold-downs.
             if z==0 and w==1.8 and h==2.2:
                 w+=.10
@@ -595,7 +606,7 @@ def generate(side,parts,folder):
         pcb.append(f'(zone (net {ids["GND"]})(net_name "GND")(layer "{layer}")(hatch edge 0.5)(connect_pads yes (clearance 0.25))(min_thickness 0.25)(fill yes (thermal_gap 0.3)(thermal_bridge_width 0.35))(polygon(pts(xy 25 25)(xy 149 25)(xy 149 109)(xy 25 109))))')
     pcb.append(')')
     if side=='sensor':
-        pcb=[t.replace('(size 0.7)(drill 0.35)','(size 0.5)(drill 0.25)').replace('(xy 149 25)(xy 149 109)(xy 25 109)','(xy 41 25)(xy 41 49)(xy 25 49)') for t in pcb]
+        pcb=[t.replace('(size 0.7)(drill 0.35)','(size 0.5)(drill 0.25)').replace('(xy 149 25)(xy 149 109)(xy 25 109)','(xy 41 25)(xy 41 53.4)(xy 25 53.4)') for t in pcb]
         pro=folder/'dialume.kicad_pro'
         setup=json.loads(pro.read_text())
         setup['board']['design_settings']['rules'].update(min_through_hole_diameter=.25,min_clearance=.15,min_copper_edge_clearance=.3,min_track_width=.15)

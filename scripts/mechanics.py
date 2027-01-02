@@ -64,24 +64,29 @@ def optics(side,r,fit=0,approach=False):
     # Bounds, not manufacturer STEP. The lens rim must be checked on hardware.
     h=sensor_cfg
     angle=h['incline'][side]
-    w,d,t=h['board']
+    t=h['board'][2]
     def body(x,y,near,far,width,length):
         return box(x,y,-r-far-fit,width+2*fit,length+2*fit,far-near+2*fit)
-    pcb=body(0,-(d/2-6),h['pcb_distance']-t,h['pcb_distance'],w,d)
+    # Retain the optical cutout as a conservative solid in the fit check.
+    # The shoulder and tail follow the actual outline in PCB coordinates.
+    shape=CS([[(x-8,y-6) for x,y in edge('sensor')[:-1]]])
+    shape+=CS.square((16,24)).translate((-8,-6))
+    if fit: shape=shape.offset(fit,quality=32)
+    pcb=shape.extrude(t+2*fit).translate((0,0,-r-h['pcb_distance']-fit))
     assert h['optical_gap']==GAP
     optical=lens(fit).translate((0,0,-r))
     chip=body(0,-3.45,7.4,h['package_distance'],12.4,16.6)
     # FH12 pad origin is asymmetric. Front latch extends 4.4 mm
     # and the pad tails reach 2.5 mm in the opposite direction.
-    socket=body(h["socket_offset"][side],-15.7,7.4,9.6,8.6,5.9)
-    # Broad tail keepout for case design. Test the actual B.Cu components
+    socket=body(h["socket_offset"][side],-16.05,7.4,9.6,8.6,5.9)
+    # Broad tail keepout for case design. Test the actual F.Cu components
     # independently on the exported case, including those outside this area.
     smd=body(0,-14.4,4.4,5.8,14,6.6)
     from sensor_fit import passives, body as passive
     devices=[passive(x,y,w,d,z,r) for _,x,y,w,d,z in passives()] if not fit else []
     axis_z=h["pcb_distance"]+h["ribbon"]["centre_height_mm"]
     straight=5.5 if fit or approach else h['ribbon']['min_exit_sensor']
-    start=body(h["socket_offset"][side],-19.15-straight/2,axis_z-.20,axis_z+.20,4.6,straight)
+    start=body(h["socket_offset"][side],-19.50-straight/2,axis_z-.20,axis_z+.20,4.6,straight)
     def place(v):
         return v.rotate((0,0,h["roll"][side])).rotate((0,-angle,0)).rotate((0,0,h["yaw"][side])).translate((0,0,h['centre_z'][side]-cfg['floor']))
     if approach:
@@ -266,8 +271,10 @@ def half(side,straight=False):
     assert pcb.volume()>12000
     plate=box(62-extx/2,42.25,3.5,124+extx,84.5,1.5)-notch(3,3)
     if side=='right':plate-=box(77,70.5,3,30,29,3)
-    # Stop at Y=56 to leave a 1.95 mm rim in front of SW13.
+    # Y=56 except for the shallow rounded clearance under SW13.
     if side=='left':plate-=box(34.5625,70.5,3,31.125,29,3)
+    if side=='left':
+        plate-=M.batch_hull([disk(x,56.5,3,1,3) for x in (24.3,27.4)])
     if side=='right':
         for x,y in cfg['right_spacers']['xy_mm'].values():
             pcb-=disk(x,y,-2,cfg['right_spacers']['bore_mm']/2,3)
@@ -688,7 +695,7 @@ def half(side,straight=False):
     emit(rails,side+'-cover')
     def local(part):
         return part.rotate((0,0,sensor_cfg["roll"][side])).rotate((0,-sensor_cfg['incline'][side],0)).rotate((0,0,sensor_cfg["yaw"][side])).translate((bx,-by,sensor_cfg['centre_z'][side]))
-    # Support the two unpopulated strips beside the pin rows. Two front
+    # Support the clear sections beside the pin rows. Two front
     # fences locate the board in Y. Bond at the side edges after dry fit.
     saddle=local(box(0,-4,-r-11.2,18.6,20,4.9)-box(0,-4,-r-9.9,16.5,22,5))
     saddle+=local(box(0,-3,-r-11.2,15,15,1.6))
@@ -703,8 +710,8 @@ def half(side,straight=False):
     tray+=(saddle^incline(bottom+1.1))-box(bx,by,8.82,80,80,20) if side=="right" else saddle^incline(bottom+1.1)
     tray-=envelope+entry
     # Datum lands, 0.10 mm allowance for insulating adhesive.
-    for u in (-7.22,7.22):
-        land=local(box(u,-2,-r-10.3,1.15,10,2.8))
+    for u in (-7.2,7.2):
+        land=local(box(u,-2,-r-10.3,1.32,15.5,2.8))
         land=land^limit^incline(bottom+1.1)
         land-=box(bx,by,10.65 if side=='left' else 8.82,80,80,20)
         if side=='right':land-=box(106,by,-20,29.6,70,45)
@@ -716,6 +723,13 @@ def half(side,straight=False):
         tray-=pocket
         tray-=box(35,69.5,-7.60,4,5,1.6)
     else:tray-=box(95,52,-8.80,25,23,3.5).minkowski_sum(M.sphere(.5,20))
+    if side=='left':
+        # Through the top for insertion, stop above the screw head seat.
+        tray-=box(-1.015,62.55,-2.4,2.18,16.5,8.2)
+    # Sensor 1F: leave the bond datum unchanged and relieve the top-side
+    # chip bodies and solder toes locally. Coordinates are PCB top view.
+    from sensor_fit import relief
+    tray-=local(relief(r))^incline(bottom+1.01)  # keep at least 1 mm below the pockets
     check(tray,hardware,'sensor mounting lands')
     check(hardware,hardware-incline(bottom+.5),'desk')
     check(hardware,rails,'cover')
@@ -725,10 +739,17 @@ def half(side,straight=False):
     tray+=mount
     insert_path=optics(side,r,.08,True).translate((bx,-by,floor))
     tray-=insert_path
+    # Extra sweep allowance around the projecting tail only. Do not
+    # undercut the bonding lands or the end stops.
+    tail_xy=CS([[(x-8,y-6) for x,y in edge('sensor')[:-1]]])-CS.square((16,24)).translate((-8,-6))
+    tongue=tail_xy.offset(.25,quality=32).extrude(2.1).translate((0,0,-r-7.65))
+    far=local(tongue.translate((0,0,11)))
+    tray-=M.batch_hull([local(tongue),far])+M.batch_hull([far,far.translate((0,0,32))])
     check(tray,optics(side,r,0,True).translate((bx,-by,floor)),'sensor insertion')
-    for u in (-7.22,7.22):
-        pad=local(box(u,-2,-r-7.55,1.15,10,.05))
+    for u in (-7.2,7.2):
+        pad=local(box(u,-2,-r-7.55,1.32,15.5,.05))
         stop=local(box(u,6.35,-r-7.4,1.2,.2,1.5))
+        print(side,'bond land mm2 / stop mm3',u,round((tray^pad).volume()/.05,3),round((tray^stop).volume(),3),flush=True)
         assert (tray^pad).volume()>.52 and (tray^stop).volume()>.25,'sensor datum'
     check(tray,hardware,'integrated sockets')
     if straight:return tray,rails,plate,caps,pcb,hardware,bolts

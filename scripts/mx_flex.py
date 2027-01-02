@@ -76,9 +76,9 @@ def sites(side):
     return np.array([point(p) for p in keys])
 
 
-def reduce_sheet(side, board, h, bridge=False):
+def reduce_sheet(side, board, h, bridge=False, poly=None):
     """Condense to six annular pad means and average contact planes at MX sites."""
-    poly = outline(side,board,bridge)
+    if poly is None: poly = outline(side,board,bridge)
     sh.prepare(poly)
     origin = np.array([-12.,0.])
     ij = np.indices((int(146/h)+3,int(86/h)+3)).reshape(2,-1).T - 2

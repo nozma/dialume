@@ -71,13 +71,13 @@ LIBRARY_PIN1={
     'C2877863':(1.100,.950), 'C131941':(1.350,.950),
     'C2867798':(-2.275,2.866), 'C485077':(-2.275,2.866),
     'C7666':(1.300,.950), 'C7136368':(-.950,1.200),
-    'C7843':(1.350,.950), 'C5219190':(-.750,.640), 'C79112':(3.511,0),
+    'C202118':(1.250,1.625), 'C7843':(1.350,.950), 'C5219190':(-.750,.640), 'C79112':(3.511,0),
 }
 
-def bottom_angles(side,ref,code,lands,mid=(0.,0.)):
+def placement_angles(side,ref,code,lands,mid=(0.,0.)):
     # Mirror left/right once to see the mounted underside with USB edge up.
     x,y=lands['1'][:2]
-    target=(mid[0]-x, y-mid[1])
+    target=(x-mid[0] if side=='sensor' else mid[0]-x, y-mid[1])
     u,v=LIBRARY_PIN1[code]
     allowed=[]
     for angle in range(0,360,90):
@@ -156,8 +156,9 @@ def verify_pattern(side,ref,val,lands):
         return None
     if ref=='D91':
         count(2)
-        pin(1,-1.05,0,.8,.65,'DATA')
-        pin(2,1.05,0,.8,.65,'GND')
+        require(val=='PESD3V3L1BA',side,ref,val)
+        pin(1,-1.05,0,.95,.6,'DATA')
+        pin(2,1.05,0,.95,.6,'GND')
         return (0,180)
     if ref[0]=='D':
         count(2)
@@ -177,12 +178,13 @@ def verify_pattern(side,ref,val,lands):
         pin(3,0,1.05,.7,1.1,'BUS')
         return None
     if ref=='J2':
+        require(val=='FH12-6S-0.5SH',side,ref,val)
         count(8)
-        nets=('1V8','SCK_L','SD_L',None,'CS_L','GND')
-        for k,net in enumerate(nets,1):pin(k,(k-3.5)*.5,1.85,.3,1.3,net)
-        pin('MP1',-3.15,-1.4,1.8,2.2)
-        pin('MP2',3.15,-1.4,1.8,2.2)
-        return (0,)
+        top=side=='sensor'
+        nets=('1V8','SCLK','SDIO','MOTION','CS','GND') if top else ('1V8','SCK_L','SD_L',None,'CS_L','GND')
+        for k,net in enumerate(nets,1): pin(k,(k-3.5)*.5,-1.85 if top else 1.85,.3,1.3,net)
+        for k in (1,2): pin('MP'+str(k),(2*k-3)*3.15,1.4 if top else -1.4,1.8,2.2)
+        return None
     if ref in ('U15','U16'):
         if ref=='U15':
             require(val=='TPS631000DRLR',side,ref,'regulator')
@@ -244,7 +246,7 @@ def board(side):
         nets[ref]={num:net for num,net in re.findall(r'^\(pad "([^"]+)" .*?\(net \d+ "([^"]+)"\)',block,re.M)}
         for line in block.splitlines():
             if line.startswith('(pad ') and ' smd ' in line:
-                require(('.Paste"' in line)==(ref not in ('D91','R20','J1','J2','JP1','JP2')),side,ref,'solder paste mismatch')
+                require(('.Paste"' in line)==(ref not in ('R20','J1','JP1','JP2')),side,ref,'solder paste mismatch')
         if ref in ('JP1','JP2'):
             require(f'(gr_text "{ref}" ' in pcb and any(f'(gr_text "{ref}" ' in line and '(layer "B.SilkS")' in line and '(justify mirror)' in line for line in pcb.splitlines()),side,ref,'underside marking')
             require('exclude_from_pos_files exclude_from_bom' in block and block.count('(pad ')==2,side,ref,'solder jumper')
@@ -254,15 +256,16 @@ def board(side):
         if ref=='R20':
             require(' dnp exclude_from_pos_files' in block,side,'R20 DNP flag')
             continue
-        if not lands or ref=='J1' or (ref=='J2' and side=='sensor'):continue
+        if not lands or ref=='J1':continue
         head=block.splitlines()[0]
-        require('(layer "B.Cu")' in head and all(p[4]=='B' for p in lands.values()),side,ref,'not bottom')
+        mount='F' if side=='sensor' else 'B'
+        require(f'(layer "{mount}.Cu")' in head and all(p[4]==mount for p in lands.values()),side,ref,'mount side')
         require(' dnp ' not in block and 'exclude_from_pos_files' not in block,side,ref,'DNP')
         x,y=map(float,re.search(r'\(at (\S+) ([^)]+)\)$',head).groups())
         model=pads((design/'Dialume.pretty'/(val+'.kicad_mod')).read_text())
         require(model.keys()==lands.keys(),side,ref,'footprint pin map')
         for k,(u,v,w,h,face,_) in model.items():
-            require(face=='F' and lands[k][:4]==(u,-v,w,h),side,ref,k,'backside mirror mismatch')
+            require(face=='F' and lands[k][:4]==(u,v if mount=='F' else -v,w,h),side,ref,k,'library face mismatch')
         if val.startswith('MX-HS-'):
             require(val=='MX-HS-0' and catalog[val]=='C41430893',side,ref,'socket part')
             for pin,pos in [('1',(6.09,-5.08)),('2',(-7.36,-2.54))]:
@@ -272,12 +275,17 @@ def board(side):
                 (0,0,5),(-5.08,0,1.7),(5.08,0,1.7),(-3.81,-2.54,3),(2.54,-5.08,3)]),
                 side,ref,'MX switch hole pattern')
             mid=[(a+b)/2 for a,b in zip(lands['1'][:2],lands['2'][:2])]
-            angles=bottom_angles(side,ref,catalog[val],lands,mid)
+            angles=placement_angles(side,ref,catalog[val],lands,mid)
             active[ref]=(val,x+mid[0],-y-mid[1],angles)
         else:
             angles=verify_pattern(side,ref,val,lands)
-            if angles is None:angles=bottom_angles(side,ref,catalog[val],lands)
-            active[ref]=(val,x,-y,angles)
+            mid=(0.,0.)
+            if ref=='J2':
+                require(catalog[val]=='C202118',side,ref,'FH12 part')
+                mid=(0.,(lands['1'][1]+lands['MP1'][1])/2)
+            if ref=='D91': require(catalog[val]=='C51450',side,ref,'TVS part')
+            if angles is None:angles=placement_angles(side,ref,catalog[val],lands,mid)
+            active[ref]=(val,x,-y-mid[1],angles)
     if side!='sensor':
         for i,(_,r,c) in enumerate(led_order(side),1):
             require(nets[f'D{i}']['1']==f'R{r}' and nets[f'SW{i}']['1']==f'C{c}' and
@@ -286,7 +294,7 @@ def board(side):
         for num,net in [(8,'RA'),(9,'RB'),(23,'RC'),(19,'LED_EN'),(24,'LED_DATA'),(20,'C2'),(21,'C1'),(22,'C0')]:
             require(nets['U1'][str(num)]==net,side,num,'RP2040 signal mismatch')
         require(('D92' in active)==(side=='right'),side,'identification diode mismatch')
-    require(len(active)=={'left':139,'right':153,'sensor':12}[side],side,'unexpected number of SMD footprints',len(active))
+    require(len(active)=={'left':139,'right':153,'sensor':13}[side],side,'unexpected number of SMD footprints',len(active))
     return active
 
 def inspect(side,active,catalog,pcba):
@@ -314,11 +322,8 @@ def inspect(side,active,catalog,pcba):
         if ref=='JB1':require('Straight only' in action and 'bridge only' in action,side,ref)
         if ref=='U1' and side!='sensor':require('removable' in action,side,ref)
     omitted=sorted(active.keys()-cpl.keys())
-    require(omitted==([] if side=='sensor' else ['D91','J2']),side,'unexpected PCBA omissions',omitted)
+    require(not omitted,side,'unexpected PCBA omissions',omitted)
     warnings=set()
-    for ref in omitted:
-        val=active[ref][0]
-        require(ref in ('J2','D91') or catalog[val]['category']=='Unverified' or not catalog[val]['code'] or catalog[val]['stock']=='0',side,ref,'missing SMD',val)
     for ref,b in bom.items():
         val,x,y,angles=active[ref]
         cat=catalog[val]
@@ -332,7 +337,7 @@ def inspect(side,active,catalog,pcba):
         require(cat['category'] in ('Basic','Extended') and cat['stock']!='0',side,ref,'unavailable/unconfirmed outsourced part',val)
         if not cat['stock']:warnings.add(val)
         c=cpl[ref]
-        require(c['Layer'].strip().lower()=='bottom',side,ref,'wrong layer')
+        require(c['Layer'].strip().lower()==('top' if side=='sensor' else 'bottom'),side,ref,'wrong layer')
         for field,target in [('Mid X',x),('Mid Y',y)]:
             actual=float(c[field].strip().removesuffix('mm'))
             require(isclose(actual,target,abs_tol=.00051),side,ref,field,target,actual)

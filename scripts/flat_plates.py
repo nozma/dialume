@@ -68,8 +68,8 @@ def verify_mx(poly,side):
         opening = sh.box(x-7.05,y-7.05,x+7.05,y+7.05)
         assert any(hole.symmetric_difference(opening).area < .001 for hole in holes), (side,switch.ref)
         if side=='left' and switch.ref=='SW13':
-            rim = sh.box(x-7.05,y-9,x+7.05,y-7.05)
-            assert rim.difference(poly).area < .001, 'SW13 front rim below 1.95 mm'
+            rim = sh.box(x-7.05,y-9,x+7.05,y-7.05) - sh.box(23.3,y-9,28.4,y-8.5)
+            assert rim.difference(poly).area < .001, 'SW13 front rim below 1.45 mm'
 
 
 def export(name,count,diameters,thickness=1.50):

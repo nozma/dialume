@@ -6,13 +6,14 @@ No cable forces, continuous flex motion or manufacturing tolerances are modelled
 """
 import argparse
 from closure import cases, poses
-from electronics import cfg, components
+from electronics import cfg, components, layout, point
+from mechanics import optics
 from ffc import cable, main_exit_limit
 from pcba_fit import box, disk, socket, read, desk
 
 LENGTHS = {'left': (49.5, 50., 50.5), 'right': (48.5, 50., 51.5)}
 CHECKS = {'left': ('SW12', 'SW13'), 'right': ('SW14',)}
-CONNECTORS = {'left': (4.45, 63.40), 'right': (98., 74.)}
+CONNECTORS = {'left': (4.90, 63.40), 'right': (98.35, 74.)}
 
 
 def geometry(side):
@@ -53,10 +54,16 @@ def check(side, length, watch, tray):
     delta = length - 50.
     gaps = {name: 2. for name in watch}
     gaps['tray'] = 1.
+    # The daughterboard extends past the latch. Include the overhang
+    # under the ribbon in the length sweep, excluding the mating lead.
+    x,y=point(layout[side]['trackball'])
+    fixed=optics(side,cfg['ball_diameter'][side]/2)[0].translate((x,-y,cfg['floor']))
+    gaps['sensor']=1.
     tested = []
     for shift, profile in cases(side, cfg, length_delta=delta):
         strip = cable(side, cfg, profile, shift, delta)
         gaps['tray'] = min(gaps['tray'], strip.min_gap(tray, 1.))
+        gaps['sensor']=min(gaps['sensor'],strip.min_gap(fixed,1.))
         moving = strip.translate(tuple(-v for v in shift))
         for name, part in watch.items():
             gaps[name] = min(gaps[name], part.min_gap(moving, 2.))
@@ -64,7 +71,8 @@ def check(side, length, watch, tray):
     assert tested == list(poses()) and len(tested) == 67
     print(side, length, 'poses', len(tested), 'minimum gaps (tray capped at 1, other at 2)',
           {k: round(v, 3) for k, v in gaps.items()}, flush=True)
-    rigid=[v for k,v in gaps.items() if 'locator' not in k and 'extra' not in k]
+    rigid=[v for k,v in gaps.items() if 'locator' not in k and 'extra' not in k and k!='sensor']
+    assert gaps['sensor']>0,(side,length,gaps)
     assert min(rigid)>=.30,(side,length,gaps)
     # Nominal fit regression. This is not an acceptance test for individual switches.
     assert min(v for k,v in gaps.items() if 'locator' in k)>0,(side,length,gaps)

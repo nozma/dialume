@@ -9,6 +9,7 @@ R4,129.0000mm,-48.8000mm,Bottom,0
 Q1,125.0000mm,-66.0000mm,Bottom,90
 R5,125.0000mm,-70.0000mm,Bottom,0
 R6,118.2000mm,-64.2000mm,Bottom,0
+D91,125.8000mm,-39.2000mm,Bottom,0
 R1,125.5000mm,-42.0000mm,Bottom,0
 C1,85.0000mm,-43.5000mm,Bottom,0
 C2,90.0000mm,-43.5000mm,Bottom,0
@@ -28,6 +29,7 @@ R7,45.7000mm,-52.6500mm,Bottom,0
 R8,42.5000mm,-49.9000mm,Bottom,0
 R9,45.9000mm,-67.3000mm,Bottom,0
 R10,42.5000mm,-67.7000mm,Bottom,0
+J2,29.9000mm,-88.6250mm,Bottom,0
 D1,32.5500mm,-50.5250mm,Bottom,180
 SW1,34.1150mm,-37.3150mm,Bottom,0
 D2,59.0500mm,-44.6000mm,Bottom,180

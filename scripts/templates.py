@@ -17,7 +17,7 @@ def main_template(side):
             return 105 + (width/2-x if back else x-width/2)
         def box(x, y, w, h, fill, stroke='none'):
             svg.append(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" fill="{fill}" stroke="{stroke}" stroke-width=".14"/>')
-        title='B.Cu    /    UNDERSIDE    /    PCBA + U1, J2, D91' if back else (
+        title='B.Cu    /    UNDERSIDE    /    PCBA + U1' if back else (
               'F.Cu    /    SWITCHES + J1 (split) + '+('J3' if side=='right' else 'EC1, EC2'))
         label(105,top-4,title,3.5)
         points=' '.join(f'{xx(x)},{top+y}' for x,y in edge(side))
@@ -100,7 +100,7 @@ def sensor_template():
         svg.append(f'<text x="{x}" y="{y}" font-size="{h}" fill="{color}">{label}</text>')
     def board(cx,y0,zoom,back):
         def xy(x,y):
-            return cx+zoom*((width-x if back else x)-width/2),y0+y*zoom
+            return cx+zoom*((width-1.4-x if back else x+1.4)-width/2),y0+y*zoom
         pts=' '.join(f'{a},{b}' for a,b in (xy(x,y) for x,y in edge('sensor')))
         svg.append(f'<polygon points="{pts}" fill="#f2f7f6" stroke="#173546" stroke-width=".15"/>')
         for part in parts:
@@ -110,18 +110,18 @@ def sensor_template():
                 if d:
                     for dia,fill in ((w,color),(d,'white')):
                         svg.append(f'<circle cx="{x}" cy="{y}" r="{zoom*dia/2}" fill="{fill}"/>')
-                elif back==(part.ref!='J2'):
+                elif not back:
                     svg.append(f'<rect x="{x-zoom*w/2}" y="{y-zoom*h/2}" width="{zoom*w}" height="{zoom*h}" fill="{color}"/>')
-            if zoom>1 and back and part.ref.startswith(('C','R')):
-                # Print between the mirrored lands on the enlarged drawing only.
+            if zoom>1 and not back and part.ref.startswith(('C','R')):
+                # Print between the lands on the enlarged drawing only.
                 x,y=xy(part.x,part.y)
                 text(x,y+.51,part.ref,1.55)
         if zoom>1:
             text(cx,y0+30,'8.6 × 17.1',3)
             text(cx,y0+35,'CUTOUT',2.5)
-            text(cx,y0+height*zoom+6,'C1–C8   /   R1–R4' if back else 'U1   /   J2',3)
-    text(105,20,'DIALUME    /    SENSOR    /    REV 1D',5.5)
-    text(105,29,'1.8 V ONLY     •     16 × 24 mm     •     A4 at 100%     •     FIT CHECK ONLY',3.3)
+            text(cx,y0+height*zoom+6,'U1 leads only' if back else 'J2 + C1–C8 + R1–R4 SMT / U1 manual',3)
+    text(105,20,'DIALUME    /    SENSOR    /    REV 1F',5.5)
+    text(105,29,'1.8 V ONLY     •     17.4 × 28.4 mm     •     A4 at 100%     •     FIT CHECK ONLY',3.3)
     for back,cx in [(False,62),(True,148)]:
         text(cx,44,'B.Cu   /   LENS' if back else 'F.Cu   /   PMW3610',3.7)
         board(cx,50,1,back)
@@ -129,8 +129,8 @@ def sensor_template():
     text(105,64,'1 : 1',4.5)
     text(105,86,'Turn left to right to see the reverse face. Keep the open end at the top.')
     text(105,100,'4 : 1     /     PAD INSPECTION',3.7)
-    text(105,222,'Orange = pin 1 of U1 or J2    •    White = 0.70 mm drill    •    Vias omitted')
-    text(105,230,'Check the lens tabs, lead fit, FFC contacts and connector latch with actual parts.')
+    text(105,235,'Orange = pin 1 of U1 or J2    •    White = 0.70 mm drill    •    Vias omitted')
+    text(105,242,'Check the lens tabs, lead fit, FFC contacts and connector latch with actual parts.')
     svg.append('<path d="M55 249v6m0 -3h100m0 -3v6M16 106h6m-3 0v100m-3 0h6" fill="none" stroke="#173546" stroke-width=".22"/>')
     text(105,263,'Both reference bars must measure 100 mm. Disable fit to page.',3.3)
     svg.append('</g></svg>')

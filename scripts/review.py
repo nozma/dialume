@@ -11,7 +11,7 @@ matrix=keyboard['layouts']['LAYOUT']['layout']
 assert len(matrix)==40
 sensor_cfg=cfg['sensor']
 optics=layout['trackball_sensor']
-assert (optics['pcb_revision'],optics['connector_supply_v'],optics['power_pin'])==('1D',1.8,1)
+assert (optics['pcb_revision'],optics['connector_supply_v'],optics['power_pin'])==('1F',1.8,1)
 # The layout specifies the installed orientation relative to the desk.
 # CAD builds the sensors in the tilted board frame: roll, -incline, yaw.
 def check_orientation(side):
@@ -43,7 +43,7 @@ for side in ['left','right','sensor']:
     else:
         assert parts['U1'].value==optics['part']
         assert (parts['U1'].x,parts['U1'].y)==(8,6)
-        assert parts['J2'].y==20.75
+        assert parts['J2'].y==21.1
         assert all(d==parts['J2'].x-parts['U1'].x for d in sensor_cfg['socket_offset'].values())
     prefix=root/'work/fab-check'/side
     preview=root/'manufacturing/gerber'/side
@@ -75,7 +75,7 @@ for side in ['left','right','sensor']:
                     real[ext=='PTH.drl'][round(float(x)-25,4),round(-float(y)-25,4),diameter]+=1
         if ext=='gm1':
             path=edge(side)
-            assert len(path)==dict(left=32,right=29,sensor=9)[side] and path[0]==path[-1]
+            assert len(path)==dict(left=38,right=33,sensor=15)[side] and path[0]==path[-1]
             expected_lines=[]
             for a,b in zip(path,path[1:]):
                 for (x,y),cmd in [(a,2),(b,1)]:
@@ -155,6 +155,12 @@ assert sensor['C4'].value=='10u-0805' and sensor['C3'].value=='10n-0402'
 assert sensor['C2'].value=='100n-0402'
 assert netmap(sensor['C3'])==netmap(sensor['C4'])==['VCP','GND']
 assert netmap(sensor['C2'])==['CN','CP']
+assert netmap(sensor['C1'])==netmap(sensor['C6'])==['GND','1V8']
+assert netmap(sensor['C5'])==['GND','LASERP']
+assert netmap(sensor['C8'])==['1V8','GND']
+assert netmap(sensor['R1'])==['RESET','1V8']
+for ref,signal in [('R2','CS'),('R3','SCLK'),('R4','SDIO')]:
+    assert netmap(sensor[ref])==['1V8',signal]
 from math import dist
 from power_tracks import TRACK
 pcb=(root/'hardware/sensor/dialume.kicad_pcb').read_text()
@@ -171,18 +177,18 @@ for net,pin,targets in [('CP',12,[('C2',2)]),('CN',13,[('C2',1)]),('VCP',9,[('C3
     for a,b,c,d,w,face,i in TRACK.findall(pcb):
         if i!=num:continue
         start,end=(float(a),float(b)),(float(c),float(d))
-        assert face=='B' and float(w)>.508 and dist(start,end)<5
+        assert face=='F' and float(w)>.508 and dist(start,end)<5
         expected_pairs.remove(frozenset((start,end)))
     assert not expected_pairs,net
-print('Sensor charge-pump traces: direct B.Cu links, length <5 mm, width >20 mil OK')
+print('Sensor charge-pump traces: direct F.Cu links, length <5 mm, width >20 mil OK')
 assert 'U2' not in sensor and not any('3V3' in netmap(p) for p in sensor.values())
 for ref,net in zip(('R2','R3','R4'),('CS','SCLK','SDIO')):
     assert netmap(sensor[ref])==['1V8',net]
 assert cfg['sensor']['ffc']==expected
 assert (sensor['U1'].x,sensor['U1'].y)==(8,6)
-assert sensor['J2'].x-sensor['U1'].x==-3 and round(sensor['J2'].y-sensor['U1'].y,2)==14.75
-assert edge('sensor')==[(0,0),(3.7,0),(3.7,17.1),(12.3,17.1),(12.3,0),(16,0),(16,24),(0,24),(0,0)]
-assert cfg['sensor']['board']==[16,24,1.6] and cfg['sensor']['pitch']==.5
+assert sensor['J2'].x-sensor['U1'].x==-3 and round(sensor['J2'].y-sensor['U1'].y,2)==15.1
+assert edge('sensor')==[(0,0),(3.7,0),(3.7,17.1),(12.3,17.1),(12.3,0),(16,0),(16,24),(11.4,24),(11.4,26.8),(9.8,28.4),(.2,28.4),(-1.4,26.8),(-1.4,18.7),(0,17.3),(0,0)]
+assert cfg['sensor']['board']==[17.4,28.4,1.6] and cfg['sensor']['pitch']==.5
 for side in ('left','right'):
     main={p.ref:p for p in components(side)}
     assert netmap(main['J2'])[:6]==['1V8','SCK_L','SD_L',None,'CS_L','GND']

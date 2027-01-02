@@ -18,9 +18,9 @@ for i,side in enumerate(sides):
                 assert (side,ref)==('right','R20')
             items[value][i].append(ref)
 
-notes={'1N4148W':'右 D92 を含む','PESD3V3S1BA':'D91 手実装。双方向 SOD323、型番と実装寸法を要確認','OPEN-power':'JP1 電源、裏面はんだジャンパ、初期開放、購入不要',
+notes={'1N4148W':'右 D92 を含む','PESD3V3L1BA':'D91 双方向 SOD323、DATA–GND','OPEN-power':'JP1 電源、裏面はんだジャンパ、初期開放、購入不要',
        'OPEN-signal':'JP2 通信、裏面はんだジャンパ、初期開放、購入不要',**{f'MX-HS-{a}':f'HanElectricity C41430893 ソケット、上面図で反時計回り{a}°' for a in (0,90,180)},
-       'FH12-6S-0.5SH':'(55) 下接点。4個とも手実装',
+       'FH12-6S-0.5SH':'(55) 下接点。4個ともPCBA',
        'DNP-0R-0805':'右 R20 未実装・短絡禁止','PMW3610DM-SUDU':'手はんだ。LM18-LSIとセットの場合はレンズを重複購入しない',
        '10u-0805':'子基板 C4 VCP、X7R ±10%、6.3～16 V、例 GRM21BR71A106KA73L',
        '3u3-0805':'子基板 C7 VDD、16 V、0805B335K160NT、実効容量とESR確認',
@@ -31,7 +31,7 @@ notes={'1N4148W':'右 D92 を含む','PESD3V3S1BA':'D91 手実装。双方向 SO
        'STRAIGHT':'JB1 位置のみ。分割時は未実装。一体時はJ1と排他。接続基板別途','PJ320D':'分割時のみ両側とも表面、手実装','DEV-18288':'SparkFun Pro Micro RP2040 16 MB。RAW・F1・D2 と現物の版を照合',
        'SN74LVC138APWR':'U12 TSSOP-16'}
 extra=[
-('基板','左右の主基板','各1','RGB 38灯・全キー交換式・左右専用'),('基板','共通子基板 1D',2,'1.8 V 専用'),
+('基板','左右の主基板','各1','RGB 38灯・全キー交換式・左右専用'),('基板','共通子基板 1F',2,'1.8 V 専用'),
 ('機構','平板 1.50 mm',2,'左・右 各1'),('機構','ケース上下・前縁','各2','左右各1組'),
 ('機構','GLP3 ソケット用ガイド',2,'左3キー分・右2キー分。各側1枚'),
 ('機構','ガイド固定用絶縁両面テープ',1,'厚み0.10 mm。組付け上面の高さ2.50 mmを確認'),
@@ -64,7 +64,7 @@ for name,(l,r,s) in sorted(items.items()):
     note=notes.get(name,'')
     if name in catalog:
         entry=catalog[name]
-        status='手実装' if name in ('PESD3V3S1BA','FH12-6S-0.5SH') else '裏面PCBA候補'
+        status='主基板裏面・子基板表面PCBA候補' if s and (l or r) else '表面PCBA候補' if s else '裏面PCBA候補'
         if not note:note=entry['note']
         note=' / '.join([status,entry['mpn'],entry['code'],note])
     rows.append(['基板部品',name,qty,' '.join(l),' '.join(r),' '.join(s),note])

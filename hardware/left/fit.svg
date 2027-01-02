@@ -3,7 +3,7 @@
 <text x="105" y="13" fill="#173546" font-size="5">DIALUME    /    LEFT    /    RGB</text>
 <text x="105" y="21" fill="#173546" font-size="3">A4   •   100%   •   USB edge up   •   fit check only   •   vias omitted</text>
 <text x="105" y="30" fill="#173546" font-size="3.5">F.Cu    /    SWITCHES + J1 (split) + EC1, EC2</text>
-<polygon points="43.0,34 167.0,34 167.0,118 108.925,118 108.925,107.125 108.8489,105.5763 108.6214,104.0426 108.2447,102.5385 107.7223,101.0786 107.0594,99.6769 106.2622,98.347 105.3386,97.10159999999999 104.2973,95.9527 103.14840000000001,94.9114 101.90299999999999,93.9878 100.5731,93.1906 99.1714,92.52770000000001 97.7115,92.0053 96.2074,91.6286 94.6737,91.4011 93.125,91.325 93.125,90 69.45,90 69.45,85.6 62.0,85.6 62.0,99.6 62.7,99.6 62.7,105.6 62.0,105.6 62.0,118 43.0,118 43.0,34" fill="#f3f8f8" stroke="#173546" stroke-width=".16"/>
+<polygon points="43.0,34 167.0,34 167.0,118 108.925,118 108.925,107.125 108.8489,105.5763 108.6214,104.0426 108.2447,102.5385 107.7223,101.0786 107.0594,99.6769 106.2622,98.347 105.3386,97.10159999999999 104.2973,95.9527 103.14840000000001,94.9114 101.90299999999999,93.9878 100.5731,93.1906 99.1714,92.52770000000001 97.7115,92.0053 96.2074,91.6286 94.6737,91.4011 93.125,91.325 93.125,90 73.6,90 73.0,89.4 69.45,89.4 69.45,85.6 62.0,85.6 62.0,99.6 62.7,99.6 62.7,105.6 62.0,105.6 62.0,118 43.0,118 43.0,104 41.55,102.55 41.55,90.5 43.0,89.05 43.0,34" fill="#f3f8f8" stroke="#173546" stroke-width=".16"/>
 <circle cx="93.125" cy="107.125" r="12.5" fill="none" stroke="#b44219" stroke-width=".14"/>
 <circle cx="154.82" cy="51.80999999999999" r="0.825" fill="#b44219"/>
 <circle cx="154.82" cy="51.80999999999999" r="0.425" fill="white" stroke="#b44219" stroke-width=".08"/>
@@ -276,8 +276,8 @@
 <circle cx="165.25" cy="53.08" r="0.425" fill="white" stroke="#167672" stroke-width=".08"/>
 <circle cx="165.25" cy="55.62" r="0.825" fill="#167672"/>
 <circle cx="165.25" cy="55.62" r="0.425" fill="white" stroke="#167672" stroke-width=".08"/>
-<text x="105" y="150" fill="#173546" font-size="3.5">B.Cu    /    UNDERSIDE    /    PCBA + U1, J2, D91</text>
-<polygon points="167.0,154 43.0,154 43.0,238 101.075,238 101.075,227.125 101.1511,225.5763 101.3786,224.0426 101.7553,222.5385 102.2777,221.0786 102.9406,219.6769 103.7378,218.34699999999998 104.6614,217.1016 105.7027,215.9527 106.85159999999999,214.91140000000001 108.09700000000001,213.9878 109.4269,213.19060000000002 110.8286,212.5277 112.2885,212.0053 113.7926,211.6286 115.3263,211.40109999999999 116.875,211.325 116.875,210 140.55,210 140.55,205.6 148.0,205.6 148.0,219.6 147.3,219.6 147.3,225.6 148.0,225.6 148.0,238 167.0,238 167.0,154" fill="#f3f8f8" stroke="#173546" stroke-width=".16"/>
+<text x="105" y="150" fill="#173546" font-size="3.5">B.Cu    /    UNDERSIDE    /    PCBA + U1</text>
+<polygon points="167.0,154 43.0,154 43.0,238 101.075,238 101.075,227.125 101.1511,225.5763 101.3786,224.0426 101.7553,222.5385 102.2777,221.0786 102.9406,219.6769 103.7378,218.34699999999998 104.6614,217.1016 105.7027,215.9527 106.85159999999999,214.91140000000001 108.09700000000001,213.9878 109.4269,213.19060000000002 110.8286,212.5277 112.2885,212.0053 113.7926,211.6286 115.3263,211.40109999999999 116.875,211.325 116.875,210 136.4,210 137.0,209.4 140.55,209.4 140.55,205.6 148.0,205.6 148.0,219.6 147.3,219.6 147.3,225.6 148.0,225.6 148.0,238 167.0,238 167.0,224 168.45,222.55 168.45,210.5 167.0,209.05 167.0,154" fill="#f3f8f8" stroke="#173546" stroke-width=".16"/>
 <circle cx="116.875" cy="227.125" r="12.5" fill="none" stroke="#b44219" stroke-width=".14"/>
 <rect x="53.91" y="168.0" width="17.78" height="33.02" fill="none" stroke="#8297a7" stroke-width=".14"/>
 <text x="62.8" y="184.51" fill="#173546" font-size="2">U1</text>
@@ -368,8 +368,8 @@
 <rect x="65.5" y="198.3" width="1.1" height="1.4" fill="#167672" stroke="none" stroke-width=".14"/>
 <rect x="74.2" y="192.5" width="1.1" height="1.4" fill="#167672" stroke="none" stroke-width=".14"/>
 <rect x="72.3" y="192.5" width="1.1" height="1.4" fill="#167672" stroke="none" stroke-width=".14"/>
-<rect x="66.85" y="167.875" width="0.8" height="0.65" fill="#167672" stroke="none" stroke-width=".14"/>
-<rect x="64.75" y="167.875" width="0.8" height="0.65" fill="#167672" stroke="none" stroke-width=".14"/>
+<rect x="66.775" y="167.89999999999998" width="0.95" height="0.6" fill="#167672" stroke="none" stroke-width=".14"/>
+<rect x="64.67500000000001" y="167.89999999999998" width="0.95" height="0.6" fill="#167672" stroke="none" stroke-width=".14"/>
 <rect x="66.9" y="170.3" width="1.1" height="1.4" fill="#167672" stroke="none" stroke-width=".14"/>
 <rect x="65.0" y="170.3" width="1.1" height="1.4" fill="#167672" stroke="none" stroke-width=".14"/>
 <rect x="107.4" y="171.8" width="1.1" height="1.4" fill="#167672" stroke="none" stroke-width=".14"/>
@@ -444,16 +444,16 @@
 <rect x="144.875" y="195.82500000000002" width="0.85" height="0.95" fill="#167672" stroke="none" stroke-width=".14"/>
 <rect x="149.875" y="196.225" width="0.85" height="0.95" fill="#167672" stroke="none" stroke-width=".14"/>
 <rect x="148.27499999999998" y="196.225" width="0.85" height="0.95" fill="#167672" stroke="none" stroke-width=".14"/>
-<rect x="158.25" y="213.50000000000003" width="8.6" height="5.9" fill="none" stroke="#8297a7" stroke-width=".14"/>
-<rect x="163.65" y="218.6" width="0.3" height="1.3" fill="#b44219" stroke="none" stroke-width=".14"/>
-<rect x="163.15" y="218.6" width="0.3" height="1.3" fill="#167672" stroke="none" stroke-width=".14"/>
-<rect x="162.65" y="218.6" width="0.3" height="1.3" fill="#167672" stroke="none" stroke-width=".14"/>
-<rect x="162.15" y="218.6" width="0.3" height="1.3" fill="#167672" stroke="none" stroke-width=".14"/>
-<rect x="161.65" y="218.6" width="0.3" height="1.3" fill="#167672" stroke="none" stroke-width=".14"/>
-<rect x="161.15" y="218.6" width="0.3" height="1.3" fill="#167672" stroke="none" stroke-width=".14"/>
-<rect x="164.79999999999998" y="214.9" width="1.8" height="2.2" fill="#167672" stroke="none" stroke-width=".14"/>
-<rect x="158.5" y="214.9" width="1.8" height="2.2" fill="#167672" stroke="none" stroke-width=".14"/>
-<text x="162.55" y="217.64000000000001" fill="#173546" font-size="1.3">J2</text>
+<rect x="157.79999999999998" y="213.50000000000003" width="8.6" height="5.9" fill="none" stroke="#8297a7" stroke-width=".14"/>
+<rect x="163.2" y="218.6" width="0.3" height="1.3" fill="#b44219" stroke="none" stroke-width=".14"/>
+<rect x="162.7" y="218.6" width="0.3" height="1.3" fill="#167672" stroke="none" stroke-width=".14"/>
+<rect x="162.2" y="218.6" width="0.3" height="1.3" fill="#167672" stroke="none" stroke-width=".14"/>
+<rect x="161.7" y="218.6" width="0.3" height="1.3" fill="#167672" stroke="none" stroke-width=".14"/>
+<rect x="161.2" y="218.6" width="0.3" height="1.3" fill="#167672" stroke="none" stroke-width=".14"/>
+<rect x="160.7" y="218.6" width="0.3" height="1.3" fill="#167672" stroke="none" stroke-width=".14"/>
+<rect x="164.35" y="214.9" width="1.8" height="2.2" fill="#167672" stroke="none" stroke-width=".14"/>
+<rect x="158.04999999999998" y="214.9" width="1.8" height="2.2" fill="#167672" stroke="none" stroke-width=".14"/>
+<text x="162.1" y="217.64000000000001" fill="#173546" font-size="1.3">J2</text>
 <rect x="160.25" y="178.925" width="1.5" height="1.2" fill="#b44219" stroke="none" stroke-width=".14"/>
 <rect x="157.15" y="178.925" width="1.5" height="1.2" fill="#167672" stroke="none" stroke-width=".14"/>
 <circle cx="157.25" cy="170.125" r="2.5" fill="white" stroke="#816457" stroke-width=".08"/>

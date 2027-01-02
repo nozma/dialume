@@ -145,7 +145,7 @@ def check_board(side, bom):
             else:
                 assert row['Mount_side']==face, (side,ref,face)
                 if side=='sensor':
-                    assert face==('B' if ref.startswith(('R','C')) else 'F')
+                    assert face=='F'
                 elif ref.startswith('EC') or ref in ('J1','J3'):
                     assert face=='F', (side,ref)
                 else:
@@ -169,7 +169,7 @@ def check_board(side, bom):
                     if kind=='smd':
                         assert ('.Paste' in s)==(ref in pick),(side,ref)
                         if ref in pick:
-                            assert face=='B'
+                            assert face==('F' if side=='sensor' else 'B')
                             pads[face+'_Paste'][key]+=1
         elif s.startswith('(via('):
             x, y, w = map(float, re.match(r'\(via\(at (\S+) ([^)]+)\)\(size ([^)]+)\)', s).groups())

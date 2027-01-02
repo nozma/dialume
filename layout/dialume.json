@@ -18,7 +18,7 @@
     "part": "PMW3610DM-SUDU",
     "lens": "LM18-LSI",
     "connection": "FFC 6P 0.5mm",
-    "pcb_revision": "1D",
+    "pcb_revision": "1F",
     "connector_supply_v": 1.8,
     "power_pin": 1,
     "inclination_from_bottom_deg": {

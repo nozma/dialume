@@ -47,88 +47,88 @@
      },
      "bend_profiles": {
        "left": [
--        -0.35316172005868707,
--        -0.43847503104067975,
--        3.8494448288759053,
--        4.701926732642317,
--        -0.15420729817961806,
--        -1.3957818474209231,
--        0.9947271932026913,
--        8.553416446353,
--        1.0488735835619662,
--        -0.18460064583924318,
--        1.7948321681801869,
--        3.6838919953493017,
--        -0.7696374600970031,
--        -2.3804184518503297,
--        0.8000604407306755,
--        1.8939002952411332,
--        0.002897919041339287,
--        1.3489859842331235,
--        1.5059698548450162,
--        0.35001380205840893,
--        1.8199471405806706
-+        -0.47788041357195976,
-+        -0.47235199423764146,
-+        1.902819526494771,
-+        3.4487995677935,
-+        -0.015766984516661198,
-+        -1.2023299378322172,
-+        1.919417382684723,
-+        8.368771995718546,
-+        0.9962492598878142,
-+        -0.12170968271950208,
-+        1.800197431531415,
-+        3.4726183302878773,
-+        -0.7086121775525953,
-+        -2.593112143991829,
-+        1.8000000009288768,
-+        0.8480122998596046,
-+        0.023930438597253887,
-+        1.3257905251084923,
-+        1.8000000001813448,
-+        0.35000000030771006,
-+        1.8000000326924446
+-        -0.47256894096504964,
+-        -0.43790241839576927,
+-        6.590238890243134,
+-        2.8775628130189355,
+-        -0.07276389042870293,
+-        -1.4956261628477285,
+-        0.9676055959920528,
+-        9.004656670351654,
+-        1.0878898210541428,
+-        -0.05504109487617233,
+-        1.1652101971767193,
+-        1.4237845210232558,
+-        -0.7606295583929182,
+-        -2.3347286441544357,
+-        0.8533573044618694,
+-        3.689093824068046,
+-        0.0018277172236940676,
+-        1.3486819423737813,
+-        1.5221376023764923,
+-        0.35002964825164073,
+-        1.8199920825963891
++        -0.43519332155321455,
++        -0.3717231276728914,
++        1.8506058583030276,
++        3.364553623394215,
++        -0.08396335719718717,
++        -1.310908240192026,
++        1.9013339849300237,
++        8.229267176228321,
++        0.9885410234339601,
++        -0.14546489570019505,
++        1.8001052316237394,
++        3.6270391560568735,
++        -0.7068156454674862,
++        -2.5459590089617885,
++        1.8000000008085588,
++        1.0647336892563253,
++        0.02543266771927138,
++        1.3280858025927555,
++        1.80000000018121,
++        0.3500000003122396,
++        1.8000000001810068
        ],
        "right": [
--        -0.2930572808037237,
--        -1.1239382250061696,
--        1.6715683209385082,
--        1.9695761489697494,
--        0.6092876776997892,
--        0.9771616865015418,
--        0.9082439465745568,
--        1.47568289946874,
--        0.7041826191471969,
--        -2.4783488962105733,
--        0.800038123111459,
--        0.35877901927205547,
--        -0.22271801045634784,
--        -2.132399458889332,
--        0.8009677731606062,
--        6.921553894738653,
--        -0.8976650376469782,
--        2.1535869215227272,
--        0.9944779622769518,
--        0.35000017059734956,
--        7.304799782417348
-+        -0.05049023702179553,
-+        -1.0867788310437068,
-+        3.8412768720085744,
-+        6.244938951771986,
-+        0.44982101925751167,
-+        -1.2074624474919646,
-+        1.8648453532700737,
-+        0.6932318374586233,
-+        0.040086035980922835,
-+        -1.6094146716321491,
-+        1.801550420637715,
-+        8.419812587589302,
-+        -0.9235239500504008,
-+        1.496568178825899,
-+        1.9411973453754565,
-+        0.3501253750433889,
-+        4.265023221858595
+-        -0.2989508367970306,
+-        -1.0835510983258347,
+-        2.073611128742896,
+-        1.8500176954510883,
+-        0.5915935091413308,
+-        1.0102947389811188,
+-        0.8763303557715332,
+-        1.5889135884531902,
+-        0.6370005390815651,
+-        -2.5656692667883076,
+-        0.803503123823176,
+-        0.3509088556794559,
+-        -0.06453768537767272,
+-        -2.067450630830724,
+-        0.8018197921532987,
+-        7.496443233238503,
+-        -0.7190428808165891,
+-        2.0146828247826107,
+-        1.1590473316272067,
+-        0.3500000274159624,
+-        9.24109655362092
++        -0.04678503262535761,
++        -1.0811475499841199,
++        3.8633635517587517,
++        5.846433866681726,
++        0.460848885876911,
++        -1.1986782803139724,
++        1.8373480301611853,
++        0.7697684637053034,
++        0.02423225752032035,
++        -1.6285423919383506,
++        1.8000135430363249,
++        8.716518227734987,
++        -0.9370456170803052,
++        1.5225388594514715,
++        1.8789813121807784,
++        0.35000000009966076,
++        4.171575052798563
        ]
      },
      "socket_offset": {
@@ -188,11 +188,11 @@
          segments=pts[1:-1]
          X,Y,Z=(segments+off).reshape(-1,3).T
 -        bed=-8.57+np.clip(np.maximum(X-20.3,43.4+Y),0,1.25)
-+        bed=-8.32-np.clip(np.minimum(13.2-X,-Y-45.4),0,1.25)
++        bed=(-8.23 if d>0 else -8.32)-np.clip(np.minimum(13.2-X,-Y-45.4),0,1.25)
          sw=segments[-17:]
          # Two ribbon edges and the interior of each span near the outlet.
          # Penalise distance from the socket bottom and the near vertical edge.
-@@ -38,13 +38,12 @@
+@@ -38,15 +38,14 @@
          dist=np.hypot(np.maximum(0.,np.abs(xx-23.67)-tol),np.maximum(0.,np.abs(yy+47)-tol))
          peg13=np.maximum(0,np.minimum(1.52-dist,zz+4.25))
          # Curve down before reaching the PCB edge at Y=51.6.
@@ -200,16 +200,20 @@
 +        margin=np.maximum(0,np.minimum(yy+52.14,zz+2.27))
          # Keep the second arc below the outer corner of the SW12 socket.
          u,v,w=(segments[8:24]-pos).reshape(-1,3).T
-         blade=np.maximum(0,np.minimum.reduce((17.92-u,-46.35-v,51.0+v,w+4.47)))
+-        # With extra length, seed a deeper loop under the socket toe.
+-        toe,depth,weight=(18.20,4.70,.85) if d>0 or (d==0 and off.any()) else (17.92,4.47,.4)
++        # Clear the inward metal toe of SW13 as well when the ribbon is long.
++        toe,depth=(21.5,4.65) if d>0 else (17.92,4.47)
+         blade=np.maximum(0,np.minimum.reduce((toe-u,-46.35-v,51.0+v,w+depth)))
 -        step=np.maximum(0,np.minimum.reduce((xx-25.90,yy+56.55,zz+2.2)))
--        return np.r_[step*2.0,blade*.4,margin*1.4,peg13*.45,e[:3]-pos,e[3:]*6,l-length,np.maximum(0,Z-(-4.4+pos[2]))[25:60]*.35,
+-        return np.r_[step*2.0,blade*weight,margin*1.4,peg13*.45,e[:3]-pos,e[3:]*6,l-length,np.maximum(0,Z-(-4.4+pos[2]))[25:60]*.35,
 -                     np.minimum(0,Z-bed)*.48,corner*.10,(q-ref)*scales*.009,
 +        return np.r_[blade*.3,margin*1.4,peg13*.45,e[:3]-pos,e[3:]*6,l-length,np.maximum(0,Z-(-4.4+pos[2]))[25:60]*.35,
-+                     np.minimum(0,Z-bed)*.12,corner*.10,(q-ref)*scales*.009,
++                     np.minimum(0,Z-bed)*(.22 if d>0 else .12),corner*.10,(q-ref)*scales*.009,
                       min(0.,q[-4]-1.35)*.40,q[-5]*.25,(q[-1]-lo[-1])*.022,(q[-3]-1.8)*.014]
      a=least_squares(obj,np.clip(a,lo,hi),bounds=(lo,hi),max_nfev=135 if strong else 42).x
      ref2=a.copy()
-@@ -60,15 +59,16 @@
+@@ -62,15 +61,16 @@
  def cases(side,cfg,offset=(0.,0.,0.),length_delta=0.):
      # Rigid displacement of the sensor-side connector in CAD coordinates.
      offset=np.asarray(offset)
@@ -228,7 +232,7 @@
          a=start
          for index,shift in enumerate(poses()):
              if index:a=left_bends(a if index<LIFT_POSITIONS else start,shift,offset,length_delta,cfg)
-@@ -76,52 +76,39 @@
+@@ -78,52 +78,43 @@
          return
      length=cfg['sensor']['free_length'][side]+length_delta
      rule=cfg['sensor']['ribbon']
@@ -290,7 +294,7 @@
 +                pts,e,l=sweep(side,q,6)
 +                sections=pts[1:-1]
 +                X,Y,Z=(sections+offset).reshape(-1,3).T
-+                bed=-8.23 + .08*max(0.,length_delta)
++                bed=-8.06 + .08*max(0.,length_delta)
 +                ceil=np.maximum(baseline[:,:,2].ravel()+z,-4.55+z)
 +                # Rounded centre post under SW14. Steer the outside edge
 +                # of the second curve and the adjacent span past its tip.
@@ -298,7 +302,11 @@
 +                u,v,w=(np.concatenate([sections[:15],span])+offset-shift).reshape(-1,3).T
 +                radius=np.hypot(u-92.875,v+47)
 +                post=np.maximum(0,np.minimum(3.20-radius,w+4.08))
-+                return np.r_[post*.30,e[:3]+offset-shift,e[3:]*6,l-length,np.maximum(0,Z-ceil)*.05,np.minimum(0,Z-bed)*.12,(q-ref)*scales*.009,(sections-prev).ravel()*.0018]
++                if length_delta>0:
++                    # A long cable can reach the left locator of SW14.
++                    locator=np.hypot(u-87.795,v+47)
++                    post=np.maximum(post,np.maximum(0,np.minimum(1.6-locator,w+4.1)))
++                return np.r_[post*.30,e[:3]+offset-shift,e[3:]*6,l-length,np.maximum(0,Z-ceil)*.05,np.minimum(0,Z-bed)*.50,(q-ref)*scales*.009,(sections-prev).ravel()*.0018]
 +            a=least_squares(obj,a,bounds=(lo,hi),max_nfev=22).x
 +            def reg(q):
 +                _,e,l=sweep(side,q,5)
@@ -325,17 +333,17 @@
  def sweep(side,a,steps=24):
 --- a/scripts/mechanics.py
 +++ b/scripts/mechanics.py
-@@ -72,8 +72,7 @@
+@@ -85,8 +85,7 @@
      from sensor_fit import passives, body as passive
      devices=[passive(x,y,w,d,z,r) for _,x,y,w,d,z in passives()] if not fit else []
      axis_z=h["pcb_distance"]+h["ribbon"]["centre_height_mm"]
 -    straight=5.5 if fit or approach else h['ribbon']['min_exit_sensor']
--    start=body(h["socket_offset"][side],-19.15-straight/2,axis_z-.20,axis_z+.20,4.6,straight)
-+    start=body(h["socket_offset"][side],-21.9,axis_z-.20,axis_z+.20,4.6,5.5)
+-    start=body(h["socket_offset"][side],-19.50-straight/2,axis_z-.20,axis_z+.20,4.6,straight)
++    start=body(h["socket_offset"][side],-22.25,axis_z-.20,axis_z+.20,4.6,5.5)
      def place(v):
          return v.rotate((0,0,h["roll"][side])).rotate((0,-angle,0)).rotate((0,0,h["yaw"][side])).translate((0,0,h['centre_z'][side]-cfg['floor']))
      if approach:
-@@ -337,10 +336,10 @@
+@@ -352,10 +351,10 @@
      if not straight:tray-=jackcut(jx)
      tray-=usb_throat(mx)
      # Open the underside to the USB face. Round the two inner corners.
@@ -349,7 +357,7 @@
 
 
      tray-=disk(bx,by,-20,6 if side=='left' else 10.8,23)
-@@ -510,14 +509,8 @@
+@@ -525,14 +524,8 @@
      check(tape,tape-mask.translate((0,0,-.25)),'adhesive land')
      emit(mask.translate((-tx,88,1.2)),side+'-trim')
      if side=='left':
@@ -366,7 +374,7 @@
      zc=sensor_cfg['centre_z'][side]
      t=radians(sensor_cfg['bearing_deg'][side][2])
      ux=bx-sign*(r+2)*cos(t)
-@@ -688,26 +681,23 @@
+@@ -703,26 +696,23 @@
          saddle+=local(box(u,-2.4,-r-10.5,1.25,12,3.1))
      for u in (-7.2,7.2):
          saddle+=local(box(u,6.8,-r-11.2,2.5,1.6,5.2))
@@ -379,8 +387,8 @@
 +    tray+=(saddle^incline(bottom+1.1))-box(bx,by,6.05,80,80,20) if side=="right" else saddle^incline(bottom+1.1)
      tray-=envelope+entry
      # Datum lands, 0.10 mm allowance for insulating adhesive.
-     for u in (-7.22,7.22):
-         land=local(box(u,-2,-r-10.3,1.15,10,2.8))
+     for u in (-7.2,7.2):
+         land=local(box(u,-2,-r-10.3,1.32,15.5,2.8))
          land=land^limit^incline(bottom+1.1)
 -        land-=box(bx,by,10.65 if side=='left' else 8.82,80,80,20)
 +        land-=box(bx,by,8.55 if side=='left' else 6.05,80,80,20)
@@ -395,10 +403,10 @@
          tray-=pocket
 -        tray-=box(35,69.5,-7.60,4,5,1.6)
 -    else:tray-=box(95,52,-8.80,25,23,3.5).minkowski_sum(M.sphere(.5,20))
-     check(tray,hardware,'sensor mounting lands')
-     check(hardware,hardware-incline(bottom+.5),'desk')
-     check(hardware,rails,'cover')
-@@ -899,7 +889,7 @@
+     if side=='left':
+         # Through the top for insertion, stop above the screw head seat.
+         tray-=box(-1.015,62.55,-2.4,2.18,16.5,8.2)
+@@ -928,7 +918,7 @@
          assert traces==list(poses()) and len(traces)==67
          # 0.16 mm envelope per face. Check rigid edges separately from
          # rounded switch locators (see mx_peg_fit.py for the length sweep).

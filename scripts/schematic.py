@@ -11,7 +11,7 @@ def draw(side):
     root=e.uid(side,'root')
     folder=e.root/'hardware'/side
     parts=[p for p in e.components(side) if not p.ref.startswith('H')]
-    revision='RGB - DEV-18288' if side!='sensor' else '1D - PROTOTYPE'
+    revision='RGB - DEV-18288' if side!='sensor' else '1F - TOP SMT'
     prefix=f'(kicad_sch(version 20231120)(generator "dialume")(uuid "{root}")(paper "A2")(title_block(title "Dialume / {side}")(rev "{revision}"))'
     if side!="sensor":prefix=prefix.replace('(paper "A2")','(paper "A0")')
     symbols={}

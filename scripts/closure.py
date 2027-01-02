@@ -41,9 +41,11 @@ def left_bends(a,t,off,d,cfg,strong=False):
         margin=np.maximum(0,np.minimum(yy+52.08,zz+2.18))
         # Keep the second arc below the outer corner of the SW12 socket.
         u,v,w=(segments[8:24]-pos).reshape(-1,3).T
-        blade=np.maximum(0,np.minimum.reduce((17.92-u,-46.35-v,51.0+v,w+4.47)))
+        # With extra length, seed a deeper loop under the socket toe.
+        toe,depth,weight=(18.20,4.70,.85) if d>0 or (d==0 and off.any()) else (17.92,4.47,.4)
+        blade=np.maximum(0,np.minimum.reduce((toe-u,-46.35-v,51.0+v,w+depth)))
         step=np.maximum(0,np.minimum.reduce((xx-25.90,yy+56.55,zz+2.2)))
-        return np.r_[step*2.0,blade*.4,margin*1.4,peg13*.45,e[:3]-pos,e[3:]*6,l-length,np.maximum(0,Z-(-4.4+pos[2]))[25:60]*.35,
+        return np.r_[step*2.0,blade*weight,margin*1.4,peg13*.45,e[:3]-pos,e[3:]*6,l-length,np.maximum(0,Z-(-4.4+pos[2]))[25:60]*.35,
                      np.minimum(0,Z-bed)*.48,corner*.10,(q-ref)*scales*.009,
                      min(0.,q[-4]-1.35)*.40,q[-5]*.25,(q[-1]-lo[-1])*.022,(q[-3]-1.8)*.014]
     a=least_squares(obj,np.clip(a,lo,hi),bounds=(lo,hi),max_nfev=135 if strong else 42).x
