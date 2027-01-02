@@ -1,6 +1,7 @@
 """Dimensioned sections at the USB centreline. Uses the split tray and grip solids."""
 from usb_access import root,box,read,desk,location,collar,USB_Z
 from mcu_fit import boxes
+from electronics import edge
 from PIL import Image,ImageDraw,ImageFont
 import os
 ink='#173349'
@@ -25,7 +26,7 @@ for i,s in enumerate(('left','right')):
     def rect(a,b,z,h,c):
         d.rectangle([X(b),Z(z+h),X(a),Z(z)],fill=c)
     label(76,dy-150,['左手','右手'][i],32)
-    rect(0,26,-1.6,1.6,'#74928a')
+    rect(min(y for _,y in edge(s)),26,-1.6,1.6,'#74928a')
     side(desk(read(s,'tray'),True)^box(x,8,-18,1,39,18),'#30475e')
     for name,col,u,v,z,w,t,h in boxes(s):
         if name in ('MCU','USB') and col in ('spark','metal'):

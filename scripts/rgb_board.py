@@ -35,7 +35,8 @@ def install(s,parts,add,cfg):
         a=180 if (s=='left' and k in [1,2,3,4,5,6,13,14,15,16] or s=='right' and k in [1,2,3,4,5,11,12,13,14,15]) else 0
         x,y=sw.x,sw.y+5.08
         if s=='left' and k==12:x+=1.80;y=sw.y+5.9;a=90
-        if s=='left' and k==13:x+=1.55
+        if k in (13,14):y-=.15  # increase clearance to the ball recess
+        if s=='left' and k==13:x+=1.95;y=sw.y+4.58
         p=add('L'+str(k),'SK6812MINI-EA-'+str(a),x,y)
         for j,(dx,dy,n) in enumerate([(-2.775,-.755,'VLED'),(-2.775,.755,f'LED{i+1}' if i+1<len(chains[s]) else None),(2.775,.755,'GND'),(2.775,-.755,f'LED{i}')]):
             p.pad(j+1,n,*rot(dx,dy,a),*((.82,.75) if a==90 else (.75,.82)),0,['VDD','DOUT','GND','DIN'][j])

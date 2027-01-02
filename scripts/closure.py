@@ -91,7 +91,7 @@ def cases(side,cfg,offset=(0.,0.,0.),length_delta=0.):
         z=shift[2]
         if index>=LIFT_POSITIONS:
             a=initial.copy()
-            # Seed the last fold away from D14 during forward suspension travel.
+            # Bias the final fold past D14 (X=96.15, half-width 2.05) during suspension travel.
             if z<0 and shift[1]>0 and shift[0]>=0:a[-5]=-.90
         ref=a.copy()
         baseline=sweep(side,initial,6)[0][1:-1]
@@ -116,7 +116,7 @@ def cases(side,cfg,offset=(0.,0.,0.),length_delta=0.):
             near=np.maximum(0,np.minimum.reduce((u-89.32,v+54.7,-v-49.,w+3.98)))
             p=sections[-9:]+offset-shift
             u,v,w=(p[:,0,None]+np.linspace(0,1,23)[None,:,None]*(p[:,1,None]-p[:,0,None])).reshape(-1,3).T
-            diode=np.maximum(0,np.minimum.reduce((98.40-u,v+56.68,-v-53.98,w+3.48)))
+            diode=np.maximum(0,np.minimum.reduce((98.675-u,v+56.68,-v-53.98,w+3.48)))
             return np.r_[diode*.7,near*.65,edge*1.6,post*.30,e[:3]+offset-shift,e[3:]*6,l-length,np.maximum(0,Z-ceil)*.05,np.minimum(0,Z-bed)*.48,(q-ref)*scales*.009,(sections-prev).ravel()*.0018]
         a=least_squares(obj,a,bounds=(lo,hi),max_nfev=115).x
         def reg(q):

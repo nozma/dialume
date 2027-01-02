@@ -62,6 +62,11 @@ def travel():
             gap=min(sensor.min_gap(moving.translate(t),3) for t in poses)
             print(side,'sensor to',name,gap)
             assert gap>.30
+        tray=desk(read(side,'tray'),True)
+        rear=board^box(62,0,-2,150,4,3)
+        rear_gap=min(tray.min_gap(rear.translate(t),1) for t in poses)
+        print(side,'rear PCB to tray',rear_gap)
+        assert rear_gap>.30
         if side=='left':
             web=desk(read(side,'tray'),True)^box(-3.6,62,0,5,10,5.5)
             gap=min(web.min_gap(board.translate(t),1) for t in poses)

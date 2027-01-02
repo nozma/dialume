@@ -75,7 +75,7 @@ for side in ['left','right','sensor']:
                     real[ext=='PTH.drl'][round(float(x)-25,4),round(-float(y)-25,4),diameter]+=1
         if ext=='gm1':
             path=edge(side)
-            assert len(path)==dict(left=38,right=33,sensor=15)[side] and path[0]==path[-1]
+            assert len(path)==dict(left=42,right=37,sensor=15)[side] and path[0]==path[-1]
             expected_lines=[]
             for a,b in zip(path,path[1:]):
                 for (x,y),cmd in [(a,2),(b,1)]:

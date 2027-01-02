@@ -320,6 +320,8 @@ def half(side,straight=False):
     outer=(box(62-extx/2,42.6,-28,142+extx,90.8,28.4)+disk(bx,by,-28,r+4.65,28.4))^incline(bottom)
     seat=floor+step
     cavity=box(62-extx/2,42.05,seat,126+extx,85.9,18)+disk(bx,by,seat,r+2.8,18)
+    # Rear PCB travel and vertical insertion. Preserve the lower wall around the ports.
+    cavity+=box(62-extx/2,-.1,-2.4,126+extx,2,4)
     envelope,entry=optics(side,r,.25)
     envelope=envelope.translate((bx,-by,floor))
     entry=entry.translate((bx,-by,floor))
@@ -342,12 +344,15 @@ def half(side,straight=False):
     rear_void-=box(bx,by-25,-25,18,10,17)
     # Full-depth front and circular walls. Keep the common desk plane.
     tray=outer-(cavity+rear_void+pocket)
-    tray+=box(62-extx/2,-1.85,0,142+extx,1.9,5.8)
+    tray+=box(62-extx/2,-1.95,0,142+extx,1.7,5.8)
     tray+=box(62-extx/2,86.5,0,142+extx,3,5.9)-disk(bx,by,-1,r+2.8,8)
     tray+=disk(bx,by,0,r+4.65,5.9)-disk(bx,by,-1,r+2.8,8)-box(62,25,-1,126,120,8)
     # Rear-facing J1 on the switch side. Leave the slot open for
     # vertical assembly of the split case. Straight omits both jacks.
     tray+=port_shield(side,mx)
+    if not straight:
+        # Retain the 0.60 mm divider at J1. The local PCB setback clears it.
+        tray+=box(jx,-1.25,-2.50,12,.7,2.50)
     if not straight:tray-=jackcut(jx)
     tray-=usb_throat(mx)
     # Open the underside to the USB face. Round the two inner corners.

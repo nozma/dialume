@@ -1,0 +1,353 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 640" width="1400" height="640">
+<title>Dialume 主基板の部品本体と外周の間隔</title>
+<rect width="1400" height="640" fill="#f7f9fa"/>
+<g font-family="sans-serif" fill="#1c394a">
+<text x="52" y="49" font-size="29" font-weight="bold">Dialume　主基板の端距離</text>
+<text x="1348" y="47" font-size="19" text-anchor="end">単位 mm　／　上面から見た裏面実装位置　／　奥が上</text>
+<text x="54" y="100" font-weight="bold" font-size="21">左　139 点　／　最小 L13　2.6185 mm</text><g transform="translate(66 128) scale(4.85)">
+<polygon points="0.0000,-0.4000 93.2500,-0.4000 93.6500,-0.1800 106.3500,-0.1800 106.7500,-0.4000 124.0000,-0.4000 124.0000,84.0000 65.9250,84.0000 65.9250,73.1250 65.8489,71.5763 65.6214,70.0426 65.2447,68.5385 64.7223,67.0786 64.0594,65.6769 63.2622,64.3470 62.3386,63.1016 61.2973,61.9527 60.1484,60.9114 58.9030,59.9878 57.5731,59.1906 56.1714,58.5277 54.7115,58.0053 53.2074,57.6286 51.6737,57.4011 50.1250,57.3250 50.1250,56.0000 29.3000,56.0000 28.1000,55.4000 26.4500,55.4000 26.4500,51.6000 19.0000,51.6000 19.0000,65.6000 19.7000,65.6000 19.7000,71.6000 19.0000,71.6000 19.0000,84.0000 0.0000,84.0000 0.0000,70.0000 -1.4500,68.5500 -1.4500,56.5000 0.0000,55.0500 0.0000,-0.4000" stroke-width=".14" stroke="#a36227" fill="#ffe4c1"/>
+<polygon points="2.5000,2.1000 2.5000,55.0500 2.4923,55.2461 2.4692,55.4411 2.4309,55.6336 2.3776,55.8225 2.3097,56.0067 2.2275,56.1850 2.1316,56.3562 2.0225,56.5195 1.9010,56.6736 1.7678,56.8178 1.0500,57.5355 1.0500,67.5145 1.7678,68.2322 1.9010,68.3764 2.0225,68.5305 2.1316,68.6938 2.2275,68.8650 2.3097,69.0433 2.3776,69.2275 2.4309,69.4164 2.4692,69.6089 2.4923,69.8039 2.5000,70.0000 2.5000,81.5000 16.5000,81.5000 16.5000,71.6000 16.5077,71.4039 16.5308,71.2089 16.5691,71.0164 16.6224,70.8275 16.6903,70.6433 16.7725,70.4650 16.8684,70.2938 16.9775,70.1305 17.0990,69.9764 17.2000,69.8671 17.2000,67.3329 17.0990,67.2236 16.9775,67.0695 16.8684,66.9062 16.7725,66.7350 16.6903,66.5567 16.6224,66.3725 16.5691,66.1836 16.5308,65.9911 16.5077,65.7961 16.5000,65.6000 16.5000,51.6000 16.5077,51.4039 16.5308,51.2089 16.5691,51.0164 16.6224,50.8275 16.6903,50.6433 16.7725,50.4650 16.8684,50.2938 16.9775,50.1305 17.0990,49.9764 17.2322,49.8322 17.3764,49.6990 17.5305,49.5775 17.6938,49.4684 17.8650,49.3725 18.0433,49.2903 18.2275,49.2224 18.4164,49.1691 18.6089,49.1308 18.8039,49.1077 19.0000,49.1000 26.4500,49.1000 26.6461,49.1077 26.8411,49.1308 27.0336,49.1691 27.2225,49.2224 27.4067,49.2903 27.5850,49.3725 27.7562,49.4684 27.9195,49.5775 28.0736,49.6990 28.2178,49.8322 28.3510,49.9764 28.4725,50.1305 28.5816,50.2938 28.6775,50.4650 28.7597,50.6433 28.8276,50.8275 28.8809,51.0164 28.9192,51.2089 28.9423,51.4039 28.9500,51.6000 28.9500,53.0509 29.0421,53.0843 29.2180,53.1639 29.8902,53.5000 50.1250,53.5000 50.3211,53.5077 50.5161,53.5308 50.7086,53.5691 50.8975,53.6224 51.0817,53.6903 51.2600,53.7725 51.4312,53.8684 51.5945,53.9775 51.7486,54.0990 51.8928,54.2322 52.0260,54.3764 52.1475,54.5305 52.2566,54.6938 52.3525,54.8650 52.4067,54.9825 53.5742,55.1557 53.8148,55.2035 55.3189,55.5802 55.5538,55.6515 57.0137,56.1739 57.2402,56.2677 58.6419,56.9306 58.8585,57.0463 60.1884,57.8435 60.3922,57.9797 61.6376,58.9033 61.8273,59.0590 62.9762,60.1003 63.1497,60.2738 64.1910,61.4227 64.3467,61.6124 65.2703,62.8578 65.4065,63.0616 66.2037,64.3915 66.3194,64.6081 66.9823,66.0098 67.0761,66.2363 67.5985,67.6962 67.6698,67.9311 68.0465,69.4352 68.0943,69.6758 68.3218,71.2095 68.3459,71.4536 68.4220,73.0023 68.4250,73.1250 68.4250,81.5000 121.5000,81.5000 121.5000,2.1000 107.3747,2.1000 107.3672,2.1037 107.1725,2.1808 106.9720,2.2414 106.7671,2.2850 106.5593,2.3112 106.3500,2.3200 93.6500,2.3200 93.4407,2.3112 93.2329,2.2850 93.0280,2.2414 92.8275,2.1808 92.6328,2.1037 92.6253,2.1000 2.5000,2.1000" stroke-width=".14" stroke="#c88949" fill="#ffffff"/>
+<rect x="98.1000" y="19.4500" width="3.8000" height="3.1000" fill="#a3b8c1"><title>U2　19.6300 mm</title></rect>
+<rect x="98.7000" y="29.3750" width="2.6000" height="2.4500" fill="#a3b8c1"><title>U3　22.7000 mm</title></rect>
+<rect x="92.3000" y="19.6750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C3　19.8550 mm</title></rect>
+<rect x="103.4000" y="19.8750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C4　18.6000 mm</title></rect>
+<rect x="92.1000" y="29.9750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C5　29.9000 mm</title></rect>
+<rect x="103.4000" y="29.9750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C6　18.6000 mm</title></rect>
+<rect x="103.0000" y="23.1750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R4　19.0000 mm</title></rect>
+<rect x="98.1000" y="39.4500" width="3.8000" height="3.1000" fill="#a3b8c1"><title>Q1　22.1000 mm</title></rect>
+<rect x="99.0000" y="44.3750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R5　23.0000 mm</title></rect>
+<rect x="92.2000" y="38.5750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R6　29.8000 mm</title></rect>
+<rect x="99.9500" y="13.5750" width="1.7000" height="1.2500" fill="#a3b8c1"><title>D91　13.7550 mm</title></rect>
+<rect x="99.5000" y="16.3750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R1　16.5550 mm</title></rect>
+<rect x="59.0000" y="17.8750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C1　18.2750 mm</title></rect>
+<rect x="64.0000" y="17.8750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C2　18.2750 mm</title></rect>
+<rect x="14.6500" y="3.6500" width="3.1000" height="3.1000" fill="#a3b8c1"><title>U4　4.0500 mm</title></rect>
+<rect x="17.6500" y="18.4500" width="3.1000" height="3.1000" fill="#a3b8c1"><title>U5　17.6500 mm</title></rect>
+<rect x="16.6000" y="7.3000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C7　7.7000 mm</title></rect>
+<rect x="19.9000" y="14.0750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C8　14.4750 mm</title></rect>
+<rect x="20.2000" y="17.0000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C9　17.4000 mm</title></rect>
+<rect x="17.0000" y="17.0000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C10　17.0000 mm</title></rect>
+<rect x="12.4000" y="18.0000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R11　12.4000 mm</title></rect>
+<rect x="10.2000" y="23.5000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C14　10.2000 mm</title></rect>
+<rect x="20.1000" y="22.5000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C11　20.1000 mm</title></rect>
+<rect x="15.4750" y="36.4500" width="6.6500" height="5.1000" fill="#a3b8c1"><title>U6　10.0500 mm</title></rect>
+<rect x="20.4000" y="34.1000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C12　16.7000 mm</title></rect>
+<rect x="17.0000" y="34.1000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C13　16.7048 mm</title></rect>
+<rect x="19.9000" y="27.2500" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R7　19.9000 mm</title></rect>
+<rect x="16.7000" y="24.5000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R8　16.7000 mm</title></rect>
+<rect x="20.1000" y="41.9000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R9　8.9000 mm</title></rect>
+<rect x="16.7000" y="42.3000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R10　8.5288 mm</title></rect>
+<rect x="1.3500" y="59.0000" width="7.1000" height="5.6000" fill="#a3b8c1"><title>J2　2.8000 mm</title></rect>
+<rect x="6.2250" y="24.7250" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D1　6.2250 mm</title></rect>
+<rect x="3.6650" y="9.3700" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW1　3.6650 mm</title></rect>
+<text x="9.115" y="12.835" text-anchor="middle" fill="white" font-size="1.66">SW1</text>
+<rect x="32.7250" y="18.8000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D2　19.2000 mm</title></rect>
+<rect x="22.6650" y="2.2450" width="10.9000" height="5.8900" fill="#106665"><title>SW2　2.6450 mm</title></rect>
+<text x="28.115" y="5.710" text-anchor="middle" fill="white" font-size="1.66">SW2</text>
+<rect x="51.9200" y="16.8750" width="1.6000" height="2.6500" fill="#a3b8c1"><title>D3　17.2750 mm</title></rect>
+<rect x="41.6650" y="2.2450" width="10.9000" height="5.8900" fill="#106665"><title>SW3　2.6450 mm</title></rect>
+<text x="47.115" y="5.710" text-anchor="middle" fill="white" font-size="1.66">SW3</text>
+<rect x="68.0250" y="16.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D4　16.8000 mm</title></rect>
+<rect x="60.6650" y="2.2450" width="10.9000" height="5.8900" fill="#106665"><title>SW4　2.6450 mm</title></rect>
+<text x="66.115" y="5.710" text-anchor="middle" fill="white" font-size="1.66">SW4</text>
+<rect x="84.4250" y="16.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D5　16.8000 mm</title></rect>
+<rect x="79.6650" y="2.2450" width="10.9000" height="5.8900" fill="#106665"><title>SW5　2.6450 mm</title></rect>
+<text x="85.115" y="5.710" text-anchor="middle" fill="white" font-size="1.66">SW5</text>
+<rect x="114.4250" y="16.9000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D6　6.9250 mm</title></rect>
+<rect x="108.1650" y="2.2450" width="10.9000" height="5.8900" fill="#106665"><title>SW6　2.6450 mm</title></rect>
+<text x="113.615" y="5.710" text-anchor="middle" fill="white" font-size="1.66">SW6</text>
+<rect x="8.4250" y="42.5250" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D7　8.4250 mm</title></rect>
+<rect x="3.6650" y="28.3700" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW7　3.6650 mm</title></rect>
+<text x="9.115" y="31.835" text-anchor="middle" fill="white" font-size="1.66">SW7</text>
+<rect x="27.4250" y="35.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D8　14.6325 mm</title></rect>
+<rect x="22.6650" y="21.2450" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW8　21.6450 mm</title></rect>
+<text x="28.115" y="24.710" text-anchor="middle" fill="white" font-size="1.66">SW8</text>
+<rect x="46.1750" y="35.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D9　19.0000 mm</title></rect>
+<rect x="41.6650" y="21.2450" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW9　21.6450 mm</title></rect>
+<text x="47.115" y="24.710" text-anchor="middle" fill="white" font-size="1.66">SW9</text>
+<rect x="65.4250" y="35.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D10　23.4323 mm</title></rect>
+<rect x="60.6650" y="21.2450" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW10　21.6450 mm</title></rect>
+<text x="66.115" y="24.710" text-anchor="middle" fill="white" font-size="1.66">SW10</text>
+<rect x="84.4250" y="35.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D11　34.0225 mm</title></rect>
+<rect x="79.6650" y="21.2450" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW11　21.6450 mm</title></rect>
+<text x="85.115" y="24.710" text-anchor="middle" fill="white" font-size="1.66">SW11</text>
+<rect x="13.4750" y="55.2000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D12　2.8750 mm</title></rect>
+<rect x="3.6650" y="47.3700" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW12　3.6650 mm</title></rect>
+<text x="9.115" y="50.835" text-anchor="middle" fill="white" font-size="1.66">SW12</text>
+<rect x="34.3250" y="48.1000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D13　6.3000 mm</title></rect>
+<rect x="22.6650" y="40.2450" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW13　5.4650 mm</title></rect>
+<text x="28.115" y="43.710" text-anchor="middle" fill="white" font-size="1.66">SW13</text>
+<rect x="51.2250" y="48.5000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D14　6.0017 mm</title></rect>
+<rect x="41.6650" y="40.2450" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW14　9.8650 mm</title></rect>
+<text x="47.115" y="43.710" text-anchor="middle" fill="white" font-size="1.66">SW14</text>
+<rect x="65.4250" y="54.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D15　7.1827 mm</title></rect>
+<rect x="60.6650" y="40.2450" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW15　13.1822 mm</title></rect>
+<text x="66.115" y="43.710" text-anchor="middle" fill="white" font-size="1.66">SW15</text>
+<rect x="84.4250" y="54.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D16　22.5477 mm</title></rect>
+<rect x="79.6650" y="40.2450" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW16　24.2321 mm</title></rect>
+<text x="85.115" y="43.710" text-anchor="middle" fill="white" font-size="1.66">SW16</text>
+<rect x="3.2750" y="75.0000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D17　3.2750 mm</title></rect>
+<rect x="3.6650" y="66.3700" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW17　3.6650 mm</title></rect>
+<text x="9.115" y="69.835" text-anchor="middle" fill="white" font-size="1.66">SW17</text>
+<rect x="80.5250" y="75.3000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D18　7.1000 mm</title></rect>
+<rect x="70.1650" y="66.3700" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW18　4.2773 mm</title></rect>
+<text x="75.615" y="69.835" text-anchor="middle" fill="white" font-size="1.66">SW18</text>
+<rect x="99.5250" y="75.3000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D19　7.1000 mm</title></rect>
+<rect x="89.1650" y="66.3700" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW19　11.7400 mm</title></rect>
+<text x="94.615" y="69.835" text-anchor="middle" fill="white" font-size="1.66">SW19</text>
+<rect x="118.5250" y="75.3000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D20　2.8250 mm</title></rect>
+<rect x="108.1650" y="66.3700" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW20　4.9350 mm</title></rect>
+<text x="113.615" y="69.835" text-anchor="middle" fill="white" font-size="1.66">SW20</text>
+<rect x="99.4250" y="27.2000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D21　21.9250 mm</title></rect>
+<rect x="99.4250" y="46.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D22　21.9250 mm</title></rect>
+<rect x="54.8000" y="34.7000" width="4.4000" height="5.0000" fill="#a3b8c1"><title>U12　16.9572 mm</title></rect>
+<rect x="51.7000" y="33.2000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R30　22.0563 mm</title></rect>
+<rect x="50.7000" y="30.2000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R31　25.0066 mm</title></rect>
+<rect x="50.7000" y="36.3000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R32　18.9087 mm</title></rect>
+<rect x="33.2000" y="11.9000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R33　12.3000 mm</title></rect>
+<rect x="79.6000" y="62.7500" width="3.8000" height="3.1000" fill="#a3b8c1"><title>U13　14.5784 mm</title></rect>
+<rect x="10.1000" y="4.2500" width="3.8000" height="3.1000" fill="#a3b8c1"><title>U14　4.6500 mm</title></rect>
+<rect x="58.2000" y="40.4000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C30　16.8596 mm</title></rect>
+<rect x="83.2000" y="61.6000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C31　18.9756 mm</title></rect>
+<rect x="83.2000" y="56.6000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C32　20.8418 mm</title></rect>
+<rect x="11.2000" y="3.0000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C33　3.4000 mm</title></rect>
+<rect x="13.0000" y="7.8000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C34　8.2000 mm</title></rect>
+<rect x="7.8000" y="5.4000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R34　5.8000 mm</title></rect>
+<rect x="8.1500" y="19.8050" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L1　8.1500 mm</title></rect>
+<rect x="14.2940" y="21.7050" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C101　14.2940 mm</title></rect>
+<rect x="27.1500" y="12.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L2　13.0800 mm</title></rect>
+<rect x="32.4940" y="15.9800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C102　16.3800 mm</title></rect>
+<rect x="46.1500" y="12.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L3　13.0800 mm</title></rect>
+<rect x="52.2940" y="14.5800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C103　14.9800 mm</title></rect>
+<rect x="65.1500" y="12.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L4　13.0800 mm</title></rect>
+<rect x="71.2940" y="14.5800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C104　14.9800 mm</title></rect>
+<rect x="84.1500" y="12.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L5　13.0800 mm</title></rect>
+<rect x="90.2940" y="14.5800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C105　14.9469 mm</title></rect>
+<rect x="112.6500" y="12.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L6　8.1500 mm</title></rect>
+<rect x="118.2940" y="14.5800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C106　4.7060 mm</title></rect>
+<rect x="84.1500" y="31.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L11　32.0800 mm</title></rect>
+<rect x="80.2060" y="31.2800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C111　31.6800 mm</title></rect>
+<rect x="65.1500" y="31.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L10　25.6692 mm</title></rect>
+<rect x="61.2060" y="31.2800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C110　26.6345 mm</title></rect>
+<rect x="46.1500" y="31.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L9　21.5200 mm</title></rect>
+<rect x="42.2060" y="31.2800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C109　24.2200 mm</title></rect>
+<rect x="27.1500" y="31.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L8　17.1343 mm</title></rect>
+<rect x="23.2060" y="31.2800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C108　19.8200 mm</title></rect>
+<rect x="8.1500" y="38.8050" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L7　8.1500 mm</title></rect>
+<rect x="4.2060" y="38.4050" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C107　4.2060 mm</title></rect>
+<rect x="10.1500" y="58.4250" width="2.8000" height="3.2000" fill="#a3b8c1"><title>L12　6.0500 mm</title></rect>
+<rect x="13.1000" y="63.9500" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C112　4.9000 mm</title></rect>
+<rect x="8.1500" y="76.8050" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L17　4.3950 mm</title></rect>
+<rect x="13.4000" y="78.0600" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C117　4.6000 mm</title></rect>
+<rect x="29.1000" y="50.1800" width="3.2000" height="2.8000" fill="#a03c2c"><title>L13　2.6185 mm</title></rect>
+<text x="30.700" y="51.930" text-anchor="middle" fill="white" font-size="1.12">L13</text>
+<rect x="34.8440" y="52.5800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C113　2.9200 mm</title></rect>
+<rect x="46.1500" y="50.5300" width="3.2000" height="2.8000" fill="#106665"><title>L14　2.6700 mm</title></rect>
+<rect x="52.2940" y="52.5800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C114　3.6374 mm</title></rect>
+<rect x="65.1500" y="50.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L15　8.9484 mm</title></rect>
+<rect x="71.2940" y="52.5800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C115　13.3656 mm</title></rect>
+<rect x="84.1500" y="50.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L16　23.5027 mm</title></rect>
+<rect x="90.2940" y="52.5800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C116　29.1022 mm</title></rect>
+<rect x="112.6500" y="76.8050" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L20　4.3950 mm</title></rect>
+<rect x="108.7060" y="76.4050" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C120　7.0950 mm</title></rect>
+<rect x="93.6500" y="76.8050" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L19　4.3950 mm</title></rect>
+<rect x="89.7060" y="76.4050" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C119　7.0950 mm</title></rect>
+<rect x="74.6500" y="76.8050" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L18　4.3950 mm</title></rect>
+<rect x="70.7060" y="76.4050" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C118　4.7810 mm</title></rect>
+<rect x="87.7750" y="60.4500" width="2.4500" height="3.1000" fill="#a3b8c1"><title>U16　20.4500 mm</title></rect>
+<rect x="77.3750" y="54.0000" width="1.2500" height="2.0000" fill="#a3b8c1"><title>R35　16.3962 mm</title></rect>
+<rect x="75.3750" y="54.0000" width="1.2500" height="2.0000" fill="#a3b8c1"><title>R39　14.7103 mm</title></rect>
+<rect x="76.7500" y="58.7500" width="2.5000" height="2.5000" fill="#a3b8c1"><title>U15　13.3650 mm</title></rect>
+<rect x="75.6650" y="61.7500" width="3.6000" height="2.4000" fill="#a3b8c1"><title>FB1　11.2896 mm</title></rect>
+<rect x="74.9250" y="58.0000" width="1.2500" height="2.0000" fill="#a3b8c1"><title>C35　12.2592 mm</title></rect>
+<rect x="79.8250" y="58.5500" width="1.2500" height="2.0000" fill="#a3b8c1"><title>C36　16.4534 mm</title></rect>
+<rect x="81.7250" y="58.5500" width="1.2500" height="2.0000" fill="#a3b8c1"><title>C37　18.2130 mm</title></rect>
+<rect x="80.0250" y="56.9500" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R36　17.8252 mm</title></rect>
+<rect x="77.1550" y="56.9500" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R37　15.3077 mm</title></rect>
+<rect x="79.6000" y="54.2000" width="0.8000" height="1.6000" fill="#a3b8c1"><title>R38　18.4074 mm</title></rect>
+<rect x="75.2000" y="52.0000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C38　16.4784 mm</title></rect>
+<rect x="69.5000" y="54.7500" width="5.0000" height="9.5000" fill="#a3b8c1"><title>C39　5.5284 mm</title></rect>
+</g>
+<text x="725" y="100" font-weight="bold" font-size="21">右　154 点　／　最小 SW1　2.6193 mm</text><g transform="translate(737 128) scale(4.85)">
+<polygon points="0.0000,-0.4000 15.7000,-0.4000 16.1000,-0.1800 28.8000,-0.1800 29.2000,-0.4000 124.0000,-0.4000 124.0000,84.0000 92.0000,84.0000 92.0000,56.0000 89.5000,56.0000 88.9000,55.4000 80.0000,55.4000 79.4000,56.0000 62.0000,56.0000 62.0000,57.5750 60.0103,57.6728 58.0397,57.9651 56.1072,58.4491 54.2315,59.1202 52.4306,59.9720 50.7219,60.9962 49.1218,62.1829 47.6457,63.5207 46.3079,64.9968 45.1212,66.5969 44.0970,68.3056 43.2452,70.1065 42.5741,71.9822 42.0901,73.9147 41.7978,75.8853 41.7000,77.8750 41.7000,84.0000 0.0000,84.0000 0.0000,30.1500 -3.1500,27.0000 -3.1500,-0.4000 0.0000,-0.4000" stroke-width=".14" stroke="#a36227" fill="#ffe4c1"/>
+<polygon points="15.0753,2.1000 -0.6500,2.1000 -0.6500,25.9645 1.7678,28.3822 1.9010,28.5264 2.0225,28.6805 2.1316,28.8438 2.2275,29.0150 2.3097,29.1933 2.3776,29.3775 2.4309,29.5664 2.4692,29.7589 2.4923,29.9539 2.5000,30.1500 2.5000,81.5000 39.2000,81.5000 39.2000,77.8750 39.2030,77.7523 39.3008,75.7626 39.3249,75.5185 39.6172,73.5479 39.6650,73.3073 40.1490,71.3748 40.2202,71.1400 40.8913,69.2643 40.9852,69.0376 41.8370,67.2367 41.9527,67.0203 42.9769,65.3116 43.1132,65.1077 44.2999,63.5076 44.4555,63.3179 45.7933,61.8418 45.9668,61.6683 47.4429,60.3305 47.6326,60.1749 49.2327,58.9882 49.4366,58.8519 51.1453,57.8277 51.3617,57.7120 53.1626,56.8602 53.3893,56.7663 55.2650,56.0952 55.4998,56.0240 57.4323,55.5400 57.6729,55.4922 59.6319,55.2016 59.6903,55.0433 59.7725,54.8650 59.8684,54.6938 59.9775,54.5305 60.0990,54.3764 60.2322,54.2322 60.3764,54.0990 60.5305,53.9775 60.6938,53.8684 60.8650,53.7725 61.0433,53.6903 61.2275,53.6224 61.4164,53.5691 61.6089,53.5308 61.8039,53.5077 62.0000,53.5000 78.3753,53.5000 78.3764,53.4990 78.5305,53.3775 78.6938,53.2684 78.8650,53.1725 79.0433,53.0903 79.2275,53.0224 79.4164,52.9691 79.6089,52.9308 79.8039,52.9077 80.0000,52.9000 88.9000,52.9000 89.0961,52.9077 89.2911,52.9308 89.4836,52.9691 89.6725,53.0224 89.8567,53.0903 90.0350,53.1725 90.2062,53.2684 90.3695,53.3775 90.5236,53.4990 90.5247,53.5000 92.0000,53.5000 92.1961,53.5077 92.3911,53.5308 92.5836,53.5691 92.7725,53.6224 92.9567,53.6903 93.1350,53.7725 93.3062,53.8684 93.4695,53.9775 93.6236,54.0990 93.7678,54.2322 93.9010,54.3764 94.0225,54.5305 94.1316,54.6938 94.2275,54.8650 94.3097,55.0433 94.3776,55.2275 94.4309,55.4164 94.4692,55.6089 94.4923,55.8039 94.5000,56.0000 94.5000,81.5000 121.5000,81.5000 121.5000,2.1000 29.8247,2.1000 29.8172,2.1037 29.6225,2.1808 29.4220,2.2414 29.2171,2.2850 29.0093,2.3112 28.8000,2.3200 16.1000,2.3200 15.8907,2.3112 15.6829,2.2850 15.4780,2.2414 15.2775,2.1808 15.0828,2.1037 15.0753,2.1000" stroke-width=".14" stroke="#c88949" fill="#ffffff"/>
+<rect x="8.1000" y="47.4500" width="3.8000" height="3.1000" fill="#a3b8c1"><title>U2　8.1000 mm</title></rect>
+<rect x="4.7000" y="45.4750" width="2.6000" height="2.4500" fill="#a3b8c1"><title>U3　4.7000 mm</title></rect>
+<rect x="4.6000" y="43.3750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C3　4.6000 mm</title></rect>
+<rect x="13.4000" y="43.3750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C4　13.4000 mm</title></rect>
+<rect x="4.6000" y="40.0750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C5　4.6000 mm</title></rect>
+<rect x="13.4000" y="40.0750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C6　13.4000 mm</title></rect>
+<rect x="13.0000" y="46.6750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R4　13.0000 mm</title></rect>
+<rect x="18.6000" y="21.4500" width="3.8000" height="3.1000" fill="#a3b8c1"><title>Q1　19.4247 mm</title></rect>
+<rect x="20.0000" y="26.3750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R5　20.1588 mm</title></rect>
+<rect x="26.7000" y="22.3750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R6　22.5550 mm</title></rect>
+<rect x="3.6750" y="57.2000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D92　3.6750 mm</title></rect>
+<rect x="26.6500" y="14.0750" width="1.7000" height="1.2500" fill="#a3b8c1"><title>D91　14.2550 mm</title></rect>
+<rect x="20.2000" y="18.3750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R1　18.5550 mm</title></rect>
+<rect x="64.8000" y="17.8750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C1　18.2750 mm</title></rect>
+<rect x="69.0000" y="17.8750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C2　18.2750 mm</title></rect>
+<rect x="81.8500" y="9.4500" width="3.1000" height="3.1000" fill="#a3b8c1"><title>U4　9.8500 mm</title></rect>
+<rect x="96.1500" y="17.6500" width="3.1000" height="3.1000" fill="#a3b8c1"><title>U5　18.0500 mm</title></rect>
+<rect x="81.2000" y="8.1000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C7　8.5000 mm</title></rect>
+<rect x="84.1000" y="14.0750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C8　14.4750 mm</title></rect>
+<rect x="84.4000" y="17.0000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C9　17.4000 mm</title></rect>
+<rect x="80.8000" y="17.0000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C10　17.4000 mm</title></rect>
+<rect x="77.2000" y="18.4000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R11　18.8000 mm</title></rect>
+<rect x="77.2000" y="19.8000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C14　20.2000 mm</title></rect>
+<rect x="84.3000" y="22.5000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C11　22.9000 mm</title></rect>
+<rect x="79.6750" y="29.4500" width="6.6500" height="5.1000" fill="#a3b8c1"><title>U6　20.8500 mm</title></rect>
+<rect x="80.6000" y="35.7000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C12　18.9000 mm</title></rect>
+<rect x="84.6000" y="35.7000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C13　18.9000 mm</title></rect>
+<rect x="76.6000" y="30.0000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R7　24.6658 mm</title></rect>
+<rect x="84.3000" y="21.0000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R8　21.4000 mm</title></rect>
+<rect x="81.1000" y="27.5000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R9　27.1000 mm</title></rect>
+<rect x="83.9000" y="27.5000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R10　27.1000 mm</title></rect>
+<rect x="94.8000" y="69.6000" width="7.1000" height="5.6000" fill="#106665"><title>J2　2.8000 mm</title></rect>
+<rect x="5.0000" y="6.3750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R20　6.7750 mm</title></rect>
+<rect x="7.1000" y="12.3750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R21　10.2500 mm</title></rect>
+<rect x="12.6000" y="16.3750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R22　15.7500 mm</title></rect>
+<rect x="15.5000" y="16.2500" width="3.8000" height="3.1000" fill="#a3b8c1"><title>U7　16.4300 mm</title></rect>
+<rect x="11.2000" y="21.7750" width="2.6000" height="2.4500" fill="#a3b8c1"><title>U8　12.6707 mm</title></rect>
+<rect x="17.6000" y="33.4500" width="3.8000" height="3.1000" fill="#a3b8c1"><title>U9　17.6000 mm</title></rect>
+<rect x="16.9000" y="36.9500" width="3.8000" height="3.1000" fill="#a3b8c1"><title>U10　16.9000 mm</title></rect>
+<rect x="3.1000" y="28.4500" width="3.8000" height="3.1000" fill="#a3b8c1"><title>U11　3.1000 mm</title></rect>
+<rect x="1.4000" y="10.7750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C20　4.5500 mm</title></rect>
+<rect x="14.8000" y="12.7750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C21　12.9550 mm</title></rect>
+<rect x="11.6000" y="14.3750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C22　14.7500 mm</title></rect>
+<rect x="13.4000" y="19.8750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C23　16.1558 mm</title></rect>
+<rect x="14.6000" y="24.6750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C24　15.1990 mm</title></rect>
+<rect x="14.5000" y="31.4250" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C25　14.5000 mm</title></rect>
+<rect x="4.5500" y="24.3750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C26　6.4170 mm</title></rect>
+<rect x="11.4000" y="33.1250" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C27　11.4000 mm</title></rect>
+<rect x="4.0000" y="32.3750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>C28　4.0000 mm</title></rect>
+<rect x="4.3000" y="26.8750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R23　4.7530 mm</title></rect>
+<rect x="11.6000" y="29.5750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R24　11.6000 mm</title></rect>
+<rect x="14.8000" y="34.3750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R25　14.8000 mm</title></rect>
+<rect x="13.4000" y="26.9750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R26　13.5376 mm</title></rect>
+<rect x="4.0000" y="35.3750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R27　4.0000 mm</title></rect>
+<rect x="4.0000" y="37.3750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R28　4.0000 mm</title></rect>
+<rect x="14.0000" y="36.8750" width="2.0000" height="1.2500" fill="#a3b8c1"><title>R29　14.0000 mm</title></rect>
+<rect x="30.3500" y="16.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D1　16.6523 mm</title></rect>
+<rect x="29.7900" y="2.2450" width="10.9000" height="5.8900" fill="#a03c2c"><title>SW1　2.6193 mm</title></rect>
+<text x="35.240" y="5.710" text-anchor="middle" fill="white" font-size="1.66">SW1</text>
+<rect x="59.0450" y="16.8750" width="1.6000" height="2.6500" fill="#a3b8c1"><title>D2　17.2750 mm</title></rect>
+<rect x="48.7900" y="2.2450" width="10.9000" height="5.8900" fill="#106665"><title>SW2　2.6450 mm</title></rect>
+<text x="54.240" y="5.710" text-anchor="middle" fill="white" font-size="1.66">SW2</text>
+<rect x="66.3500" y="15.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D3　15.8000 mm</title></rect>
+<rect x="67.7900" y="2.2450" width="10.9000" height="5.8900" fill="#106665"><title>SW3　2.6450 mm</title></rect>
+<text x="73.240" y="5.710" text-anchor="middle" fill="white" font-size="1.66">SW3</text>
+<rect x="91.5500" y="16.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D4　16.8000 mm</title></rect>
+<rect x="86.7900" y="2.2450" width="10.9000" height="5.8900" fill="#106665"><title>SW4　2.6450 mm</title></rect>
+<text x="92.240" y="5.710" text-anchor="middle" fill="white" font-size="1.66">SW4</text>
+<rect x="110.5500" y="23.5250" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D5　10.8000 mm</title></rect>
+<rect x="105.7900" y="9.3700" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW5　7.3100 mm</title></rect>
+<text x="111.240" y="12.835" text-anchor="middle" fill="white" font-size="1.66">SW5</text>
+<rect x="34.5500" y="35.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D6　27.5339 mm</title></rect>
+<rect x="29.7900" y="21.2450" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW6　21.4479 mm</title></rect>
+<text x="35.240" y="24.710" text-anchor="middle" fill="white" font-size="1.66">SW6</text>
+<rect x="55.3000" y="35.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D7　19.4268 mm</title></rect>
+<rect x="48.7900" y="21.2450" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW7　21.6450 mm</title></rect>
+<text x="54.240" y="24.710" text-anchor="middle" fill="white" font-size="1.66">SW7</text>
+<rect x="72.5500" y="35.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D8　19.0000 mm</title></rect>
+<rect x="67.7900" y="21.2450" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW8　21.6450 mm</title></rect>
+<text x="73.240" y="24.710" text-anchor="middle" fill="white" font-size="1.66">SW8</text>
+<rect x="91.5500" y="35.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D9　18.5898 mm</title></rect>
+<rect x="86.7900" y="21.2450" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW9　21.6450 mm</title></rect>
+<text x="92.240" y="24.710" text-anchor="middle" fill="white" font-size="1.66">SW9</text>
+<rect x="110.5500" y="42.5250" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D10　10.8000 mm</title></rect>
+<rect x="105.7900" y="28.3700" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW10　7.3100 mm</title></rect>
+<text x="111.240" y="31.835" text-anchor="middle" fill="white" font-size="1.66">SW10</text>
+<rect x="34.5500" y="54.4000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D11　12.7904 mm</title></rect>
+<rect x="29.7900" y="40.2450" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW11　17.9303 mm</title></rect>
+<text x="35.240" y="43.710" text-anchor="middle" fill="white" font-size="1.66">SW11</text>
+<rect x="52.3250" y="54.4500" width="2.6500" height="1.6000" fill="#106665"><title>D12　2.6403 mm</title></rect>
+<rect x="48.7900" y="40.2450" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW12　10.1318 mm</title></rect>
+<text x="54.240" y="43.710" text-anchor="middle" fill="white" font-size="1.66">SW12</text>
+<rect x="77.3500" y="48.5000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D13　5.3000 mm</title></rect>
+<rect x="67.7900" y="40.2450" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW13　9.3572 mm</title></rect>
+<text x="73.240" y="43.710" text-anchor="middle" fill="white" font-size="1.66">SW13</text>
+<rect x="94.8250" y="54.5000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D14　2.8250 mm</title></rect>
+<rect x="86.7900" y="40.2450" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW14　9.2650 mm</title></rect>
+<text x="92.240" y="43.710" text-anchor="middle" fill="white" font-size="1.66">SW14</text>
+<rect x="110.5500" y="61.5250" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D15　10.8000 mm</title></rect>
+<rect x="105.7900" y="47.3700" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW15　7.3100 mm</title></rect>
+<text x="111.240" y="50.835" text-anchor="middle" fill="white" font-size="1.66">SW15</text>
+<rect x="14.0250" y="75.3000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D16　7.1000 mm</title></rect>
+<rect x="3.6650" y="66.3700" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW16　3.6650 mm</title></rect>
+<text x="9.115" y="69.835" text-anchor="middle" fill="white" font-size="1.66">SW16</text>
+<rect x="33.0250" y="75.3000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D17　6.0656 mm</title></rect>
+<rect x="22.6650" y="66.3700" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW17　8.6842 mm</title></rect>
+<text x="28.115" y="69.835" text-anchor="middle" fill="white" font-size="1.66">SW17</text>
+<rect x="116.1500" y="75.3000" width="2.6500" height="1.6000" fill="#a3b8c1"><title>D18　5.2000 mm</title></rect>
+<rect x="105.7900" y="66.3700" width="10.9000" height="5.8900" fill="#a3b8c1"><title>SW18　7.3100 mm</title></rect>
+<text x="111.240" y="69.835" text-anchor="middle" fill="white" font-size="1.66">SW18</text>
+<rect x="42.9500" y="55.0500" width="4.4000" height="5.0000" fill="#106665"><title>U12　2.7728 mm</title></rect>
+<rect x="40.7000" y="53.1000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R30　10.7305 mm</title></rect>
+<rect x="43.1000" y="46.0000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R31　15.2730 mm</title></rect>
+<rect x="40.7000" y="50.3000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R32　12.9656 mm</title></rect>
+<rect x="39.2000" y="10.4000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R33　10.8000 mm</title></rect>
+<rect x="16.6000" y="60.9500" width="3.8000" height="3.1000" fill="#a3b8c1"><title>U13　16.6000 mm</title></rect>
+<rect x="25.7000" y="10.4500" width="3.8000" height="3.1000" fill="#a3b8c1"><title>U14　10.6300 mm</title></rect>
+<rect x="49.0000" y="53.2500" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C30　6.1361 mm</title></rect>
+<rect x="14.1500" y="62.1000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C31　14.1500 mm</title></rect>
+<rect x="23.7000" y="61.6000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C32　19.5300 mm</title></rect>
+<rect x="26.8000" y="17.2000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C33　17.3800 mm</title></rect>
+<rect x="26.4000" y="19.6000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C34　19.7800 mm</title></rect>
+<rect x="30.2000" y="19.6000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R34　19.8295 mm</title></rect>
+<rect x="34.2750" y="12.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L1　13.0800 mm</title></rect>
+<rect x="34.6750" y="16.5800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C101　16.9800 mm</title></rect>
+<rect x="53.2750" y="12.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L2　13.0800 mm</title></rect>
+<rect x="59.4200" y="14.5800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C102　14.9800 mm</title></rect>
+<rect x="72.2750" y="12.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L3　13.0800 mm</title></rect>
+<rect x="78.4200" y="14.5800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C103　14.9800 mm</title></rect>
+<rect x="91.2750" y="12.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L4　13.0800 mm</title></rect>
+<rect x="97.4200" y="14.5800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C104　14.9800 mm</title></rect>
+<rect x="110.2750" y="19.8050" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L5　10.5250 mm</title></rect>
+<rect x="116.4200" y="21.7050" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C105　6.5800 mm</title></rect>
+<rect x="110.2750" y="38.8050" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L10　10.5250 mm</title></rect>
+<rect x="106.3300" y="38.4050" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C110　16.6700 mm</title></rect>
+<rect x="91.2750" y="31.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L9　21.0544 mm</title></rect>
+<rect x="87.9300" y="30.8800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C109　24.0200 mm</title></rect>
+<rect x="72.2750" y="31.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L8　21.4038 mm</title></rect>
+<rect x="68.3300" y="31.2800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C108　24.2200 mm</title></rect>
+<rect x="53.2750" y="31.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L7　22.2179 mm</title></rect>
+<rect x="49.3300" y="31.2800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C107　26.8849 mm</title></rect>
+<rect x="34.2750" y="31.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L6　29.5552 mm</title></rect>
+<rect x="30.3300" y="31.2800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C106　30.3300 mm</title></rect>
+<rect x="34.2750" y="50.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L11　14.2919 mm</title></rect>
+<rect x="39.9500" y="54.7800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C111　10.6025 mm</title></rect>
+<rect x="53.2750" y="50.6800" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L12　4.7309 mm</title></rect>
+<rect x="59.4200" y="52.5800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C112　3.3201 mm</title></rect>
+<rect x="72.2750" y="50.5300" width="3.2000" height="2.8000" fill="#106665"><title>L13　2.6700 mm</title></rect>
+<rect x="78.4200" y="52.0000" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C113　2.9574 mm</title></rect>
+<rect x="91.2750" y="50.5300" width="3.2000" height="2.8000" fill="#106665"><title>L14　2.6700 mm</title></rect>
+<rect x="97.4200" y="52.5800" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C114　6.1565 mm</title></rect>
+<rect x="110.2750" y="57.8050" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L15　10.5250 mm</title></rect>
+<rect x="116.4200" y="59.7050" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C115　6.5800 mm</title></rect>
+<rect x="110.2750" y="76.8050" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L18　4.3950 mm</title></rect>
+<rect x="106.3300" y="76.4050" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C118　7.0950 mm</title></rect>
+<rect x="27.1500" y="76.8050" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L17　4.3950 mm</title></rect>
+<rect x="23.2060" y="76.4050" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C117　7.0950 mm</title></rect>
+<rect x="8.1500" y="76.8050" width="3.2000" height="2.8000" fill="#a3b8c1"><title>L16　4.3950 mm</title></rect>
+<rect x="4.2060" y="76.4050" width="1.0000" height="0.5000" fill="#a3b8c1"><title>C116　4.2060 mm</title></rect>
+<rect x="6.2750" y="51.7500" width="2.4500" height="3.1000" fill="#a3b8c1"><title>U16　6.2750 mm</title></rect>
+<rect x="20.8750" y="60.5000" width="1.2500" height="2.0000" fill="#a3b8c1"><title>R35　20.8750 mm</title></rect>
+<rect x="22.8750" y="58.5000" width="1.2500" height="2.0000" fill="#a3b8c1"><title>R39　21.3918 mm</title></rect>
+<rect x="17.2500" y="55.2500" width="2.5000" height="2.5000" fill="#a3b8c1"><title>U15　17.2500 mm</title></rect>
+<rect x="16.1650" y="58.2500" width="3.6000" height="2.4000" fill="#a3b8c1"><title>FB1　16.1650 mm</title></rect>
+<rect x="15.4250" y="54.5000" width="1.2500" height="2.0000" fill="#a3b8c1"><title>C35　15.4250 mm</title></rect>
+<rect x="20.3250" y="55.0500" width="1.2500" height="2.0000" fill="#a3b8c1"><title>C36　20.3250 mm</title></rect>
+<rect x="22.2250" y="55.0500" width="1.2500" height="2.0000" fill="#a3b8c1"><title>C37　22.2250 mm</title></rect>
+<rect x="20.5250" y="53.4500" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R36　20.5250 mm</title></rect>
+<rect x="17.6550" y="53.4500" width="1.6000" height="0.8000" fill="#a3b8c1"><title>R37　17.6550 mm</title></rect>
+<rect x="15.6000" y="51.7000" width="0.8000" height="1.6000" fill="#a3b8c1"><title>R38　15.6000 mm</title></rect>
+<rect x="17.7000" y="52.1000" width="1.6000" height="0.8000" fill="#a3b8c1"><title>C38　17.7000 mm</title></rect>
+<rect x="9.5000" y="51.3500" width="5.0000" height="9.5000" fill="#a3b8c1"><title>C39　9.5000 mm</title></rect>
+</g>
+<g font-size="19">
+<rect x="52" y="570" width="20" height="18" fill="#ffe4c1" stroke="#a36227"/><text x="85" y="586">外周から 2.5 mm の範囲</text>
+<rect x="360" y="570" width="20" height="18" fill="#a03c2c"/><text x="393" y="586">各基板の最短箇所</text>
+<rect x="640" y="570" width="20" height="18" fill="#106665"/><text x="673" y="586">そのほか 2.8 mm 未満</text>
+<rect x="965" y="570" width="20" height="18" fill="#a3b8c1"/><text x="998" y="586">2.8 mm 以上</text>
+<text x="52" y="619" font-size="17">本体の公称矩形または設計包絡で比較。端子・ランド・部品穴・LED 窓・手実装部品を除く。実装や加工によるずれは含まない。</text>
+</g></g></svg>

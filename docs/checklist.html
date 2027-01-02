@@ -1,38 +1,38 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><title>Dialume ｜ 発注前・納品後チェック</title>
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dialume | 初号機チェックシート</title>
 <style>
-@page{size:A4;margin:10mm}
-*{box-sizing:border-box}body{margin:0 auto;width:188mm;color:#173046;font:9.4pt/1.48 sans-serif}
-header{border-top:5px solid #183447;padding-top:3mm}h1{font-size:18pt;margin:0}h2{font-size:11pt;margin:3mm 0 1mm;border-bottom:1px solid #98acb3;color:#00665f}
-p{margin:1mm 0}label{display:block;padding:1.4mm 0 1.4mm 5mm;text-indent:-5mm;border-bottom:1px solid #d1dcdf;break-inside:avoid}
-input{vertical-align:middle;margin:0 1.5mm 0 0;width:3.5mm;height:3.5mm}strong{color:#a53920}
-@media screen{body{padding:4mm;max-width:100%}}@media print{body{font-size:8.7pt;line-height:1.36}label{padding-block:1mm}}
-.sides{display:flex;gap:3mm}fieldset{flex:1;margin:0;border:1px solid #98acb3;padding:0 1.5mm 1mm}legend{color:#00665f;font-weight:bold}fieldset label{display:inline-block;border:0;padding:0;text-indent:0;margin-right:1.5mm;white-space:nowrap}
-@media screen and (max-width:720px){.sides{display:block}fieldset{margin-bottom:2mm}}
-@media print{header{padding-top:1.5mm}h1{font-size:15pt}h2{margin:1.5mm 0 .5mm;font-size:10pt}label{padding-block:.6mm}p{margin:.6mm 0}}
+body{max-width:42rem;margin:2rem auto;padding:0 1rem;color:#192f35;font:16px/1.6 system-ui,sans-serif}
+h1{font-size:1.45rem}h2{font-size:1.1rem;margin:.95rem 0 .3rem;border-bottom:1px solid #abc}
+p{margin:.5rem 0}a{color:#006458}label{display:block;padding:.18rem 0 .18rem 1.7rem;text-indent:-1.7rem}
+input{width:1rem;height:1rem;vertical-align:middle;margin:0 .65rem 0 0;accent-color:#006458}
+strong{color:#89351a}section{break-inside:avoid}
+@page{size:A4;margin:14mm}
+@media print{body{margin:0;padding:0;max-width:none;font-size:10.5pt}h1{margin:0}h2{margin:.55rem 0 .15rem}a{color:inherit}}
 </style>
-<header><h1>Dialume　発注前・納品後チェック</h1>
-<p><strong>未確認は保留。PCを試験電源にしない。左右同時USB接続・通電中のTRRS・接続基板・FFC・J3着脱禁止。</strong></p>
-<p>受入後の道具　ノギス、テスター、電流制限できる電源、必要な場合はUSBブレークアウトと抵抗負荷。仕様外・発熱・不安定なら遮断。オシロスコープは時間波形の切り分け用。詳細は <a href="power.md">電源評価</a>。</p>
-<p>TP1＝GND、TP2＝RAW、TP3＝3V3、TP4＝DATA、TP5＝送電、TP6＝受電。各電圧は同じ側のTP1基準。配線変更・抵抗測定は必ず電源を外し残留電圧ゼロを確認後。</p></header>
-<h2>A　基板の発注前　｜　図面・型番の照合</h2>
-<label><input type="checkbox">01　原寸図の縦横100 mm。左右RGB、センサー1F×2。U1は裏面 DEV-18288、上から右奥GP0・左奥RAW、各24穴 Ø0.85 mm。U12で行選択。JP14無配線。</label>
-<label><input type="checkbox">02　LEDの1番VDD、C39の＋、R4 82 kΩ、R22 210 kΩ、外観承認・LED在庫・反転実装・端面DFM、主基板裏面CPL 左139・右154点、子基板表面13点、全J2（外周まで公称2.80 mm、内側開口は別判定）と左右D91の実装可否・面付け・分割余裕を確認。分割はJ1表面・JB1なし、一体はJ1なし・JB1同番号接続、J2は1.8 V、C14左220 nF／右2.2 µF、右D92。EC、スイッチ、<a href="sourcing.md#センサー用-ffc">FFC（異面50 mm×2）</a>、センサーとレンズ、J3丸ピンの向き・穴・ランドを照合。右R20はC17477、裏面PCBA。</label>
-<h2>B　受入検査 E の後　｜　無通電で実装後、段階的に給電</h2>
-<label><input type="checkbox">03　J3 は表示側 6604P-40G-121、主基板側 6604S-40。絶縁板厚＝板間実測−自然嵌合高（0～0.80 mm）。板間8.80 mm目標。実装後10回着脱し全極安定導通・支柱着座。太い脚のみ2 mmに短縮。表示側はんだ高さ≦0.70 mm。奥からX5／GND／X3／GND／XRX／XTX。初回は表示を外す。X3と主基板3V3は分離。TP7とUSB VBUSは直結。現物・外部入力許可・逆流経路を照合。電池なし。XIAOのUSB使用前に全電源を外し表示基板を抜く。</label>
-<label><input type="checkbox">04　無給電でUSBを挿抜できる（<a href="mcu-fit.md">推奨プラグと断面</a>）。分割型のTRRSとの隔壁・覆いに欠損や反りなし。配線とソケットに圧痕なし。JP14絶縁と隙間≧0.20 mm、左EC固定脚の突出≦2.20 mm。右R20の導通と電源短絡なしを確認。一体型は橋基板1～4番の導通と隣接短絡なし。分割型はTRRSのTデータ／R1右→左／R2左→右／S共通、隣接短絡なし。<a href="bringup.md">J2の固定金具・全端子、D91の実装</a>を確認。各U1へ標準UF2を単体で書込。表示・センサーを外して単体電源から開始。</label>
-<label><input type="checkbox">05　制限電源でTP2とTP3を測り、3V3は3.135～3.60 Vと確認。無給電で左右をつなぎ、USBを片側ずつ試す。TP5→相手TP6、受電RAW目安4.30～5.00 V、空きUSBは未接続、両側3V3正常。通信と停止も確認。</label>
-<label><input type="checkbox">06　PMW3610は1枚ずつ手はんだ。実装前にJ2の1番対6番を確認。1.70～2.10 V、立上りと信号条件は電源資料で判定。合格後、閉じる前にUSBを片側ずつ接続して更新キーを確認。FFCは左49.5～50.5、右48.5～51.5 mm。端末を選別し無給電で全6線の1対1導通・短絡なしを確認。両方向でUSB列挙前後の電流、両球・全キー、スリープ復帰を確認。</label>
-<label><input type="checkbox">06b　両方向の電気試験後、表示なしで消灯→低輝度RGB、発光順・復帰、XON Low・J3-1給電停止を確認。</label>
-<label><input type="checkbox">07　<a href="display.md#給電と試作前の判定">表示評価のみ</a>。入力許可・単体負荷→表示なしで許可信号→J3模擬負荷→実表示。左右ともTP7≧max(4.55 V, 確認済下限＋0.20 V)、上限以内。U2送電は281 mA、U7表示は108 mAの下限試算に余裕を確保。両方向で表示中の黒出力→打鍵→低輝度全灯を確認。休止・左給電時の左右通信失効でOFF。終了時は無給電で表示を外し標準版に戻す。</label>
-
-<h2>C　印刷試験で確認　｜　電気試験と別判定</h2>
-<label><input type="checkbox">08　全38キーの交換・復帰。GLP3の5キーが全押下から復帰。試験片でMXの爪、Tadpole穴、軸穴を選定。上下試験片で球を10回挿抜。左右3点支持で脱落・擦れ・ピン移動なし。球・軸が着脱でき、押してもレンズに触れない。光学追従は電気試験合格後の別試験。</label>
-<label><input type="checkbox">09　右プレートに重なる部分はガラスから8.30 mm以下。USBは9.65 mm以下で切り欠き内。電池端子は全厚12.60 mm以下、中心(4.24,34.20)で9.20×8.50 mm内、主基板・周辺部品・プレートまで各0.50 mm以上、上カバーと表示部の通常可動隙間0.45 mm以上。Bの裏ねじ締結後に右U1を装着。分解時は右U1を先に抜く。黄銅 A/B は外径≦4、長さ3.5 mm。平板厚1.50、上 M2×3 低頭・下 M2×3 なべ。頭の接触・底突き・反り・割れ・導通なし。各6点で均等支持。U1下の端子突出≦2.2、ダイオード≦2.0 mm、M2.5×16とインサートで底突き・割れなし。左SW12/13の丸い脚にFFCが軽く触れても自然に逃げれば可。FFC全長は左49.5～50.5、右48.5～51.5 mm。補強板は左両端と右センサー端≦6.00 mm、右主基板端≦7.50 mm。FFCに張り・圧痕・擦れ・ロック浮きなし、親指カバーの浮き・接触なし、右プレートと画面裏・J3に擦れなし。左SW13の爪が掛かり、左Y62のねじ座に割れ・白化なし。支持部の変形なし。最上段を奥に寄せてもキーが戻る。端子開口、レール、ねじ、配線、PCBに干渉なし。穴位置や外形の変更が必要ならPCB発注前に改版。</label>
-<label><input type="checkbox">09b　右平板と窓の試験片。黄銅3.5 mm×2、裏M2×3低頭、上M2×3.5小径、別体樹脂座2個（平らな側面は手前）と絶縁材（柱上0.30、上ねじ下と座上0.20 mm）。Bとの接触・回転なし。ねじ先・ボタン周囲（≧0.25 mm）・窓の隙間を確認。短絡、浮き、擦れ、J3の瞬断なし。</label>
-<h2 id="order">D　発注前の最終確認</h2>
-<label><input type="checkbox">10　外観確認、A合格、現物未確認の再試作リスクと機構の基板影響を確認、最終ERC・DRC・穴・両面銅箔・レジスト・シルクと外形の目視照合、部品確保見通し・費用承認。合格するまで発注保留。</label>
-<h2 id="receive">E　納品後の受入検査　｜　左右主基板の手実装前・無給電</h2>
-<p>右J3は穴径・めっき・板厚と6極の仮挿入を確認。はんだ付けは受入合格後にBで行う。U1はXB-3-3.5-12P、適合板厚0.80〜1.60 mm、仕上がり穴径Ø0.80〜0.90 mm。穴詰まり・メッキ欠けなし。12ピン×2列が無理なく着座し、浮き・ガタなし。各ピンとランド間の導通が安定。不合格の基板は実装しない。</p>
-<div class="sides"><fieldset><legend>左 U1</legend><label><input type="checkbox">板厚・穴</label><label><input type="checkbox">着座・保持</label><label><input type="checkbox">24端子導通</label></fieldset>
-<fieldset><legend>右 U1</legend><label><input type="checkbox">板厚・穴</label><label><input type="checkbox">着座・保持</label><label><input type="checkbox">24端子導通</label></fieldset></div>
+<h1>Dialume　初号機チェックシート</h1>
+<p><a href="../README.md">全体図</a>　<a href="sourcing.md">部品</a>　<a href="bringup.md">組み立て</a>　<a href="usage.md">操作</a>　印刷用・チェックの保存なし</p>
+<p><strong>USB は片側 1 本だけ。左右の接続、FFC、液晶の着脱前は USB を抜き、電源が落ちるまで待つ。</strong></p>
+<section id="order"><h2>1　発注前　<a href="../manufacturing/README.md">製造ファイル</a></h2>
+<label><input type="checkbox">分割／一体、傾斜／水平を選び、外観、部品の在庫と総額を確認した。</label>
+<label><input type="checkbox">1 台分は左・右各 1 枚を裏面実装、センサー 2 枚を表面実装。一体型だけ接続基板を追加した。</label>
+<label><input type="checkbox">基板別の外形・穴と BOM・CPL を照合し、LED の発光面、ソケット、FFC、極性を確認した。</label>
+<label><input type="checkbox">工場の配置で金具と端の間隔、子基板の面付け・分割と端の部品が受理された。</label></section>
+<section id="receive"><h2>2　組む前　<a href="fit-review.md">試験片</a> ・ <a href="mcu-fit.md">マイコン</a></h2>
+<label><input type="checkbox">スイッチ、Tadpole、インサート、球と軸、USB プラグが無理なく入って外せる。</label>
+<label><input type="checkbox">主基板の左右各 24 穴で端子が安定して導通する。電源の短絡、部品の浮きや逆向きがない。</label>
+<label><input type="checkbox">左右に同じ標準版を書いた。JP14 を絶縁し、右の柱を締めてからマイコンを挿した。</label></section>
+<section><h2>3　ケースの外で　<a href="power.md">初回通電</a> ・ <a href="firmware.md">書き込み</a></h2>
+<label><input type="checkbox">液晶とセンサーを外し、電流を制限した電源で左右単体、接続後の左右各方向の電圧を確認した。</label>
+<label><input type="checkbox">発熱、異臭、再起動がない。左右ともキー操作で更新モードに入れる。</label>
+<label><input type="checkbox">J2 は 1.8 V 用。FFC の 1 番同士と全 6 本の順序、短絡なし、センサー電源を確認した。</label></section>
+<section><h2>4　ケースに収める　<a href="sensor.md">センサー</a> ・ <a href="closure.md">配線と球</a></h2>
+<label><input type="checkbox">センサーを 1 枚ずつ実装し、光学部を組んでから両球の追従を確認した。</label>
+<label><input type="checkbox">仮閉じ後に開け直し、FFC の挟み込み、端子の浮き、強い引っ張りがない。</label>
+<label><input type="checkbox">全 38 キーが戻り、球が擦れない。両ダイヤルの回転・押下、照明、スリープ復帰を試した。</label></section>
+<section><h2>5　画面を試す場合のみ　<a href="display.md">液晶の取り付けと給電</a></h2>
+<label><input type="checkbox">標準版は消灯。丸ピンの向きと着座、外部給電の条件を確認し、評価手順に従って右単体から試した。</label>
+<p>表示器自身の USB は J3 から完全に抜いた状態で使う。異常時はすぐに電源を切る。</p></section>
 </html>

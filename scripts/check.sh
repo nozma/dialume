@@ -25,6 +25,7 @@ python3 scripts/prototype_bom.py
 python3 scripts/make_pcba.py
 python3 scripts/inspect_cpl.py
 python3 scripts/review.py
+python3 scripts/pcba_edges.py
 python3 scripts/check_fab.py
 python3 scripts/templates.py
 python3 scripts/rgbfw_verify.py --board --hardware-only
